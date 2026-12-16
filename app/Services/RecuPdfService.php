@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Recu;
 use App\Models\Setting;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
-use Ismaelw\LaraTeX\LaraTeX;
 
 class RecuPdfService
 {
@@ -21,8 +21,9 @@ class RecuPdfService
             'comptable'
         ]);
 
-        return (new LaraTeX('latex.recu'))
-            ->with([
+        $path = storage_path('app/recus/' . $recu->numero . '.pdf');
+
+        Pdf::loadView('pdf.recu', [
                 'recu' => $recu,
                 'paiement' => $recu->paiement,
                 'eleve' => $recu->paiement->eleve,
@@ -30,8 +31,10 @@ class RecuPdfService
                 'imprime_par' => Auth::user(),
                 'school' => $this->getSchoolSettings(),
             ])
-            ->savePdf(storage_path('app/recus/' . $recu->numero . '.pdf'))
-            ->getPath();
+            ->setPaper('a5')
+            ->save($path);
+
+        return $path;
     }
 
     /**
@@ -46,8 +49,7 @@ class RecuPdfService
             'comptable'
         ]);
 
-        return (new LaraTeX('latex.recu'))
-            ->with([
+        return Pdf::loadView('pdf.recu', [
                 'recu' => $recu,
                 'paiement' => $recu->paiement,
                 'eleve' => $recu->paiement->eleve,
@@ -55,6 +57,7 @@ class RecuPdfService
                 'imprime_par' => Auth::user(),
                 'school' => $this->getSchoolSettings(),
             ])
+            ->setPaper('a5')
             ->download($recu->numero . '.pdf');
     }
 
@@ -70,8 +73,7 @@ class RecuPdfService
             'comptable'
         ]);
 
-        return (new LaraTeX('latex.recu'))
-            ->with([
+        return Pdf::loadView('pdf.recu', [
                 'recu' => $recu,
                 'paiement' => $recu->paiement,
                 'eleve' => $recu->paiement->eleve,
@@ -79,11 +81,12 @@ class RecuPdfService
                 'imprime_par' => Auth::user(),
                 'school' => $this->getSchoolSettings(),
             ])
-            ->render();
+            ->setPaper('a5')
+            ->stream($recu->numero . '.pdf');
     }
 
     /**
-     * Recupere les parametres de l'etablissement pour les templates LaTeX
+     * Recupere les parametres de l'etablissement pour les templates PDF
      */
     private function getSchoolSettings(): array
     {

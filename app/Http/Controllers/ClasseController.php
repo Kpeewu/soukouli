@@ -10,7 +10,6 @@ use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\ViewException;
-use Ismaelw\LaraTeX\LaraTeX;
 
 class ClasseController extends Controller
 {

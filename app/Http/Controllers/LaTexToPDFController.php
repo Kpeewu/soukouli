@@ -13,7 +13,6 @@ use App\Traits\FiltersByCycle;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Ismaelw\LaraTeX\LaraTeX;
 use Rmunate\Utilities\SpellNumber;
 
 class LaTexToPDFController extends Controller
@@ -47,9 +46,9 @@ class LaTexToPDFController extends Controller
             'school' => $this->getSchoolSettings(),
         ];
 
-        return (new LaraTeX('latex.liste-eleves'))
-            ->with($data)
-            ->inline('liste_des_eleves_' . substr($classe->nom, 0, 6) . '.pdf');
+        return Pdf::loadView('pdf.liste-eleves', $data)
+            ->setPaper('a4')
+            ->stream('liste_des_eleves_' . substr($classe->nom, 0, 6) . '.pdf');
     }
 
     /**
@@ -64,9 +63,9 @@ class LaTexToPDFController extends Controller
             'school' => $this->getSchoolSettings(),
         ];
 
-        return (new LaraTeX('latex.informationEleve'))
-            ->with($data)
-            ->inline('fiche_information_' . $eleve->nom . '_' . $eleve->prenom);
+        return Pdf::loadView('pdf.information-eleve', $data)
+            ->setPaper('a4')
+            ->stream('fiche_information_' . $eleve->nom . '_' . $eleve->prenom . '.pdf');
     }
 
     /**
@@ -79,12 +78,13 @@ class LaTexToPDFController extends Controller
         $data = [
             'eleves' => $classe->eleves->sortBy('nom'),
             'logo' => Setting::getLogoPath(),
+            'photo_passeport' => public_path('assets/media/avatars/avatar1.jpg'),
             'school' => $this->getSchoolSettings(),
         ];
 
-        return (new LaraTeX('latex.informationEleveClasse'))
-            ->with($data)
-            ->inline('fiche_informations_' . $classe->nom);
+        return Pdf::loadView('pdf.information-eleve-classe', $data)
+            ->setPaper('a4')
+            ->stream('fiche_informations_' . $classe->nom . '.pdf');
     }
 
     /**
@@ -106,9 +106,9 @@ class LaTexToPDFController extends Controller
             'directeur' => $this->resolveDirecteurPourCycle($classe->promotion->cycle ?? null),
         ];
 
-        return (new LaraTeX('latex.carteEtudiante'))
-            ->with($data)
-            ->inline('cartes_etudiantes_' . substr($classe->nom, 0, 6));
+        return Pdf::loadView('pdf.carte-etudiante', $data)
+            ->setPaper('a4')
+            ->stream('cartes_etudiantes_' . substr($classe->nom, 0, 6) . '.pdf');
     }
 
     /**
