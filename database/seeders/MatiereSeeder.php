@@ -31,6 +31,7 @@ class MatiereSeeder extends Seeder
             'Allemand',
             'Informatique',
             'Economie',
+            'Comptabilite',
             'Lecture',
             'Ecriture',
             'Calcul',

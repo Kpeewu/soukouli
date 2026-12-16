@@ -32,7 +32,7 @@ class ClasseSeeder extends Seeder
         foreach ($promotions as $promotion) {
             // Creer 2 classes par promotion (A et B)
             foreach ($groupes as $groupe) {
-                $nomClasse = $promotion->nom . ' ' . $groupe;
+                $nomClasse = $promotion->libelleComplet . ' ' . $groupe;
 
                 Classe::firstOrCreate(
                     [

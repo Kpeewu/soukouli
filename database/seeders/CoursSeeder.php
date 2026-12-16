@@ -53,7 +53,10 @@ class CoursSeeder extends Seeder
             'Sciences de la Vie et de la Terre' => 3,
             'Histoire-Geographie' => 3,
             'Philosophie' => 4,
-            'Education Physique et Sportive' => 2
+            'Education Physique et Sportive' => 2,
+            'Espagnol' => 2,
+            'Comptabilite' => 4,
+            'Economie' => 3
         ]
     ];
 
