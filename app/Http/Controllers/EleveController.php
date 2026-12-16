@@ -291,12 +291,16 @@ class EleveController extends Controller
         // Determiner le niveau suivant en utilisant les methodes dynamiques du Cycle
         $niveauSuivant = $cycle->getNiveauSuivant($niveauActuel);
         $cycleCible = $cycle;
+        $specialisationCible = $promotion->specialisation_id;
 
         if ($niveauSuivant === null) {
             // Dernier niveau du cycle, verifier le passage au cycle suivant
             if ($cycle->hasCycleSuivant()) {
                 $cycleCible = $cycle->cycleSuivant;
                 $niveauSuivant = $cycleCible->getPremierNiveau();
+                // Le changement de cycle ne conserve pas de serie/filiere : le
+                // cycle suivant peut avoir une liste de series differente.
+                $specialisationCible = null;
             } else {
                 return redirect()->to($url)->with('notification', [
                     'type' => 'warning',
@@ -305,11 +309,14 @@ class EleveController extends Controller
             }
         }
 
-        // Trouver la promotion cible
+        // Trouver la promotion cible : meme serie/filiere que la promotion
+        // d'origine, pour ne pas melanger des eleves de series differentes
+        // dans une meme promotion quand le niveau suivant en comporte plusieurs.
         $promotionSuivante = Promotion::with(['classes', 'trimestres'])
             ->where('annee_scolaire_id', $nextYear->id)
             ->where('cycle_id', $cycleCible->id)
             ->where('nom', $niveauSuivant)
+            ->where('specialisation_id', $specialisationCible)
             ->first();
 
         if (!$promotionSuivante || $promotionSuivante->classes->isEmpty()) {

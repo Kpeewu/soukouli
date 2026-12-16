@@ -165,13 +165,22 @@ class AnneeScolaireGenerationService
 
     /**
      * Cree les promotions, trimestres et la classe par defaut pour un cycle donne.
+     *
+     * Pour un cycle qui utilise des series/filieres, un niveau peut correspondre
+     * a plusieurs promotions de l'annee courante (une par serie, ex: "Tle C",
+     * "Tle D"), chacune avec son propre programme de matieres. On reproduit donc
+     * les combinaisons niveau x serie telles qu'elles existent actuellement,
+     * plutot que de ne creer qu'une seule promotion generique par niveau.
      */
     private function createPromotionsForCycle(Cycle $cycle, AnneeScolaire $anneeScolaire, array &$stats): void
     {
         $promotionNames = $cycle->getDefaultPromotions();
         $promotionsAvecExamen = $cycle->getPromotionsAvecExamen();
+        $anneeCourante = AnneeScolaire::getAnneeScolaire();
 
-        foreach ($promotionNames as $index => $promotionName) {
+        $ordre = 0;
+
+        foreach ($promotionNames as $promotionName) {
             $aExamen = in_array($promotionName, $promotionsAvecExamen);
             $examenOfficiel = null;
 
@@ -181,37 +190,69 @@ class AnneeScolaireGenerationService
                     ->first();
             }
 
-            $promotion = Promotion::create([
-                'nom' => $promotionName,
-                'ordre' => $index + 1,
-                'annee_scolaire_id' => $anneeScolaire->id,
-                'cycle_id' => $cycle->id,
-                'type_periode' => 'trimestre',
-                'a_examen_officiel' => $aExamen,
-                'examen_officiel_id' => $examenOfficiel?->id,
-            ]);
-            $stats['nb_promotions']++;
+            foreach ($this->specialisationsPourNiveau($cycle, $promotionName, $anneeCourante) as $specialisationId) {
+                $ordre++;
 
-            $nombrePeriodes = $promotion->type_periode === 'semestre' ? 2 : 3;
-            $typePeriode = $promotion->type_periode === 'semestre' ? 'Semestre' : 'Trimestre';
+                $promotion = Promotion::create([
+                    'nom' => $promotionName,
+                    'ordre' => $ordre,
+                    'annee_scolaire_id' => $anneeScolaire->id,
+                    'cycle_id' => $cycle->id,
+                    'specialisation_id' => $specialisationId,
+                    'type_periode' => 'trimestre',
+                    'a_examen_officiel' => $aExamen,
+                    'examen_officiel_id' => $examenOfficiel?->id,
+                ]);
+                $stats['nb_promotions']++;
 
-            for ($j = 1; $j <= $nombrePeriodes; $j++) {
-                Trimestre::create([
-                    'intitule' => $typePeriode . ' ' . $j . ' ' . $promotionName . ' ' . $anneeScolaire->annee,
+                $nombrePeriodes = $promotion->type_periode === 'semestre' ? 2 : 3;
+                $typePeriode = $promotion->type_periode === 'semestre' ? 'Semestre' : 'Trimestre';
+
+                for ($j = 1; $j <= $nombrePeriodes; $j++) {
+                    Trimestre::create([
+                        'intitule' => $typePeriode . ' ' . $j . ' ' . $promotion->libelleComplet . ' ' . $anneeScolaire->annee,
+                        'promotion_id' => $promotion->id,
+                    ]);
+                    $stats['nb_trimestres']++;
+                }
+
+                // Classe par defaut : aucune promotion/classe de l'annee precedente ne
+                // lui correspond encore a ce stade (le rapprochement ancien/nouveau se
+                // fait dans copyMatieres) - le professeur_id y sera copie a ce moment-la.
+                Classe::create([
+                    'nom' => $promotion->libelleComplet . ' A',
                     'promotion_id' => $promotion->id,
                 ]);
-                $stats['nb_trimestres']++;
+                $stats['nb_classes']++;
             }
-
-            // Classe par defaut : aucune promotion/classe de l'annee precedente ne
-            // lui correspond encore a ce stade (le rapprochement ancien/nouveau se
-            // fait dans copyMatieres) - le professeur_id y sera copie a ce moment-la.
-            Classe::create([
-                'nom' => $promotionName . ' A',
-                'promotion_id' => $promotion->id,
-            ]);
-            $stats['nb_classes']++;
         }
+    }
+
+    /**
+     * Retourne les ids de serie/filiere (dont null pour "sans serie") a
+     * reproduire pour ce niveau, d'apres les promotions qui existent actuellement
+     * pour ce cycle et ce niveau. Pour un cycle qui n'utilise pas les
+     * series/filieres, ou si aucune promotion actuelle n'existe encore pour ce
+     * niveau (ex: tout premier lancement), retourne simplement [null] - une
+     * seule promotion generique, comme avant l'introduction des series.
+     *
+     * @return array<int, int|null>
+     */
+    private function specialisationsPourNiveau(Cycle $cycle, string $niveau, ?AnneeScolaire $anneeCourante): array
+    {
+        if (!$cycle->supports_specialisation || !$anneeCourante) {
+            return [null];
+        }
+
+        $ids = Promotion::where('cycle_id', $cycle->id)
+            ->where('annee_scolaire_id', $anneeCourante->id)
+            ->where('nom', $niveau)
+            ->pluck('specialisation_id')
+            ->unique()
+            ->values()
+            ->all();
+
+        return !empty($ids) ? $ids : [null];
     }
 
     /**
@@ -303,7 +344,8 @@ class AnneeScolaireGenerationService
         foreach ($anciennesPromotions as $anciennePromotion) {
             $nouvellePromotion = $nouvellesPromotions->first(function ($p) use ($anciennePromotion) {
                 return $p->nom === $anciennePromotion->nom
-                    && $p->cycle_id === $anciennePromotion->cycle_id;
+                    && $p->cycle_id === $anciennePromotion->cycle_id
+                    && $p->specialisation_id == $anciennePromotion->specialisation_id;
             });
 
             if (!$nouvellePromotion) {
