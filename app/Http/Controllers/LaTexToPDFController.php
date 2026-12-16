@@ -103,6 +103,7 @@ class LaTexToPDFController extends Controller
             'logo' => Setting::getLogoPath(),
             'photo_passeport' => public_path('assets/media/avatars/avatar1.jpg'),
             'school' => $this->getSchoolSettings(),
+            'directeur' => $this->resolveDirecteurPourCycle($classe->promotion->cycle ?? null),
         ];
 
         return (new LaraTeX('latex.carteEtudiante'))

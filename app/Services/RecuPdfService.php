@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Recu;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Auth;
 use Ismaelw\LaraTeX\LaraTeX;
 
 class RecuPdfService
@@ -26,6 +27,7 @@ class RecuPdfService
                 'paiement' => $recu->paiement,
                 'eleve' => $recu->paiement->eleve,
                 'comptable' => $recu->comptable,
+                'imprime_par' => Auth::user(),
                 'school' => $this->getSchoolSettings(),
             ])
             ->savePdf(storage_path('app/recus/' . $recu->numero . '.pdf'))
@@ -50,6 +52,7 @@ class RecuPdfService
                 'paiement' => $recu->paiement,
                 'eleve' => $recu->paiement->eleve,
                 'comptable' => $recu->comptable,
+                'imprime_par' => Auth::user(),
                 'school' => $this->getSchoolSettings(),
             ])
             ->download($recu->numero . '.pdf');
@@ -73,6 +76,7 @@ class RecuPdfService
                 'paiement' => $recu->paiement,
                 'eleve' => $recu->paiement->eleve,
                 'comptable' => $recu->comptable,
+                'imprime_par' => Auth::user(),
                 'school' => $this->getSchoolSettings(),
             ])
             ->render();

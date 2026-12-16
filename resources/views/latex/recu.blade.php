@@ -119,6 +119,10 @@
 \footnotesize
 \textit{Ce reçu est un document officiel de paiement.}\\
 \textit{Conservez-le précieusement pour toute réclamation.}
+@if($imprime_par)
+\\
+\textit{Imprimé par @latex(trim(($imprime_par->prenom ?? '') . ' ' . ($imprime_par->nom ?? ''))) (@latex($imprime_par->roleLabelAccorde()))}
+@endif
 \end{center}
 
 @if($recu->annule)

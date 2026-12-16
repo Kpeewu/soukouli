@@ -22,9 +22,12 @@
     @php
         $timestamp = strtotime($eleve->date_naissance);
         $dateNaissance = $timestamp ? date('d-m-Y', $timestamp) : '-';
+        $directeurLigne = $directeur
+            ? $directeur->accordTitre('Le Directeur', 'La Directrice') . ': ' . trim(($directeur->prenom ?? '') . ' ' . ($directeur->nom ?? ''))
+            : '';
     @endphp
     \fbox{%
-    \begin{minipage}[t][5.4cm][t]{8.5cm}
+    \begin{minipage}[t][6.1cm][t]{8.5cm}
     \centering
     \vspace{2mm}
     \includegraphics[height=1.3cm]{@latex($logo)}\\[1mm]
@@ -48,6 +51,10 @@
     Classe: @latex($classe->nom)\\
     Né(e) le: @latex($dateNaissance)
     \end{minipage}
+
+    \vspace{1mm}
+
+    {\tiny @latex($directeurLigne)}
     \end{minipage}%
     }
     @if ($loop->iteration % 2 === 0)
