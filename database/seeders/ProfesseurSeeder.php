@@ -88,6 +88,12 @@ class ProfesseurSeeder extends Seeder
                 // Lier le compte au role professeur pour qu'il ait les permissions adequates
                 $user->assignRole('professeur');
 
+                // Type et salaire : permanent -> salaire mensuel, vacataire -> taux horaire
+                $type = rand(0, 1) ? 'permanent' : 'vacataire';
+                $montantSalaire = $type === 'permanent'
+                    ? rand(80, 250) * 1000
+                    : rand(1500, 5000);
+
                 // Creer le professeur avec le user_id
                 Professeur::create([
                     'nom' => $nom,
@@ -95,6 +101,8 @@ class ProfesseurSeeder extends Seeder
                     'cycle_id' => $cycle->id,
                     'contact' => $telephone,
                     'sexe' => $sexe,
+                    'type' => $type,
+                    'montant_salaire' => $montantSalaire,
                     'user_id' => $user->id
                 ]);
             }

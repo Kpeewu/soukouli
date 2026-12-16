@@ -10,16 +10,34 @@ class Professeur extends Model
 {
     use HasFactory, HasHashidRouting;
 
+    const TYPE_PERMANENT = 'permanent';
+    const TYPE_VACATAIRE = 'vacataire';
+
     protected $fillable = [
         'nom',
         'prenom',
         'contact',
         'sexe',
+        'type',
+        'montant_salaire',
         'user_id',
         'cycle_id'
     ];
 
+    protected $casts = [
+        'montant_salaire' => 'decimal:2',
+    ];
+
     // Le champ contact est juste un numéro de téléphone (string simple)
+
+    /**
+     * Type de salaire derive du type de professeur : mensuel pour un permanent,
+     * horaire pour un vacataire.
+     */
+    public function getTypeSalaireAttribute(): string
+    {
+        return $this->type === self::TYPE_VACATAIRE ? 'horaire' : 'mensuel';
+    }
 
     public function cours()
     {

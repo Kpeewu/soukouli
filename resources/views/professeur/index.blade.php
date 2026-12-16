@@ -86,6 +86,7 @@
                                 <th class="text-center">Nom Prénom</th>
                                 <th class="text-center">Sexe</th>
                                 <th class="text-center" style="width: 200px;">Contact</th>
+                                <th class="text-center">Type</th>
                                 <th class="text-center">Classe tutorée</th>
                                 @if($canManageProfesseur)
                                     <th class="text-center" style="width: 200px;" class="text-center">Actions</th>
@@ -107,6 +108,15 @@
                                         <td class="text-center text-primary fw-bolder" style="font-weight: 700">{{ $professeur->sexe }}
                                             </td>
                                         <td class="text-center">9000000</td>
+                                        <td class="text-center">
+                                            @if ($professeur->type === 'vacataire')
+                                                <span class="badge badge-secondary">Vacataire</span>
+                                                <div class="text-muted font-size-sm">{{ number_format($professeur->montant_salaire ?? 0, 0, ',', ' ') }} FCFA/h</div>
+                                            @else
+                                                <span class="badge badge-primary">Permanent</span>
+                                                <div class="text-muted font-size-sm">{{ number_format($professeur->montant_salaire ?? 0, 0, ',', ' ') }} FCFA/mois</div>
+                                            @endif
+                                        </td>
                                         <td class="text-center">
                                             @if ($professeur->classes)
                                                 @foreach ($promotions as $promotion)
@@ -148,7 +158,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td class="text-center h4 p-3" colspan="4">Pas d'enseignants</td>
+                                    <td class="text-center h4 p-3" colspan="6">Pas d'enseignants</td>
                                 </tr>
                             @endif
                         </tbody>

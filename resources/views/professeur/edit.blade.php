@@ -69,7 +69,7 @@
                         </div>
                         <div class="block-content">
                             <div class="row">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="form-group">
                                         <label for="nom">Nom</label>
                                         <input type="text" id="nom" name="nom"
@@ -80,7 +80,7 @@
                                         @enderror
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="form-group">
                                         <label for="prenom">Prénoms</label>
                                         <input type="text" id="prenom" name="prenom"
@@ -115,6 +115,36 @@
                                             class="form-control form-control-alt @error('contact') is-invalid @enderror"
                                             value="{{ old('contact', $professeur->contact) }}" placeholder="90 00 00 00">
                                         @error('contact')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group mb-0">
+                                        <label for="type">Type</label>
+                                        <select id="type" name="type"
+                                            class="js-select2 form-control form-control-alt @error('type') is-invalid @enderror"
+                                            style="width: 100%;" data-placeholder="Sélectionnez" required>
+                                            <option></option>
+                                            <option value="permanent" @selected(old('type', $professeur->type) === 'permanent')>Permanent</option>
+                                            <option value="vacataire" @selected(old('type', $professeur->type) === 'vacataire')>Vacataire</option>
+                                        </select>
+                                        @error('type')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-3">
+                                    <div class="form-group mb-0">
+                                        <label for="montant_salaire" id="label-montant-salaire">
+                                            {{ $professeur->type === 'vacataire' ? 'Taux horaire (FCFA)' : 'Salaire mensuel (FCFA)' }}
+                                        </label>
+                                        <input type="number" step="0.01" min="0" id="montant_salaire" name="montant_salaire"
+                                            class="form-control form-control-alt @error('montant_salaire') is-invalid @enderror"
+                                            value="{{ old('montant_salaire', $professeur->montant_salaire) }}" placeholder="Ex: 150000">
+                                        @error('montant_salaire')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
@@ -172,4 +202,18 @@
             </div>
         </div>
     </div>
+
+    <script>
+        // Ce bloc est rendu par @yield('content') avant que jquery.min.js soit charge
+        // (voir layouts/app.blade.php), d'ou le report a DOMContentLoaded.
+        document.addEventListener('DOMContentLoaded', function () {
+            jQuery(function ($) {
+                // select2 declenche le "change" via jQuery, pas addEventListener natif
+                $('#type').on('change', function () {
+                    const labelMontant = document.getElementById('label-montant-salaire');
+                    labelMontant.textContent = this.value === 'vacataire' ? 'Taux horaire (FCFA)' : 'Salaire mensuel (FCFA)';
+                });
+            });
+        });
+    </script>
 @endsection
