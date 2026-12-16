@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AnneeScolaire;
 use App\Models\Cours;
+use App\Models\Cycle;
 use App\Models\Matiere;
 use App\Models\Promotion;
 use App\Traits\FiltersByCycle;
@@ -32,7 +33,7 @@ class MatiereController extends Controller
 
         $promotions = Promotion::whereIn('cycle_id', $cycleIds)
             ->where('annee_scolaire_id', $annee->id)
-            ->with('matieres.promotions')
+            ->with('matieres.promotions.cycle')
             ->get();
 
         $matieres = [];
@@ -53,6 +54,15 @@ class MatiereController extends Controller
         // Le tableau $matieres ne contiendra que des matières uniques
         $matieres = array_values($matieres);
 
+        // Trier les matières par ordre alphabétique pour un affichage stable
+        usort($matieres, fn ($a, $b) => strcasecmp($a->intitule, $b->intitule));
+
+        $cycleBadgeClasses = [
+            Cycle::MATERNELLE => 'badge-warning',
+            Cycle::PRIMAIRE => 'badge-info',
+            Cycle::COLLEGE => 'badge-primary',
+            Cycle::LYCEE => 'badge-dark',
+        ];
 
         $tab_matieres = [];
         foreach ($matieres as $matiere) {
@@ -67,7 +77,18 @@ class MatiereController extends Controller
                     $tab_promotions[$promotion->nom] = $promotion;
                 }
             }
-            $temp_matiere['promotions'] = $tab_promotions;
+
+            // Ordonner les niveaux par cycle puis par ordre au sein du cycle
+            uasort($tab_promotions, function ($a, $b) {
+                $cycleOrdreA = $a->cycle->ordre ?? 0;
+                $cycleOrdreB = $b->cycle->ordre ?? 0;
+                return $cycleOrdreA <=> $cycleOrdreB ?: $a->ordre <=> $b->ordre;
+            });
+
+            $temp_matiere['niveaux'] = array_map(fn ($promotion) => [
+                'nom' => $promotion->nom,
+                'badge' => $cycleBadgeClasses[$promotion->cycle->code ?? ''] ?? 'badge-primary',
+            ], array_values($tab_promotions));
             $temp_matiere['matiere'] = $matiere;
             array_push($tab_matieres, $temp_matiere);
         }
