@@ -4,12 +4,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">Ordre des matières — {{ $promotion->nom }}</h1>
+                <h1 class="flex-sm-fill h3 my-2">Ordre des matières — {{ $promotion->libelleComplet }}</h1>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Administration</li>
                         <li class="breadcrumb-item"><a class="link-fx" href="{{ route('bulletin-config.index') }}">Configuration des bulletins</a></li>
-                        <li class="breadcrumb-item">{{ $promotion->nom }}</li>
+                        <li class="breadcrumb-item">{{ $promotion->libelleComplet }}</li>
                     </ol>
                 </nav>
             </div>
@@ -30,7 +30,7 @@
             <div class="block-header block-header-default">
                 <h3 class="block-title">
                     <i class="fa fa-sort mr-2 text-primary" aria-hidden="true"></i>
-                    {{ $promotion->cycle->nom }} — {{ $promotion->nom }}
+                    {{ $promotion->cycle->nom }} — {{ $promotion->libelleComplet }}
                 </h3>
             </div>
             <div class="block-content">

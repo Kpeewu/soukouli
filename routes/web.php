@@ -21,6 +21,7 @@ use App\Http\Controllers\ProfesseurController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RetardController;
 use App\Http\Controllers\SessionExamenController;
+use App\Http\Controllers\SpecialisationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ExamenOfficielController;
 use App\Http\Controllers\PromotionController;
@@ -83,6 +84,10 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
         Route::resource('cycles', CycleController::class);
         Route::post('cycles/{cycle}/add-niveaux', [CycleController::class, 'addNiveaux'])->name('cycles.add-niveaux');
         Route::post('cycles/{cycle}/update-niveaux', [CycleController::class, 'updateNiveaux'])->name('cycles.update-niveaux');
+        Route::post('cycles/{cycle}/specialisations', [SpecialisationController::class, 'store'])->name('cycles.specialisations.store');
+        Route::put('cycles/{cycle}/specialisations/reorder', [SpecialisationController::class, 'reorder'])->name('cycles.specialisations.reorder');
+        Route::put('specialisations/{specialisation}', [SpecialisationController::class, 'update'])->name('specialisations.update');
+        Route::delete('specialisations/{specialisation}', [SpecialisationController::class, 'destroy'])->name('specialisations.destroy');
     });
 
     Route::middleware(['role:admin'])->group(function () {

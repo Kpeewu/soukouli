@@ -9,6 +9,7 @@ use App\Models\Cycle;
 use App\Models\Eleve;
 use App\Models\InscriptionExamen;
 use App\Models\Promotion;
+use App\Models\Specialisation;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -136,6 +137,7 @@ class PassageElevesService
         // fait passer l'eleve en classe superieure meme si sa moyenne annuelle
         // est inferieure a 10.
         $passe = $eleve->passeEnClasseSup($classe->id) || $this->aReussiExamenOfficiel($eleve, $promotion);
+        $specialisationId = $promotion->specialisation_id;
 
         if ($passe) {
             $niveauSuivant = $cycle->getNiveauSuivant($niveauActuel);
@@ -146,7 +148,9 @@ class PassageElevesService
                     $premierNiveau = $cycleSuivant->getPremierNiveau();
 
                     if ($premierNiveau) {
-                        $this->inscrireEleveDansPromotion($eleve, $cycleSuivant, $premierNiveau, $nextYear, false);
+                        // Le changement de cycle (ex: College -> Lycee) ne conserve pas de
+                        // serie/filiere: le cycle suivant peut avoir une liste differente.
+                        $this->inscrireEleveDansPromotion($eleve, $cycleSuivant, $premierNiveau, $nextYear, false, null);
                         $stats['nb_passes']++;
                     } else {
                         $stats['nb_erreurs']++;
@@ -156,11 +160,11 @@ class PassageElevesService
                     $stats['nb_diplomes']++;
                 }
             } else {
-                $this->inscrireEleveDansPromotion($eleve, $cycle, $niveauSuivant, $nextYear, false);
+                $this->inscrireEleveDansPromotion($eleve, $cycle, $niveauSuivant, $nextYear, false, $specialisationId);
                 $stats['nb_passes']++;
             }
         } else {
-            $this->inscrireEleveDansPromotion($eleve, $cycle, $niveauActuel, $nextYear, true);
+            $this->inscrireEleveDansPromotion($eleve, $cycle, $niveauActuel, $nextYear, true, $specialisationId);
             $stats['nb_redoublants']++;
         }
     }
@@ -187,16 +191,19 @@ class PassageElevesService
             ->exists();
     }
 
-    private function inscrireEleveDansPromotion(Eleve $eleve, Cycle $cycle, string $niveau, AnneeScolaire $nextYear, bool $redoublant): void
+    private function inscrireEleveDansPromotion(Eleve $eleve, Cycle $cycle, string $niveau, AnneeScolaire $nextYear, bool $redoublant, ?int $specialisationId): void
     {
         $promotion = Promotion::with(['classes', 'trimestres'])
             ->where('annee_scolaire_id', $nextYear->id)
             ->where('cycle_id', $cycle->id)
             ->where('nom', $niveau)
+            ->where('specialisation_id', $specialisationId)
             ->first();
 
         if (!$promotion) {
-            throw new \Exception("promotion non trouvée: {$niveau} dans le cycle {$cycle->nom}");
+            $specialisationNom = $specialisationId ? (Specialisation::find($specialisationId)->nom ?? null) : null;
+            $suffixe = $specialisationNom ? " en série/filière \"{$specialisationNom}\"" : '';
+            throw new \Exception("promotion non trouvée: {$niveau}{$suffixe} dans le cycle {$cycle->nom}. Si ce niveau utilise des séries/filières, une orientation manuelle de l'élève est nécessaire.");
         }
 
         $nouvelleClasse = $promotion->classes->first();

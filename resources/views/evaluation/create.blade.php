@@ -11,7 +11,7 @@
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Evaluation</li>
-                        <li class="breadcrumb-item">{{ $promotion->nom }}</li>
+                        <li class="breadcrumb-item">{{ $promotion->libelleComplet }}</li>
                         <li class="breadcrumb-item">{{ $matiere->intitule }}</li>
                         <li class="breadcrumb-item"><a class="link-fx"
                                 href="">{{ substr($trimestre->intitule, 0, 11) }}</a></li>

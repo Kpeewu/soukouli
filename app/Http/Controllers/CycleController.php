@@ -6,6 +6,7 @@ use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\Cycle;
 use App\Models\Promotion;
+use App\Models\Specialisation;
 use App\Models\Trimestre;
 use App\Services\CycleRoleProvisioner;
 use Illuminate\Http\Request;
@@ -36,11 +37,16 @@ class CycleController extends Controller
             'niveaux' => 'nullable|array',
             'niveaux.*' => 'nullable|string|max:50',
             'cycle_suivant_id' => 'nullable|exists:cycles,id',
+            'specialisation_label' => 'nullable|string|max:50',
+            'specialisations' => 'nullable|array',
+            'specialisations.*' => 'nullable|string|max:50',
         ]);
 
         // Filtrer les niveaux vides
         $niveaux = array_filter($request->niveaux ?? [], fn($n) => !empty(trim($n)));
         $niveaux = array_values($niveaux); // Reindexter le tableau
+
+        $supportsSpecialisation = $request->boolean('supports_specialisation');
 
         $cycle = Cycle::create([
             'nom' => $request->nom,
@@ -50,7 +56,19 @@ class CycleController extends Controller
             'supports_semestre' => $request->supports_semestre ?? false,
             'niveaux' => !empty($niveaux) ? $niveaux : null,
             'cycle_suivant_id' => $request->cycle_suivant_id ?: null,
+            'supports_specialisation' => $supportsSpecialisation,
+            'specialisation_label' => $supportsSpecialisation ? trim($request->specialisation_label ?? '') ?: null : null,
         ]);
+
+        // Creer les series/filieres initiales
+        $specialisations = array_values(array_filter($request->specialisations ?? [], fn($s) => !empty(trim($s))));
+        foreach ($specialisations as $index => $nomSpecialisation) {
+            Specialisation::create([
+                'nom' => trim($nomSpecialisation),
+                'ordre' => $index + 1,
+                'cycle_id' => $cycle->id,
+            ]);
+        }
 
         // Creer les promotions (niveaux) pour l'annee scolaire courante
         if (!empty($niveaux)) {
@@ -102,7 +120,8 @@ class CycleController extends Controller
 
         // Charger tous les cycles sauf celui en cours d'edition
         $cyclesDisponibles = Cycle::where('id', '!=', $cycle->id)->orderBy('ordre')->get();
-        return view('admin.cycles.edit', compact('cycle', 'cyclesDisponibles'));
+        $specialisations = $cycle->specialisations()->ordered()->get();
+        return view('admin.cycles.edit', compact('cycle', 'cyclesDisponibles', 'specialisations'));
     }
 
     public function update(Request $request, Cycle $cycle)
@@ -112,6 +131,7 @@ class CycleController extends Controller
             'code' => 'required|string|max:50|unique:cycles,code,' . $cycle->id,
             'ordre' => 'required|integer',
             'cycle_suivant_id' => 'nullable|exists:cycles,id',
+            'specialisation_label' => 'nullable|string|max:50',
         ]);
 
         // Empecher un cycle de pointer vers lui-meme
@@ -129,6 +149,8 @@ class CycleController extends Controller
             $niveaux = $cycle->niveaux; // Garder les niveaux existants
         }
 
+        $supportsSpecialisation = $request->boolean('supports_specialisation');
+
         $cycle->update([
             'nom' => $request->nom,
             'code' => strtoupper($request->code),
@@ -137,6 +159,8 @@ class CycleController extends Controller
             'supports_semestre' => $request->supports_semestre ?? false,
             'niveaux' => $niveaux,
             'cycle_suivant_id' => $cycleSuivantId ?: null,
+            'supports_specialisation' => $supportsSpecialisation,
+            'specialisation_label' => $supportsSpecialisation ? trim($request->specialisation_label ?? '') ?: null : null,
         ]);
 
         return redirect()->route('cycles.index')
@@ -168,7 +192,8 @@ class CycleController extends Controller
     {
         $request->validate([
             'niveaux' => 'required|array',
-            'niveaux.*' => 'nullable|string|max:50'
+            'niveaux.*' => 'nullable|string|max:50',
+            'specialisation_id' => 'nullable|string',
         ]);
 
         $niveaux = array_filter($request->niveaux, fn($n) => !empty(trim($n)));
@@ -185,6 +210,15 @@ class CycleController extends Controller
                 ->with('notification', ['type' => 'error', 'message' => 'Aucune annee scolaire courante definie']);
         }
 
+        // Resoudre la serie/filiere choisie (optionnelle), restreinte a ce cycle
+        $specialisation = null;
+        if ($cycle->supports_specialisation && !empty($request->specialisation_id)) {
+            $specialisation = $cycle->specialisations()
+                ->get()
+                ->keyBy->hashid
+                ->get($request->specialisation_id);
+        }
+
         // Recuperer l'ordre maximum actuel pour ce cycle
         $maxOrdre = Promotion::where('cycle_id', $cycle->id)
             ->where('annee_scolaire_id', $anneeCourante->id)
@@ -196,10 +230,11 @@ class CycleController extends Controller
         foreach ($niveaux as $niveau) {
             $niveauNom = trim($niveau);
 
-            // Verifier si le niveau existe deja pour cette annee et ce cycle
+            // Verifier si le niveau (dans cette serie/filiere) existe deja pour cette annee et ce cycle
             $exists = Promotion::where('nom', $niveauNom)
                 ->where('annee_scolaire_id', $anneeCourante->id)
                 ->where('cycle_id', $cycle->id)
+                ->where('specialisation_id', $specialisation->id ?? null)
                 ->exists();
 
             if (!$exists) {
@@ -209,6 +244,7 @@ class CycleController extends Controller
                     'ordre' => $maxOrdre,
                     'annee_scolaire_id' => $anneeCourante->id,
                     'cycle_id' => $cycle->id,
+                    'specialisation_id' => $specialisation->id ?? null,
                     'type_periode' => 'trimestre'
                 ]);
 
@@ -216,7 +252,7 @@ class CycleController extends Controller
 
                 // Creer une classe par defaut
                 Classe::create([
-                    'nom' => $niveauNom . ' A',
+                    'nom' => $promotion->libelleComplet . ' A',
                     'promotion_id' => $promotion->id
                 ]);
 

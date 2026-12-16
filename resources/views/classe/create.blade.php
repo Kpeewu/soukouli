@@ -5,15 +5,15 @@
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
                 <h1 class="flex-sm-fill h3 my-2">
-                    Ajout d'une classe {{ $promotion->nom }}
+                    Ajout d'une classe {{ $promotion->libelleComplet }}
                 </h1>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Classes</li>
-                        <li class="breadcrumb-item">{{ $promotion->nom }}
+                        <li class="breadcrumb-item">{{ $promotion->libelleComplet }}
                         </li>
                         <li class="breadcrumb-item"><a class="link-fx" href="">Ajout d'une classe de
-                                {{ $promotion->nom }}</a>
+                                {{ $promotion->libelleComplet }}</a>
                         </li>
                     </ol>
                 </nav>
@@ -58,14 +58,14 @@
             <form action="{{ route('classe.store') }}" method="post">
                 @csrf
                 <div class="d-flex justify-content-between align-items-center">
-                    <h3>Nouvelle classe de {{ $promotion->nom }}</h3>
+                    <h3>Nouvelle classe de {{ $promotion->libelleComplet }}</h3>
                     <x-back-button :fallback="route('classe.list', $promotion)" />
                 </div>
 
                 <div class="col-12 py-3 row justify-content-center">
                     <div class="row justify-content-center align-items-center mx-0 px-0">
                         <!-- Affichage du nom de l'élève -->
-                        <label class="col-12 col-lg-3">Classe de {{ $promotion->nom }}</label>
+                        <label class="col-12 col-lg-3">Classe de {{ $promotion->libelleComplet }}</label>
 
                         <input class="col-lg-3" type="hidden" name="promotion_id" value="{{ $promotion->id }}">
 

@@ -70,7 +70,7 @@
                                     @foreach($cycle->promotions as $index => $promotion)
                                         <tr>
                                             <td class="text-center text-primary font-w700">{{ $index + 1 }}</td>
-                                            <td class="font-w600">{{ $promotion->nom }}</td>
+                                            <td class="font-w600">{{ $promotion->libelleComplet }}</td>
                                             <td class="text-center">
                                                 @if($promotion->type_periode === 'semestre')
                                                     <span class="badge badge-info">Semestre</span>

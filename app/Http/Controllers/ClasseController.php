@@ -111,10 +111,10 @@ class ClasseController extends Controller
 
         $this->authorizeCreateClasse($promotion);
 
-        $nom = $promotion->nom . ' ' . $request->nom;
+        $nom = $promotion->libelleComplet . ' ' . $request->nom;
 
         if (Classe::where('promotion_id', $promotion->id)->where('nom', $nom)->exists()) {
-            return redirect()->to($url)->with('notification', ['type' => 'error', 'message' => 'Le groupe ' . $request->nom . ' existe déjà pour ' . $promotion->nom . '.']);
+            return redirect()->to($url)->with('notification', ['type' => 'error', 'message' => 'Le groupe ' . $request->nom . ' existe déjà pour ' . $promotion->libelleComplet . '.']);
         }
 
         $classe = Classe::create([
@@ -134,7 +134,7 @@ class ClasseController extends Controller
             ]);
         }
 
-        return redirect()->route('classe.list', $promotion)->with('notification', ['type' =>  'success', 'message' => 'Nouvelle de classe de ' . $promotion->nom . ' crée']);
+        return redirect()->route('classe.list', $promotion)->with('notification', ['type' =>  'success', 'message' => 'Nouvelle de classe de ' . $promotion->libelleComplet . ' crée']);
     }
 
     public function destroy(Classe $classe)

@@ -10,7 +10,7 @@
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Evaluation</li>
-                        <li class="breadcrumb-item"><a class="link-fx" href="">{{ $promotion->nom }}</a></li>
+                        <li class="breadcrumb-item"><a class="link-fx" href="">{{ $promotion->libelleComplet }}</a></li>
                     </ol>
                 </nav>
             </div>
@@ -58,11 +58,11 @@
 
         <div class="block block-rounded">
             <div class="block-header">
-                <h3 class="block-title">Liste des matières de {{ $promotion->nom }}</h3>
+                <h3 class="block-title">Liste des matières de {{ $promotion->libelleComplet }}</h3>
             </div>
             <div class="block-content">
                 <p class="font-size-sm text-muted">
-                    Voici la liste des matières enseignées au niveau de la {{ $promotion->nom }}, choisissez la matière
+                    Voici la liste des matières enseignées au niveau de la {{ $promotion->libelleComplet }}, choisissez la matière
                     et le trimestre du devoir ou de la composition recherchée.
                 </p>
                 <div class="table-responsive">

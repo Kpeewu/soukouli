@@ -82,7 +82,7 @@
                                 <select class="js-select2 form-control" name="promotions[]" multiple="multiple"
                                     style="width: 100%;" data-placeholder="Choisissez les niveaux d'enseignement...">
                                     @foreach ($promotions as $promotion)
-                                        <option value="{{ $promotion->id }}">{{ $promotion->nom }}</option>
+                                        <option value="{{ $promotion->id }}">{{ $promotion->libelleComplet }}</option>
                                     @endforeach
                                 </select>
                             </div>

@@ -53,14 +53,14 @@
                             @foreach ($promotionsDuCycle as $promotion)
                                 @php $panelId = $navId . '-niv-' . $promotion->id; @endphp
                                 <div class="js-cycle-classe-group border rounded mb-2" data-nav-id="{{ $navId }}"
-                                    data-search="{{ Str::lower($cycle->nom . ' ' . $promotion->nom) }}">
+                                    data-search="{{ Str::lower($cycle->nom . ' ' . $promotion->libelleComplet) }}">
                                     <div class="d-flex justify-content-between align-items-center px-3 py-2">
                                         <a href="#" data-target="{{ $panelId }}" aria-expanded="false"
                                             aria-controls="{{ $panelId }}"
                                             class="d-flex align-items-center text-body font-w600 flex-fill js-cycle-classe-toggle"
                                             style="gap: .5rem;">
                                             <i class="fa fa-chevron-right js-chevron" style="transition: transform .15s ease-in-out; font-size: .75rem;"></i>
-                                            {{ $promotion->nom }}
+                                            {{ $promotion->libelleComplet }}
                                             <span class="badge badge-pill badge-light">{{ $promotion->classes->count() }} classe(s)</span>
                                         </a>
                                         @if ($promotionActionRoute && $promotionActionCondition)
@@ -77,7 +77,7 @@
                                                         <a href="{{ route($leafRoute, $classe) }}"
                                                             class="btn btn-outline-primary js-cycle-classe-item"
                                                             data-nav-id="{{ $navId }}"
-                                                            data-search="{{ Str::lower($cycle->nom . ' ' . $promotion->nom . ' ' . $classe->nom) }}">
+                                                            data-search="{{ Str::lower($cycle->nom . ' ' . $promotion->libelleComplet . ' ' . $classe->nom) }}">
                                                             {{ $classe->nom }}
                                                             @if ($leafBadge)
                                                                 <span class="badge badge-pill badge-light ml-1">{{ $classe->eleves_count ?? $classe->eleves->count() }}</span>

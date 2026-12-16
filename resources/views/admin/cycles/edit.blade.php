@@ -116,7 +116,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <div class="form-group mb-0">
+                                    <div class="form-group">
                                         <label for="cycle_suivant_id"><i class="fa fa-arrow-right mr-1"
                                                 aria-hidden="true"></i>Cycle suivant</label>
                                         <select
@@ -135,6 +135,50 @@
                                         @enderror
                                         <small class="form-text text-muted">Cycle vers lequel les élèves passent
                                             après avoir terminé celui-ci.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="block block-rounded block-bordered mb-4 pb-4">
+                        <div class="block-header block-header-default">
+                            <h3 class="block-title"><i class="fa fa-code-branch mr-2 text-primary" aria-hidden="true"></i>
+                                Séries / Filières</h3>
+                        </div>
+                        <div class="block-content">
+                            <small class="form-text text-muted mb-3">
+                                Active cette option si les élèves de ce cycle se répartissent en plusieurs séries
+                                (ex: Lycée: A4, C, D...) ou filières (ex: BTS, Université: Informatique, Gestion...).
+                            </small>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="d-block">Utilise des séries/filières</label>
+                                        @php $supportsSpecialisation = old('supports_specialisation', $cycle->supports_specialisation) ? '1' : '0'; @endphp
+                                        <div class="btn-group btn-group-toggle d-flex" data-toggle="buttons">
+                                            <label
+                                                class="btn btn-alt-secondary flex-fill @if ($supportsSpecialisation == '0') active @endif">
+                                                <input type="radio" name="supports_specialisation" value="0"
+                                                    autocomplete="off" @checked($supportsSpecialisation == '0')>
+                                                Non
+                                            </label>
+                                            <label
+                                                class="btn btn-alt-secondary flex-fill @if ($supportsSpecialisation == '1') active @endif">
+                                                <input type="radio" name="supports_specialisation" value="1"
+                                                    autocomplete="off" @checked($supportsSpecialisation == '1')>
+                                                Oui
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-0">
+                                        <label for="specialisation_label">Libellé</label>
+                                        <input type="text" class="form-control" id="specialisation_label"
+                                            name="specialisation_label"
+                                            value="{{ old('specialisation_label', $cycle->specialisation_label) }}"
+                                            placeholder="Ex : Série, Filière, Mention...">
                                     </div>
                                 </div>
                             </div>
@@ -256,6 +300,80 @@
 
         <div class="block block-rounded block-bordered mb-4 pb-4">
             <div class="block-header block-header-default">
+                <h3 class="block-title"><i class="fa fa-code-branch mr-2 text-primary" aria-hidden="true"></i>
+                    {{ $cycle->specialisationLabel() }}s - {{ $cycle->nom }}</h3>
+            </div>
+            <div class="block-content">
+                @if (!$cycle->supports_specialisation)
+                    <div class="alert alert-info mb-3">
+                        Les séries/filières sont désactivées pour ce cycle. Activez "Utilise des séries/filières"
+                        ci-dessus et enregistrez pour pouvoir en configurer.
+                    </div>
+                @endif
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="form-text text-muted mb-3">
+                            Glissez-déposez la poignée <i class="fa fa-grip-vertical"></i> pour réordonner.
+                        </small>
+                        <form action="{{ route('cycles.specialisations.reorder', $cycle) }}" method="POST"
+                            id="form-specialisations-ordre">
+                            @csrf
+                            @method('PUT')
+                            <ul class="list-group mb-3" id="sortable-specialisations">
+                                @foreach ($specialisations as $specialisation)
+                                    <li class="list-group-item d-flex justify-content-between align-items-center specialisation-item">
+                                        <div class="d-flex align-items-center">
+                                            <span class="mr-3 text-muted" style="cursor: grab;"><i
+                                                    class="fa fa-grip-vertical"></i></span>
+                                            <input type="hidden" name="specialisation_ids[]"
+                                                value="{{ $specialisation->hashid }}">
+                                            <span>{{ $specialisation->nom }}</span>
+                                            @if ($specialisation->description)
+                                                <span class="text-muted ml-2 font-size-sm">— {{ $specialisation->description }}</span>
+                                            @endif
+                                        </div>
+                                        <form action="{{ route('specialisations.destroy', $specialisation) }}"
+                                            method="POST" class="mb-0"
+                                            onsubmit="return confirm('Supprimer {{ $specialisation->nom }} ?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </form>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            @if ($specialisations->count() > 1)
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-save mr-1"></i> Enregistrer l'ordre
+                                </button>
+                            @endif
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Ajouter {{ Str::lower($cycle->specialisationLabel()) }}</h5>
+                        <form action="{{ route('cycles.specialisations.store', $cycle) }}" method="POST">
+                            @csrf
+                            <div class="form-group">
+                                <input type="text" class="form-control" name="nom" placeholder="Ex : D, Informatique..." required>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" class="form-control" name="description"
+                                    placeholder="Intitulé complet (optionnel), ex : Mathématiques-Sciences de la Vie et de la Terre">
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-secondary">
+                                <i class="fa fa-plus mr-1"></i> Ajouter
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="block block-rounded block-bordered mb-4 pb-4">
+            <div class="block-header block-header-default">
                 <h3 class="block-title"><i class="fa fa-plus-circle mr-2 text-primary" aria-hidden="true"></i>Ajouter
                     de nouveaux niveaux</h3>
             </div>
@@ -263,10 +381,25 @@
                 <small class="form-text text-muted mb-3">
                     Les nouveaux niveaux seront créés pour l'année scolaire courante et ajoutés à l'ordre de
                     progression.
+                    @if ($cycle->supports_specialisation)
+                        Si une série/filière est sélectionnée, répétez l'opération pour chaque série/filière
+                        souhaitée (ex: ajouter "Tle" une fois par série).
+                    @endif
                 </small>
 
                 <form action="{{ route('cycles.add-niveaux', $cycle) }}" method="POST">
                     @csrf
+                    @if ($cycle->supports_specialisation && $specialisations->count() > 0)
+                        <div class="form-group">
+                            <label for="specialisation_id">{{ $cycle->specialisationLabel() }}</label>
+                            <select class="form-control" id="specialisation_id" name="specialisation_id">
+                                <option value="">Aucune (tronc commun)</option>
+                                @foreach ($specialisations as $specialisation)
+                                    <option value="{{ $specialisation->hashid }}">{{ $specialisation->nom }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                     <div id="niveaux-container">
                         <div class="input-group mb-2 niveau-row">
                             <input type="text" class="form-control" name="niveaux[]" placeholder="Ex : CM1">
@@ -305,6 +438,15 @@
                     onEnd: function() {
                         updateNiveauxOrdre();
                     }
+                });
+            }
+
+            const sortableSpecialisations = document.getElementById('sortable-specialisations');
+            if (sortableSpecialisations) {
+                new Sortable(sortableSpecialisations, {
+                    animation: 150,
+                    handle: '.fa-grip-vertical',
+                    ghostClass: 'bg-light'
                 });
             }
         });

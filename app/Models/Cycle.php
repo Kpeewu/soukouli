@@ -23,11 +23,14 @@ class Cycle extends Model
         'supports_semestre',
         'niveaux',
         'cycle_suivant_id',
+        'supports_specialisation',
+        'specialisation_label',
     ];
 
     protected $casts = [
         'supports_semestre' => 'boolean',
         'niveaux' => 'array',
+        'supports_specialisation' => 'boolean',
     ];
 
     /**
@@ -36,6 +39,23 @@ class Cycle extends Model
     public function promotions()
     {
         return $this->hasMany(Promotion::class);
+    }
+
+    /**
+     * Relation avec les series/filieres configurees pour ce cycle
+     */
+    public function specialisations()
+    {
+        return $this->hasMany(Specialisation::class);
+    }
+
+    /**
+     * Libelle a utiliser pour designer une specialisation de ce cycle
+     * (ex: "Serie" pour le Lycee, "Filiere" pour un BTS/Universite)
+     */
+    public function specialisationLabel(): string
+    {
+        return $this->specialisation_label ?: 'Série';
     }
 
     /**

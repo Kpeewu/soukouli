@@ -47,8 +47,8 @@
                                 <a href="{{ route($leafRoute, $promotion) }}"
                                     class="btn btn-outline-primary js-cycle-promotion-item"
                                     data-nav-id="{{ $navId }}"
-                                    data-search="{{ Str::lower($cycle->nom . ' ' . $promotion->nom) }}">
-                                    {{ $promotion->nom }}
+                                    data-search="{{ Str::lower($cycle->nom . ' ' . $promotion->libelleComplet) }}">
+                                    {{ $promotion->libelleComplet }}
                                 </a>
                             @endforeach
                         </div>

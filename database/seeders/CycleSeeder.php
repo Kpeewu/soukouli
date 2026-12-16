@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Cycle;
+use App\Models\Specialisation;
 
 class CycleSeeder extends Seeder
 {
@@ -44,12 +45,30 @@ class CycleSeeder extends Seeder
                 'ordre' => 4,
                 'supports_semestre' => true,
                 'niveaux' => ['2nde', '1ere', 'Tle'],
+                'supports_specialisation' => true,
+                'specialisation_label' => 'Série',
             ],
+        ];
+
+        // Series du Baccalaureat togolais (voie generale + voie technique)
+        $seriesLycee = [
+            ['nom' => 'A4', 'description' => 'Lettres-Philosophie', 'ordre' => 1],
+            ['nom' => 'C', 'description' => 'Mathématiques-Sciences Physiques', 'ordre' => 2],
+            ['nom' => 'D', 'description' => 'Mathématiques-Sciences de la Vie et de la Terre', 'ordre' => 3],
+            ['nom' => 'E', 'description' => 'Mathématiques et Technique', 'ordre' => 4],
+            ['nom' => 'F1', 'description' => 'Construction Mécanique', 'ordre' => 5],
+            ['nom' => 'F2', 'description' => 'Électronique', 'ordre' => 6],
+            ['nom' => 'F3', 'description' => 'Électrotechnique', 'ordre' => 7],
+            ['nom' => 'F4', 'description' => 'Génie Civil', 'ordre' => 8],
+            ['nom' => 'G1', 'description' => 'Techniques Administratives', 'ordre' => 9],
+            ['nom' => 'G2', 'description' => 'Techniques Quantitatives de Gestion', 'ordre' => 10],
+            ['nom' => 'G3', 'description' => 'Techniques Commerciales', 'ordre' => 11],
+            ['nom' => 'Ti1', 'description' => 'Technologies Industrielles', 'ordre' => 12],
         ];
 
         // Creer d'abord tous les cycles
         foreach ($cycles as $cycleData) {
-            Cycle::updateOrCreate(
+            $cycle = Cycle::updateOrCreate(
                 ['code' => $cycleData['code']],
                 [
                     'nom' => $cycleData['nom'],
@@ -57,8 +76,20 @@ class CycleSeeder extends Seeder
                     'ordre' => $cycleData['ordre'],
                     'supports_semestre' => $cycleData['supports_semestre'],
                     'niveaux' => $cycleData['niveaux'],
+                    'supports_specialisation' => $cycleData['supports_specialisation'] ?? false,
+                    'specialisation_label' => $cycleData['specialisation_label'] ?? null,
                 ]
             );
+
+            // Series/filieres du Lycee
+            if ($cycleData['code'] === Cycle::LYCEE) {
+                foreach ($seriesLycee as $serie) {
+                    Specialisation::updateOrCreate(
+                        ['cycle_id' => $cycle->id, 'nom' => $serie['nom']],
+                        ['description' => $serie['description'], 'ordre' => $serie['ordre']]
+                    );
+                }
+            }
         }
 
         // Ensuite definir les cycles suivants

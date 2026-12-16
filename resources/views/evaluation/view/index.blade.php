@@ -5,13 +5,13 @@
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
                 <h1 class="flex-sm-fill h3 my-2">
-                    Liste des évaluations en {{ $matiere->intitule }} de {{ $promotion->nom }} du
+                    Liste des évaluations en {{ $matiere->intitule }} de {{ $promotion->libelleComplet }} du
                     {{ substr($trimestre->intitule, 0, 11) }}.
                 </h1>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Evaluation</li>
-                        <li class="breadcrumb-item">{{ $promotion->nom }}</li>
+                        <li class="breadcrumb-item">{{ $promotion->libelleComplet }}</li>
                         <li class="breadcrumb-item">{{ $matiere->intitule }}</li>
                         <li class="breadcrumb-item"><a class="link-fx"
                                 href="">{{ substr($trimestre->intitule, 0, 11) }}</a></li>
@@ -60,13 +60,13 @@
 
         <div class="block block-rounded">
             <div class="block-header">
-                <h3 class="block-title">Liste des evaluations de {{ $promotion->nom }} en {{ $matiere->intitule }}</h3>
+                <h3 class="block-title">Liste des evaluations de {{ $promotion->libelleComplet }} en {{ $matiere->intitule }}</h3>
                 <x-back-button :fallback="route('view_evaluation_matieres', $promotion)" />
             </div>
             <div class="block-content">
                 <p class="font-size-sm text-muted">
                     Voici la liste des devoirs et compositions en {{ $matiere->intitule }} au niveau de la
-                    {{ $promotion->nom }}.
+                    {{ $promotion->libelleComplet }}.
                 </p>
                 <div class="table-responsive">
                     <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">

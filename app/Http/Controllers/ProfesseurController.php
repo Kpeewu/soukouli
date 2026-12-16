@@ -226,7 +226,7 @@ class ProfesseurController extends Controller
             }
 
             $groupes[] = [
-                'label' => $multiCycles && $promotion->cycle ? "{$promotion->cycle->nom} — {$promotion->nom}" : $promotion->nom,
+                'label' => $multiCycles && $promotion->cycle ? "{$promotion->cycle->nom} — {$promotion->libelleComplet}" : $promotion->libelleComplet,
                 'classes' => $classes,
             ];
         }

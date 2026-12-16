@@ -132,7 +132,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <div class="form-group mb-0">
+                                    <div class="form-group">
                                         <label for="cycle_suivant_id"><i class="fa fa-arrow-right mr-1"
                                                 aria-hidden="true"></i>Cycle suivant</label>
                                         <select
@@ -154,6 +154,87 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="block block-rounded block-bordered mb-4 pb-4">
+                        <div class="block-header block-header-default">
+                            <h3 class="block-title"><i class="fa fa-code-branch mr-2 text-primary" aria-hidden="true"></i>
+                                Séries / Filières</h3>
+                        </div>
+                        <div class="block-content">
+                            <small class="form-text text-muted mb-3">
+                                Active cette option si les élèves de ce cycle se répartissent en plusieurs
+                                séries (ex: Lycée: A4, C, D...) ou filières (ex: BTS, Université: Informatique,
+                                Gestion...). Chaque série/filière aura son propre programme de matières.
+                            </small>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="d-block">Utilise des séries/filières</label>
+                                        @php $supportsSpecialisation = old('supports_specialisation', '0'); @endphp
+                                        <div class="btn-group btn-group-toggle d-flex" data-toggle="buttons"
+                                            id="specialisation-toggle">
+                                            <label
+                                                class="btn btn-alt-secondary flex-fill @if ($supportsSpecialisation == '0') active @endif">
+                                                <input type="radio" name="supports_specialisation" value="0"
+                                                    autocomplete="off" @checked($supportsSpecialisation == '0')>
+                                                Non
+                                            </label>
+                                            <label
+                                                class="btn btn-alt-secondary flex-fill @if ($supportsSpecialisation == '1') active @endif">
+                                                <input type="radio" name="supports_specialisation" value="1"
+                                                    autocomplete="off" @checked($supportsSpecialisation == '1')>
+                                                Oui
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="specialisation_label">Libellé</label>
+                                        <input type="text" class="form-control" id="specialisation_label"
+                                            name="specialisation_label"
+                                            value="{{ old('specialisation_label') }}"
+                                            placeholder="Ex : Série, Filière, Mention...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="specialisations-container">
+                                @if (old('specialisations'))
+                                    @foreach (old('specialisations') as $specialisation)
+                                        <div class="input-group mb-2 specialisation-row">
+                                            <input type="text" class="form-control" name="specialisations[]"
+                                                value="{{ $specialisation }}" placeholder="Ex : D, Informatique...">
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-danger"
+                                                    onclick="removeSpecialisation(this)">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <div class="input-group mb-2 specialisation-row">
+                                        <input type="text" class="form-control" name="specialisations[]"
+                                            placeholder="Ex : D, Informatique...">
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-danger"
+                                                onclick="removeSpecialisation(this)">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                            <button type="button" class="btn btn-sm btn-secondary mt-2" onclick="addSpecialisation()">
+                                <i class="fa fa-plus mr-1"></i> Ajouter une série/filière
+                            </button>
+                            <small class="form-text text-muted mt-2">
+                                Optionnel à cette étape : les séries/filières pourront aussi être ajoutées plus tard
+                                depuis la page de modification du cycle.
+                            </small>
                         </div>
                     </div>
 
@@ -251,7 +332,10 @@
             lycee: {
                 nom: 'Lycée',
                 code: 'LYCEE',
-                niveaux: ['2nde', '1ère', 'Terminale']
+                niveaux: ['2nde', '1ère', 'Terminale'],
+                supportsSpecialisation: true,
+                specialisationLabel: 'Série',
+                specialisations: ['A4', 'C', 'D', 'F1', 'F2', 'F3', 'F4', 'G1', 'G2', 'G3', 'E', 'Ti1']
             }
         };
 
@@ -307,6 +391,48 @@
             liste.forEach((valeur) => addNiveau(valeur));
         }
 
+        function addSpecialisation(valeur) {
+            const container = document.getElementById('specialisations-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'input-group mb-2 specialisation-row';
+            newRow.innerHTML = `
+                <input type="text" class="form-control" name="specialisations[]" placeholder="Ex : D, Informatique...">
+                <div class="input-group-append">
+                    <button type="button" class="btn btn-danger" onclick="removeSpecialisation(this)">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(newRow);
+            if (valeur) {
+                newRow.querySelector('input').value = valeur;
+            }
+        }
+
+        function removeSpecialisation(button) {
+            const row = button.closest('.specialisation-row');
+            const container = document.getElementById('specialisations-container');
+            if (container.querySelectorAll('.specialisation-row').length > 1) {
+                row.remove();
+            } else {
+                row.querySelector('input').value = '';
+            }
+        }
+
+        function setSpecialisations(liste) {
+            const container = document.getElementById('specialisations-container');
+            container.innerHTML = '';
+            liste.forEach((valeur) => addSpecialisation(valeur));
+        }
+
+        function setSupportsSpecialisation(active) {
+            const value = active ? '1' : '0';
+            document.querySelectorAll('#specialisation-toggle input').forEach((input) => {
+                input.checked = (input.value === value);
+                input.closest('label').classList.toggle('active', input.checked);
+            });
+        }
+
         // Glisser-deposer pour reordonner les niveaux (poignee .niveau-drag).
         new Sortable(document.getElementById('niveaux-container'), {
             animation: 150,
@@ -352,6 +478,10 @@
             codeField.value = preset.code;
             codeLocked = true;
             setNiveaux(preset.niveaux);
+
+            setSupportsSpecialisation(Boolean(preset.supportsSpecialisation));
+            document.getElementById('specialisation_label').value = preset.specialisationLabel || '';
+            setSpecialisations(preset.specialisations && preset.specialisations.length ? preset.specialisations : ['']);
         });
 
         // Reinitialise entierement le formulaire : champs standards, boutons toggle
@@ -365,6 +495,7 @@
 
             codeLocked = false;
             setNiveaux(['']);
+            setSpecialisations(['']);
         });
     </script>
 @endsection

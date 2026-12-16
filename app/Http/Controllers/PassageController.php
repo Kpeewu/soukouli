@@ -70,7 +70,7 @@ class PassageController extends Controller
             return [
                 'id' => $classe->hashid,
                 'nom' => $classe->nom,
-                'promotion' => $classe->promotion->nom,
+                'promotion' => $classe->promotion->libelleComplet,
                 'cycle' => $classe->promotion->cycle->nom,
             ];
         })->values();
@@ -95,7 +95,7 @@ class PassageController extends Controller
 
         return response()->json(array_merge(['success' => true], $stats, [
             'classe_nom' => $classe->nom,
-            'promotion_nom' => $classe->promotion->nom,
+            'promotion_nom' => $classe->promotion->libelleComplet,
             'cycle_nom' => $classe->promotion->cycle->nom,
         ]));
     }

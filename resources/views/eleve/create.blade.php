@@ -240,7 +240,7 @@
                                                     <option></option>
                                                     @foreach ($promotions as $promotion)
                                                         @if ($promotion->classes->isNotEmpty())
-                                                            <optgroup label="{{ $promotion->nom }}">
+                                                            <optgroup label="{{ $promotion->libelleComplet }}">
                                                                 @foreach ($promotion->classes as $classe)
                                                                     <option value="{{ $classe->id }}"
                                                                         @selected((string) old('classe_id') === (string) $classe->id)>

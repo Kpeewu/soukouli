@@ -15,6 +15,7 @@ class Promotion extends Model
         'ordre',
         'annee_scolaire_id',
         'cycle_id',
+        'specialisation_id',
         'type_periode',
         'a_examen_officiel',
         'examen_officiel_id'
@@ -50,6 +51,29 @@ class Promotion extends Model
     public function cycle()
     {
         return $this->belongsTo(Cycle::class);
+    }
+
+    /**
+     * Relation avec la serie/filiere (optionnelle) de cette promotion
+     */
+    public function specialisation()
+    {
+        return $this->belongsTo(Specialisation::class);
+    }
+
+    /**
+     * Libelle complet de la promotion, incluant la serie/filiere quand elle
+     * est definie (ex: "Tle" + "D" -> "Tle D"). A utiliser pour tout affichage
+     * destine a distinguer plusieurs series d'un meme niveau. Le champ brut
+     * `nom` reste le niveau seul et sert de cle a la logique de progression.
+     */
+    public function getLibelleCompletAttribute(): string
+    {
+        if ($this->specialisation) {
+            return trim($this->nom . ' ' . $this->specialisation->nom);
+        }
+
+        return $this->nom;
     }
 
     /**

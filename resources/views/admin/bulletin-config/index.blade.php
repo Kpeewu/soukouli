@@ -58,7 +58,7 @@
                                 <tbody>
                                     @foreach ($cycle->promotions as $promotion)
                                         <tr>
-                                            <td class="font-w600">{{ $promotion->nom }}</td>
+                                            <td class="font-w600">{{ $promotion->libelleComplet }}</td>
                                             <td class="text-center">
                                                 <span class="badge badge-secondary">{{ $promotion->matieres_count }}</span>
                                             </td>

@@ -10,7 +10,7 @@
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Cours</li>
-                        <li class="breadcrumb-item">{{ $classe->promotion->nom }}</li>
+                        <li class="breadcrumb-item">{{ $classe->promotion->libelleComplet }}</li>
                         <li class="breadcrumb-item"><a class="link-fx" href="">{{ $classe->nom }}</a></li>
                     </ol>
                 </nav>

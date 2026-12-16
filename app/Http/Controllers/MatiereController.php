@@ -73,8 +73,8 @@ class MatiereController extends Controller
                 if (!in_array($promotion->cycle_id, $cycleIds)) {
                     continue;
                 }
-                if (!isset($tab_promotions[$promotion->nom])) {
-                    $tab_promotions[$promotion->nom] = $promotion;
+                if (!isset($tab_promotions[$promotion->libelleComplet])) {
+                    $tab_promotions[$promotion->libelleComplet] = $promotion;
                 }
             }
 
@@ -86,7 +86,7 @@ class MatiereController extends Controller
             });
 
             $temp_matiere['niveaux'] = array_map(fn ($promotion) => [
-                'nom' => $promotion->nom,
+                'nom' => $promotion->libelleComplet,
                 'badge' => $cycleBadgeClasses[$promotion->cycle->code ?? ''] ?? 'badge-primary',
             ], array_values($tab_promotions));
             $temp_matiere['matiere'] = $matiere;

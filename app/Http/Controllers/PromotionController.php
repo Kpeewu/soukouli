@@ -76,7 +76,7 @@ class PromotionController extends Controller
 
             for ($i = 1; $i <= $nombrePeriodes; $i++) {
                 Trimestre::create([
-                    'intitule' => $typePeriodeLabel . ' ' . $i . ' ' . $promotion->nom . ' ' . ($anneeScolaire->annee ?? ''),
+                    'intitule' => $typePeriodeLabel . ' ' . $i . ' ' . $promotion->libelleComplet . ' ' . ($anneeScolaire->annee ?? ''),
                     'promotion_id' => $promotion->id
                 ]);
             }
@@ -86,7 +86,7 @@ class PromotionController extends Controller
             return redirect()->route('promotions.index')
                 ->with('notification', [
                     'type' => 'success',
-                    'message' => "Type de periode change en {$typePeriodeLabel}s pour {$promotion->nom}"
+                    'message' => "Type de periode change en {$typePeriodeLabel}s pour {$promotion->libelleComplet}"
                 ]);
         }
 
