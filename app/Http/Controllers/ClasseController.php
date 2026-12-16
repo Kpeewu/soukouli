@@ -27,6 +27,24 @@ class ClasseController extends Controller
         $this->authorizeAccessPromotion($promotion);
     }
 
+    /**
+     * Page "Classes" : navigation a plat (cycle > niveau > classe) remplacant l'ancien
+     * sous-menu imbrique du sidebar. $sidebarCycles/$sidebarPromotions sont deja injectes
+     * par le view composer global (PromotionsServiceProvider), deja filtres selon le role.
+     */
+    public function overview()
+    {
+        $user = Auth::user();
+
+        $data = [
+            'promotionActionRoute' => 'classe.list',
+            'promotionActionLabel' => 'Ajouter un groupe',
+            'promotionActionCondition' => $user->isDirecteur() && !$user->hasRole('directeur_general'),
+        ];
+
+        return view('classe.overview', $data);
+    }
+
     // liste des élèves de la classe
     public function index(Classe $classe)
     {

@@ -26,6 +26,15 @@ class CoursController extends Controller
     }
 
     /**
+     * Page "Cours" : navigation a plat (cycle > niveau > classe) remplacant l'ancien
+     * sous-menu imbrique du sidebar.
+     */
+    public function overview()
+    {
+        return view('cours.overview');
+    }
+
+    /**
      * Afficher les cours d'une classe
      *
      * @param Classe $classe

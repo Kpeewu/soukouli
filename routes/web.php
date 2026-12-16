@@ -331,6 +331,7 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
 
     // Routes concernant les classes
     Route::controller(ClasseController::class)->middleware('deny.admin')->group(function () {
+        Route::get('/classes', 'overview')->name('classe.overview');
         Route::prefix('/classe')->group(function () {
             Route::get('/ajouter-une-classe/promotion/{promotion}', 'listeClasses')->name('classe.list');
             Route::get('/ajouter-une-classe/{promotion}', 'create')->name('classe.create');
@@ -352,6 +353,10 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
             Route::get('/liste-des-evaluations/{promotion}/{matiere}/{trimestre}', 'index')->name('evaluation.index');
             Route::get('/details-evaluation/{evaluation}/trimestre/{trimestre}/niveau/{promotion}', 'show')->name('evaluation.show');
             Route::post('/mise-a-jour/{evaluation}/trimestre/{trimestre}', 'update')->name('evaluation.update');
+            Route::get('/ajout-interrogation', 'overviewInterrogation')->name('interrogation.overview');
+            Route::get('/liste-interrogations', 'overviewViewInterrogation')->name('view_interrogation.overview');
+            Route::get('/ajout-devoir', 'overviewDevoir')->name('devoir.overview');
+            Route::get('/liste-devoirs', 'overviewViewDevoir')->name('view_devoir.overview');
             Route::get('/ajout-interrogation/cours/classe/{classe}', 'choixCours')->name('interrogation.cours');
             Route::get('/liste-interrogations/classe/{classe}', 'choixCoursViewInterrogation')->name('view_interrogation_cours');
             Route::get('/liste-des-interrogations/classe/{classe}/cours/{cours}/trimestre{trimestre}', 'indexInterrogation')->name('interrogation.index');
@@ -371,6 +376,7 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
     // Routes concernant les cours
     Route::controller(CoursController::class)->middleware('deny.admin')->group(function () {
         Route::prefix('/cours')->group(function () {
+            Route::get('/', 'overview')->name('cours.overview');
             Route::get('/classe/{classe}', 'index')->name('cours.index');
             Route::get('/{cours}', 'show')->name('cours.show');
             Route::post('/update/{cours}', 'update')->name('cours.update');

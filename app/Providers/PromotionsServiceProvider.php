@@ -28,7 +28,7 @@ class PromotionsServiceProvider extends ServiceProvider
         if ($managedCycle) {
             $sidebarPromotions = $anneeScolaire->promotions()
                 ->where('cycle_id', $managedCycle->id)
-                ->with('cycle', 'classes')
+                ->with(['cycle', 'classes' => fn ($q) => $q->withCount('eleves')])
                 ->get();
 
             $view->with('sidebarPromotions', $sidebarPromotions);
@@ -43,7 +43,7 @@ class PromotionsServiceProvider extends ServiceProvider
         if ($isGeneral) {
             $sidebarCycles = Cycle::orderBy('ordre')->get();
             $sidebarPromotions = $anneeScolaire->promotions()
-                ->with('cycle', 'classes')
+                ->with(['cycle', 'classes' => fn ($q) => $q->withCount('eleves')])
                 ->get()
                 ->sortBy(function ($promotion) {
                     return $promotion->cycle ? $promotion->cycle->ordre : 999;
@@ -144,7 +144,7 @@ class PromotionsServiceProvider extends ServiceProvider
                 $promotionIds = $classes->pluck('promotion_id')->unique();
                 $sidebarPromotions = $anneeScolaire->promotions()
                     ->whereIn('id', $promotionIds)
-                    ->with('cycle', 'classes')
+                    ->with(['cycle', 'classes' => fn ($q) => $q->withCount('eleves')])
                     ->get();
 
                 // Filtrer pour ne montrer que les classes où le professeur enseigne
@@ -155,8 +155,13 @@ class PromotionsServiceProvider extends ServiceProvider
                     return $promotion;
                 });
 
+                // Cycles couverts par les classes du professeur, dans l'ordre d'affichage,
+                // pour que la page "Classes" affiche les memes onglets que les autres roles.
+                $cycleIds = $classes->pluck('promotion.cycle_id')->filter()->unique();
+                $sidebarCycles = Cycle::whereIn('id', $cycleIds)->orderBy('ordre')->get();
+
                 $view->with('sidebarPromotions', $sidebarPromotions);
-                $view->with('sidebarCycles', collect());
+                $view->with('sidebarCycles', $sidebarCycles);
                 $view->with('currentCycle', null);
                 $view->with('isAdmin', false);
                 $view->with('isProfesseur', true);

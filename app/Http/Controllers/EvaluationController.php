@@ -104,6 +104,46 @@ class EvaluationController extends Controller
         return Auth::user()->canManageEvaluation($evaluation);
     }
 
+    /**
+     * Page "Nouvelle interrogation" : navigation a plat (cycle > niveau > classe) remplacant
+     * l'ancien sous-menu imbrique du sidebar.
+     */
+    public function overviewInterrogation()
+    {
+        $this->authorizeCreateEvaluation();
+
+        return view('evaluation.interrogation-overview');
+    }
+
+    /**
+     * Page "Voir les interrogations" : navigation a plat (cycle > niveau > classe) remplacant
+     * l'ancien sous-menu imbrique du sidebar.
+     */
+    public function overviewViewInterrogation()
+    {
+        return view('evaluation.interrogation-view-overview');
+    }
+
+    /**
+     * Page "Nouveau devoir/composition" : navigation a plat (cycle > niveau) remplacant
+     * l'ancien sous-menu imbrique du sidebar.
+     */
+    public function overviewDevoir()
+    {
+        $this->authorizeCreateDevoir();
+
+        return view('evaluation.devoir-overview');
+    }
+
+    /**
+     * Page "Voir les devoirs/compositions" : navigation a plat (cycle > niveau) remplacant
+     * l'ancien sous-menu imbrique du sidebar.
+     */
+    public function overviewViewDevoir()
+    {
+        return view('evaluation.devoir-view-overview');
+    }
+
     // liste des cours pour créer une intérrogation
     public function choixCours(Classe $classe)
     {

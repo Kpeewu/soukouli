@@ -48,107 +48,36 @@
                     <li class="nav-main-heading">Mes Cours</li>
 
                     @if(isset($professeurCours) && $professeurCours->count() > 0)
-                        @php
-                            // Classes groupees par cycle (ordre du cycle), puis par classe a l'interieur.
-                            $coursParCycle = $professeurCours
-                                ->groupBy(fn ($cours) => $cours->classe->promotion->cycle_id ?? 0)
-                                ->sortBy(fn ($coursDuCycle) => optional(optional($coursDuCycle->first()->classe->promotion)->cycle)->ordre ?? 999);
-                        @endphp
                         <li class="nav-main-item">
-                            <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                                aria-expanded="false" href="#">
+                            <a class="nav-main-link" href="{{ route('classe.overview') }}">
                                 <i class="nav-main-link-icon si si-puzzle"></i>
                                 <span class="nav-main-link-name">Mes classes</span>
                             </a>
-                            <ul class="nav-main-submenu">
-                                @foreach($coursParCycle as $coursDuCycle)
-                                    @php $cycle = $coursDuCycle->first()->classe->promotion->cycle ?? null; @endphp
-                                    <li class="nav-main-item">
-                                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                            aria-haspopup="true" aria-expanded="false" href="#">
-                                            <span class="nav-main-link-name">{{ $cycle->nom ?? 'Autre' }}</span>
-                                        </a>
-                                        <ul class="nav-main-submenu">
-                                            @foreach($coursDuCycle->groupBy('classe_id') as $classeId => $coursDansClasse)
-                                                @php $classe = $coursDansClasse->first()->classe; @endphp
-                                                <li class="nav-main-item">
-                                                    <a class="nav-main-link" href="{{ route('classe.index', $classe) }}">
-                                                        <span class="nav-main-link-name">{{ $classe->nom }}</span>
-                                                    </a>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </li>
-                                @endforeach
-                            </ul>
                         </li>
                     @endif
 
                     <li class="nav-main-heading">Saisie des Notes</li>
 
                     <li class="nav-main-item">
-                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                            aria-expanded="false" href="#">
-                            <i class="nav-main-link-icon si si-note"></i>
-                            <span class="nav-main-link-name">Interrogations</span>
+                        <a class="nav-main-link" href="{{ route('interrogation.overview') }}">
+                            <i class="nav-main-link-icon si si-pencil"></i>
+                            <span class="nav-main-link-name">Nouvelle interrogation</span>
                         </a>
-                        <ul class="nav-main-submenu">
-                            <li class="nav-main-item">
-                                <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                                    aria-expanded="false" href="#">
-                                    <i class="nav-main-link-icon si si-pencil"></i>
-                                    <span class="nav-main-link-name">Nouvelle interrogation</span>
-                                </a>
-                                <ul class="nav-main-submenu">
-                                    @foreach ($sidebarPromotions as $promotion)
-                                        @foreach ($promotion->classes as $classe)
-                                            <li class="nav-main-item">
-                                                <a class="nav-main-link" href="{{ route('interrogation.cours', $classe) }}">
-                                                    <span class="nav-main-link-name">{{ $classe->nom }}</span>
-                                                </a>
-                                            </li>
-                                        @endforeach
-                                    @endforeach
-                                </ul>
-                            </li>
-                            <li class="nav-main-item">
-                                <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                                    aria-expanded="false" href="#">
-                                    <i class="nav-main-link-icon si si-eye"></i>
-                                    <span class="nav-main-link-name">Voir les interrogations</span>
-                                </a>
-                                <ul class="nav-main-submenu">
-                                    @foreach ($sidebarPromotions as $promotion)
-                                        @foreach ($promotion->classes as $classe)
-                                            <li class="nav-main-item">
-                                                <a class="nav-main-link" href="{{ route('view_interrogation_cours', $classe) }}">
-                                                    <span class="nav-main-link-name">{{ $classe->nom }}</span>
-                                                </a>
-                                            </li>
-                                        @endforeach
-                                    @endforeach
-                                </ul>
-                            </li>
-                        </ul>
+                    </li>
+                    <li class="nav-main-item">
+                        <a class="nav-main-link" href="{{ route('view_interrogation.overview') }}">
+                            <i class="nav-main-link-icon si si-eye"></i>
+                            <span class="nav-main-link-name">Voir les interrogations</span>
+                        </a>
                     </li>
 
                     {{-- Devoirs/compositions : creation reservee au secretaire, le professeur ne
                     peut que consulter et saisir les notes de ceux deja crees pour ses cours. --}}
                     <li class="nav-main-item">
-                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                            aria-expanded="false" href="#">
+                        <a class="nav-main-link" href="{{ route('view_devoir.overview') }}">
                             <i class="nav-main-link-icon si si-note"></i>
                             <span class="nav-main-link-name">Devoirs / Compositions</span>
                         </a>
-                        <ul class="nav-main-submenu">
-                            @foreach ($sidebarPromotions as $promotion)
-                                <li class="nav-main-item">
-                                    <a class="nav-main-link" href="{{ route('view_evaluation_matieres', $promotion) }}">
-                                        <span class="nav-main-link-name">{{ $promotion->nom }}</span>
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
                     </li>
 
                 @elseif(auth()->user() && auth()->user()->isSurveillant())
@@ -159,53 +88,10 @@
                     <li class="nav-main-heading">Nos classes</li>
 
                     <li class="nav-main-item">
-                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                            aria-expanded="false" href="#">
+                        <a class="nav-main-link" href="{{ route('classe.overview') }}">
                             <i class="nav-main-link-icon fa fa-chalkboard-teacher"></i>
                             <span class="nav-main-link-name">Classes</span>
                         </a>
-
-                        <ul class="nav-main-submenu">
-                            @foreach ($sidebarCycles as $cycle)
-                                @php $promotionsDuCycle = $sidebarPromotions->where('cycle_id', $cycle->id); @endphp
-                                @if($promotionsDuCycle->count() > 0)
-                                    <li class="nav-main-item">
-                                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                            aria-haspopup="true" aria-expanded="false" href="#">
-                                            <span class="nav-main-link-name">{{ $cycle->nom }}</span>
-                                        </a>
-                                        <ul class="nav-main-submenu">
-                                            @foreach ($promotionsDuCycle as $promotion)
-                                                <li class="nav-main-item">
-                                                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                                        aria-haspopup="true" aria-expanded="false" href="#">
-                                                        <span class="nav-main-link-name">{{ $promotion->nom }}</span>
-                                                    </a>
-                                                    <ul class="nav-main-submenu">
-                                                        @foreach ($promotion->classes as $classe)
-                                                            <li class="nav-main-item">
-                                                                <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                                                    aria-haspopup="true" aria-expanded="false" href="#">
-                                                                    <span class="nav-main-link-name">{{ $classe->nom }}</span>
-                                                                </a>
-                                                                <ul class="nav-main-submenu">
-                                                                    <li class="nav-main-item">
-                                                                        <a class="nav-main-link"
-                                                                            href="{{ route('classe.index', $classe) }}">
-                                                                            <span class="nav-main-link-name">Liste des eleves</span>
-                                                                        </a>
-                                                                    </li>
-                                                                </ul>
-                                                            </li>
-                                                        @endforeach
-                                                    </ul>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </li>
-                                @endif
-                            @endforeach
-                        </ul>
                     </li>
 
                 @else
@@ -370,54 +256,10 @@
                     <!------ Cours ------>
 
                     <li class="nav-main-item">
-                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                            aria-expanded="false" href="#">
+                        <a class="nav-main-link" href="{{ route('cours.overview') }}">
                             <i class="nav-main-link-icon si si-puzzle"></i>
                             <span class="nav-main-link-name">Cours</span>
                         </a>
-
-                        <ul class="nav-main-submenu">
-                            @foreach ($sidebarCycles as $cycle)
-                                @php $promotionsDuCycle = $sidebarPromotions->where('cycle_id', $cycle->id); @endphp
-                                @if($promotionsDuCycle->count() > 0)
-                                    <li class="nav-main-item">
-                                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                            aria-haspopup="true" aria-expanded="false" href="#">
-                                            <span class="nav-main-link-name">{{ $cycle->nom }}</span>
-                                        </a>
-                                        <ul class="nav-main-submenu">
-                                            @foreach ($promotionsDuCycle as $promotion)
-                                                <li class="nav-main-item">
-                                                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                                        aria-haspopup="true" aria-expanded="false" href="#">
-                                                        <span class="nav-main-link-name">{{ $promotion->nom }}</span>
-                                                    </a>
-                                                    <ul class="nav-main-submenu">
-                                                        @foreach ($promotion->classes as $classe)
-                                                            <li class="nav-main-item">
-                                                                <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                                                    aria-haspopup="true" aria-expanded="false" href="#">
-                                                                    <span class="nav-main-link-name">{{ $classe->nom }}</span>
-                                                                </a>
-                                                                <ul class="nav-main-submenu">
-                                                                    <li class="nav-main-item">
-                                                                        <a class="nav-main-link"
-                                                                            href="{{ route('cours.index', $classe) }}">
-                                                                            <span class="nav-main-link-name">Liste des cours</span>
-                                                                        </a>
-                                                                    </li>
-                                                                </ul>
-                                                            </li>
-                                                        @endforeach
-                                                    </ul>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </li>
-                                @endif
-                            @endforeach
-                        </ul>
-
                     </li>
 
 
@@ -440,21 +282,10 @@
 
                             @if(auth()->user() && auth()->user()->getSecretaireCycle())
                                 <li class="nav-main-item">
-                                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                                        aria-expanded="false" href="#">
+                                    <a class="nav-main-link" href="{{ route('devoir.overview') }}">
                                         <i class="nav-main-link-icon si si-pencil"></i>
                                         <span class="nav-main-link-name">Nouveau devoir/composition</span>
                                     </a>
-                                    <ul class="nav-main-submenu">
-                                        @foreach ($sidebarPromotions as $promotion)
-                                            <li class="nav-main-item">
-                                                <a class="nav-main-link"
-                                                    href="{{ route('evaluation_matieres', $promotion) }}">
-                                                    <span class="nav-main-link-name">{{ $promotion->nom }}</span>
-                                                </a>
-                                            </li>
-                                        @endforeach
-                                    </ul>
                                 </li>
                             @endif
 
@@ -464,40 +295,10 @@
 
                             @if(auth()->user() && auth()->user()->getSecretaireCycle())
                                 <li class="nav-main-item">
-                                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                                        aria-expanded="false" href="#">
+                                    <a class="nav-main-link" href="{{ route('interrogation.overview') }}">
                                         <i class="nav-main-link-icon si si-pencil"></i>
                                         <span class="nav-main-link-name">Nouvelle interrogation</span>
                                     </a>
-                                    <ul class="nav-main-submenu">
-                                        @foreach ($sidebarPromotions as $promotion)
-                                            <li class="nav-main-item">
-                                                <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                                    aria-haspopup="true" aria-expanded="false" href="#">
-                                                    <span class="nav-main-link-name">{{ $promotion->nom }}</span>
-                                                </a>
-                                                <ul class="nav-main-submenu">
-                                                    @foreach ($promotion->classes as $classe)
-                                                        <li class="nav-main-item">
-                                                            <a class="nav-main-link nav-main-link-submenu"
-                                                                data-toggle="submenu" aria-haspopup="true"
-                                                                aria-expanded="false" href="#">
-                                                                <span class="nav-main-link-name">{{ $classe->nom }}</span>
-                                                            </a>
-                                                            <ul class="nav-main-submenu">
-                                                                <li class="nav-main-item">
-                                                                    <a class="nav-main-link"
-                                                                        href="{{ route('interrogation.cours', $classe) }}">
-                                                                        <span class="nav-main-link-name">Ajouter interrogation</span>
-                                                                    </a>
-                                                                </li>
-                                                            </ul>
-                                                        </li>
-                                                    @endforeach
-                                                </ul>
-                                            </li>
-                                        @endforeach
-                                    </ul>
                                 </li>
                             @endif
 
@@ -505,21 +306,10 @@
                             <!---- Voir Devoirs ---->
 
                             <li class="nav-main-item">
-                                <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                                    aria-expanded="false" href="#">
+                                <a class="nav-main-link" href="{{ route('view_devoir.overview') }}">
                                     <i class="nav-main-link-icon si si-eye"></i>
                                     <span class="nav-main-link-name">Voir les devoirs/compositions</span>
                                 </a>
-                                <ul class="nav-main-submenu">
-                                    @foreach ($sidebarPromotions as $promotion)
-                                        <li class="nav-main-item">
-                                            <a class="nav-main-link"
-                                                href="{{ route('view_evaluation_matieres', $promotion) }}">
-                                                <span class="nav-main-link-name">{{ $promotion->nom }}</span>
-                                            </a>
-                                        </li>
-                                    @endforeach
-                                </ul>
                             </li>
 
 
@@ -528,40 +318,10 @@
                             <!---- Voir Interrogations ---->
 
                             <li class="nav-main-item">
-                                <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                                    aria-expanded="false" href="#">
+                                <a class="nav-main-link" href="{{ route('view_interrogation.overview') }}">
                                     <i class="nav-main-link-icon si si-eye"></i>
                                     <span class="nav-main-link-name">Voir les interrogations</span>
                                 </a>
-                                <ul class="nav-main-submenu">
-                                    @foreach ($sidebarPromotions as $promotion)
-                                        <li class="nav-main-item">
-                                            <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                                aria-haspopup="true" aria-expanded="false" href="#">
-                                                <span class="nav-main-link-name">{{ $promotion->nom }}</span>
-                                            </a>
-                                            <ul class="nav-main-submenu">
-                                                @foreach ($promotion->classes as $classe)
-                                                    <li class="nav-main-item">
-                                                        <a class="nav-main-link nav-main-link-submenu"
-                                                            data-toggle="submenu" aria-haspopup="true"
-                                                            aria-expanded="false" href="#">
-                                                            <span class="nav-main-link-name">{{ $classe->nom }}</span>
-                                                        </a>
-                                                        <ul class="nav-main-submenu">
-                                                            <li class="nav-main-item">
-                                                                <a class="nav-main-link"
-                                                                    href="{{ route('view_interrogation_cours', $classe) }}">
-                                                                    <span class="nav-main-link-name">Voir interrogations</span>
-                                                                </a>
-                                                            </li>
-                                                        </ul>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                        </li>
-                                    @endforeach
-                                </ul>
                             </li>
 
 
@@ -577,68 +337,10 @@
                     <li class="nav-main-heading">Nos classes</li>
 
                     <li class="nav-main-item">
-                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                            aria-expanded="false" href="#">
+                        <a class="nav-main-link" href="{{ route('classe.overview') }}">
                             <i class="nav-main-link-icon fa fa-chalkboard-teacher"></i>
                             <span class="nav-main-link-name">Classes</span>
                         </a>
-
-                        <ul class="nav-main-submenu">
-                            @foreach ($sidebarCycles as $cycle)
-                                @php $promotionsDuCycle = $sidebarPromotions->where('cycle_id', $cycle->id); @endphp
-                                @if($promotionsDuCycle->count() > 0)
-                                    <li class="nav-main-item">
-                                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                            aria-haspopup="true" aria-expanded="false" href="#">
-                                            <span class="nav-main-link-name">{{ $cycle->nom }}</span>
-                                        </a>
-                                        <ul class="nav-main-submenu">
-                                            @foreach ($promotionsDuCycle as $promotion)
-                                                <li class="nav-main-item">
-                                                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                                        aria-haspopup="true" aria-expanded="false" href="#">
-                                                        <span class="nav-main-link-name">{{ $promotion->nom }}</span>
-                                                    </a>
-                                                    <ul class="nav-main-submenu">
-
-                                                        <!---- Ajouter un groupe (reserve au directeur du cycle) ---->
-
-                                                        @if(auth()->user() && auth()->user()->isDirecteur() && !auth()->user()->hasRole('directeur_general'))
-                                                            <li class="nav-main-item">
-                                                                <a class="nav-main-link" href="{{ route('classe.list', $promotion) }}">
-                                                                    <span class="nav-main-link-name">Ajouter un groupe</span>
-                                                                </a>
-                                                            </li>
-                                                        @endif
-
-                                                        <!----- Gestion des groupes ------>
-
-                                                        @foreach ($promotion->classes as $classe)
-                                                            <li class="nav-main-item">
-                                                                <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
-                                                                    aria-haspopup="true" aria-expanded="false" href="#">
-                                                                    <span class="nav-main-link-name">{{ $classe->nom }}</span>
-                                                                </a>
-                                                                <ul class="nav-main-submenu">
-                                                                    <li class="nav-main-item">
-                                                                        <a class="nav-main-link"
-                                                                            href="{{ route('classe.index', $classe) }}">
-                                                                            <span class="nav-main-link-name">Liste des eleves</span>
-                                                                        </a>
-                                                                    </li>
-                                                                </ul>
-                                                            </li>
-                                                        @endforeach
-
-                                                    </ul>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </li>
-                                @endif
-                            @endforeach
-                        </ul>
-
                     </li>
 
                     <!----- Inscription (reservee aux secretaires) ------>
