@@ -6,6 +6,7 @@ use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\ConfigurationFrais;
 use App\Models\Cours;
+use App\Models\CoursHoraire;
 use App\Models\Cycle;
 use App\Models\ExamenOfficiel;
 use App\Models\Promotion;
@@ -333,7 +334,7 @@ class AnneeScolaireGenerationService
      */
     private function copyMatieres(AnneeScolaire $ancienneAnnee, AnneeScolaire $nouvelleAnnee, array &$stats): void
     {
-        $anciennesPromotions = Promotion::with(['matieres', 'classes.cours'])
+        $anciennesPromotions = Promotion::with(['matieres', 'classes.cours.horaires'])
             ->where('annee_scolaire_id', $ancienneAnnee->id)
             ->get();
 
@@ -388,7 +389,7 @@ class AnneeScolaireGenerationService
                         ->exists();
 
                     if (!$coursExists) {
-                        Cours::create([
+                        $nouveauCours = Cours::create([
                             'nom' => $ancienCours->nom,
                             'coefficient' => $ancienCours->coefficient,
                             'classe_id' => $nouvelleClasse->id,
@@ -396,6 +397,14 @@ class AnneeScolaireGenerationService
                             'professeur_id' => $ancienCours->professeur_id,
                         ]);
                         $stats['nb_cours']++;
+
+                        foreach ($ancienCours->horaires as $ancienHoraire) {
+                            CoursHoraire::create([
+                                'cours_id' => $nouveauCours->id,
+                                'jour' => $ancienHoraire->jour,
+                                'heures' => $ancienHoraire->heures,
+                            ]);
+                        }
                     }
                 }
             }

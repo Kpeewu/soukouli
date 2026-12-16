@@ -39,6 +39,39 @@ class Professeur extends Model
         return $this->type === self::TYPE_VACATAIRE ? 'horaire' : 'mensuel';
     }
 
+    /**
+     * Total d'heures d'enseignement par semaine, toutes classes confondues.
+     */
+    public function getHeuresHebdomadairesAttribute(): float
+    {
+        $this->loadMissing('cours.horaires');
+
+        return (float) $this->cours->sum(fn ($cours) => $cours->horaires->sum('heures'));
+    }
+
+    /**
+     * Estimation de salaire hebdomadaire pour un vacataire (heures x taux horaire).
+     * Non pertinent pour un permanent (salaire mensuel fixe).
+     */
+    public function getEstimationSalaireHebdomadaireAttribute(): ?float
+    {
+        if ($this->type !== self::TYPE_VACATAIRE) {
+            return null;
+        }
+
+        return $this->heures_hebdomadaires * (float) ($this->montant_salaire ?? 0);
+    }
+
+    /**
+     * Estimation de salaire mensuel pour un vacataire (hebdomadaire x 4 semaines).
+     */
+    public function getEstimationSalaireMensuelleAttribute(): ?float
+    {
+        $hebdo = $this->estimation_salaire_hebdomadaire;
+
+        return $hebdo === null ? null : $hebdo * 4;
+    }
+
     public function cours()
     {
         return $this->hasMany(Cours::class);

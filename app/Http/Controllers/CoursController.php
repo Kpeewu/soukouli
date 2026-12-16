@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Classe;
 use App\Models\Cours;
+use App\Models\CoursHoraire;
 use App\Models\Professeur;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
@@ -46,7 +47,7 @@ class CoursController extends Controller
 
         $data = [
             'classe' => $classe,
-            'cours' => $classe->cours,
+            'cours' => $classe->cours()->with('horaires')->get(),
             'professeurs' => Professeur::all(),
             'canManage' => (bool) Auth::user()->getSecretaireCycle(),
         ];
@@ -63,6 +64,8 @@ class CoursController extends Controller
     public function show(Cours $cours)
     {
         $this->authorizeAccessClasse($cours->classe);
+
+        $cours->load('horaires');
 
         $data = [
             'cours' => $cours,
@@ -84,10 +87,25 @@ class CoursController extends Controller
         $this->authorizeAccessClasse($cours->classe);
         $this->authorizeManageCours();
 
-        $cours->update([
-            'professeur_id' => $request->professeur_id,
-            'coefficient' => $request->coefficient,
+        $validated = $request->validate([
+            'professeur_id' => 'nullable|exists:professeurs,id',
+            'coefficient' => 'required|integer|min:1',
+            'heures' => 'nullable|array',
+            'heures.*' => 'nullable|numeric|min:0|max:12',
         ]);
+
+        $cours->update([
+            'professeur_id' => $validated['professeur_id'] ?? null,
+            'coefficient' => $validated['coefficient'],
+        ]);
+
+        foreach (CoursHoraire::JOURS as $jour) {
+            CoursHoraire::updateOrCreate(
+                ['cours_id' => $cours->id, 'jour' => $jour],
+                ['heures' => $validated['heures'][$jour] ?? 0]
+            );
+        }
+
         return redirect()->route('cours.index', $cours->classe)->with('notification', ['type' => 'success', 'message' => 'Le cours à été mis à jour']);
     }
 }

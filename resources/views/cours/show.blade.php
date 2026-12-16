@@ -90,6 +90,23 @@
                                 placeholder="Coefficient" value="{{ $cours->coefficient }}" @disabled(!$canManage) />
                         </div>
                     </div>
+                    <div class="row justify-content-around mx-0 px-0 mt-3">
+                        @foreach (\App\Models\CoursHoraire::JOURS as $jour)
+                            <div class="form-group col-6 col-lg-2">
+                                <label for="heures_{{ $jour }}">{{ ucfirst($jour) }}</label>
+                                <input type="number" step="0.5" min="0" max="12"
+                                    class="form-control form-control-alt js-heure-jour"
+                                    id="heures_{{ $jour }}" name="heures[{{ $jour }}]"
+                                    value="{{ $cours->horaires->firstWhere('jour', $jour)->heures ?? 0 }}"
+                                    @disabled(!$canManage) />
+                            </div>
+                        @endforeach
+                        <div class="form-group col-12 col-lg-2">
+                            <label for="total_heures">Total heures/semaine</label>
+                            <input type="text" class="form-control form-control-alt" id="total_heures" readonly
+                                value="{{ number_format($cours->heures_semaine, 2) }}" />
+                        </div>
+                    </div>
                 </div>
                 @if ($canManage)
                     <div class="d-flex mt-5">
@@ -101,4 +118,15 @@
         </div>
 
     </div>
+
+    @if ($canManage)
+        <script>
+            function updateTotalHeures() {
+                const total = Array.from(document.querySelectorAll('.js-heure-jour'))
+                    .reduce((sum, input) => sum + (parseFloat(input.value) || 0), 0);
+                document.getElementById('total_heures').value = total.toFixed(2);
+            }
+            document.querySelectorAll('.js-heure-jour').forEach(input => input.addEventListener('input', updateTotalHeures));
+        </script>
+    @endif
 @endsection

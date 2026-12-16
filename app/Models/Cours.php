@@ -37,4 +37,14 @@ class Cours extends Model
     {
         return $this->belongsTo(Matiere::class);
     }
+
+    public function horaires()
+    {
+        return $this->hasMany(CoursHoraire::class);
+    }
+
+    public function getHeuresSemaineAttribute(): float
+    {
+        return (float) $this->horaires->sum('heures');
+    }
 }

@@ -112,6 +112,11 @@
                                             @if ($professeur->type === 'vacataire')
                                                 <span class="badge badge-secondary">Vacataire</span>
                                                 <div class="text-muted font-size-sm">{{ number_format($professeur->montant_salaire ?? 0, 0, ',', ' ') }} FCFA/h</div>
+                                                <div class="text-muted font-size-sm">{{ number_format($professeur->heures_hebdomadaires, 1, ',', ' ') }} h/semaine</div>
+                                                <div class="text-muted font-size-sm">
+                                                    Est. {{ number_format($professeur->estimation_salaire_hebdomadaire, 0, ',', ' ') }} FCFA/sem.
+                                                    · {{ number_format($professeur->estimation_salaire_mensuelle, 0, ',', ' ') }} FCFA/mois
+                                                </div>
                                             @else
                                                 <span class="badge badge-primary">Permanent</span>
                                                 <div class="text-muted font-size-sm">{{ number_format($professeur->montant_salaire ?? 0, 0, ',', ' ') }} FCFA/mois</div>

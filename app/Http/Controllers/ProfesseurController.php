@@ -50,7 +50,7 @@ class ProfesseurController extends Controller
         $cycle = $this->resolveRequestedCycle($request);
         $anneeCourante = AnneeScolaire::getAnneeScolaireActive();
 
-        $query = Professeur::query();
+        $query = Professeur::with('cours.horaires');
 
         if ($cycle) {
             // forCycle() inclut aussi les professeurs qui enseignent un cours ou sont

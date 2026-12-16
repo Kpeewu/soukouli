@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\Cours;
+use App\Models\CoursHoraire;
 use App\Models\Matiere;
 use App\Models\Professeur;
 use App\Models\Promotion;
@@ -104,7 +105,7 @@ class CoursSeeder extends Seeder
                     : 2;
 
                 // Creer le cours
-                Cours::firstOrCreate(
+                $cours = Cours::firstOrCreate(
                     [
                         'classe_id' => $classe->id,
                         'matiere_id' => $matiere->id
@@ -115,6 +116,18 @@ class CoursSeeder extends Seeder
                         'professeur_id' => $professeur->id
                     ]
                 );
+
+                if ($cours->wasRecentlyCreated) {
+                    $joursEcole = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'];
+                    $nbJours = min($coefficient, count($joursEcole));
+
+                    foreach (array_slice($joursEcole, 0, $nbJours) as $jour) {
+                        CoursHoraire::firstOrCreate(
+                            ['cours_id' => $cours->id, 'jour' => $jour],
+                            ['heures' => 1]
+                        );
+                    }
+                }
             }
 
             $this->command->info("Cours crees pour la classe: {$classe->nom}");

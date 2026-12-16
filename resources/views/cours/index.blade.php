@@ -65,6 +65,7 @@
                                 <th style="width: 200px;">Libellé</th>
                                 <th class="text-center" style="width: 200px;">Professeur</th>
                                 <th class="text-center" style="width: 200px;">Coefficient</th>
+                                <th class="text-center" style="width: 150px;">Heures/semaine</th>
                                 @if($canManage)
                                     <th class="text-center" style="width: 200px;">Action</th>
                                 @endif
@@ -77,6 +78,7 @@
                                         <td>{{ $cour->nom }}</td>
                                         <td class="text-center text-primary" style="font-weight: 500;">@if($cour->professeur){{ $cour->professeur->nom }} {{ $cour->professeur->prenom }}@else Pas de professeur @endif</td>
                                         <td class="text-center">{{ $cour->coefficient }}</td>
+                                        <td class="text-center">{{ number_format($cour->heures_semaine, 1) }} h</td>
                                         @if($canManage)
                                             <td class="text-center">
                                                 <a class="btn btn-success"
