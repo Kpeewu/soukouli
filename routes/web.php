@@ -90,10 +90,12 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
         Route::delete('specialisations/{specialisation}', [SpecialisationController::class, 'destroy'])->name('specialisations.destroy');
     });
 
-    Route::middleware(['role:admin'])->group(function () {
-        // Gestion des utilisateurs
+    Route::middleware(['can:access-users-area'])->group(function () {
+        // Gestion des utilisateurs (admin + directeurs/secretaires, filtre par cycle/hierarchie dans le controleur)
         Route::resource('users', UserController::class);
+    });
 
+    Route::middleware(['role:admin'])->group(function () {
         // Logs et erreurs applicatives
         Route::get('logs', [LogViewerController::class, 'index'])->name('logs.index');
         Route::get('logs/download', [LogViewerController::class, 'download'])->name('logs.download');

@@ -99,7 +99,7 @@
                     {{-- MENU ADMIN / DIRECTEUR - Acces complet --}}
                     {{-- ============================================= --}}
 
-                    @if((isset($isAdmin) && $isAdmin) || (auth()->user() && (auth()->user()->isDirecteur() || auth()->user()->hasRole('secretaire_general'))))
+                    @if((isset($isAdmin) && $isAdmin) || (auth()->user() && (auth()->user()->isDirecteur() || auth()->user()->isSecretaire())))
                         {{-- Menu Administration pour Admin --}}
                         <li class="nav-main-heading">Administration Systeme</li>
 
@@ -126,7 +126,7 @@
                                         </a>
                                     </li>
                                 @endif
-                                @if(isset($isAdmin) && $isAdmin)
+                                @if((isset($isAdmin) && $isAdmin) || (auth()->user() && (auth()->user()->isDirecteur() || auth()->user()->isSecretaire())))
                                     <li class="nav-main-item">
                                         <a class="nav-main-link" href="{{ route('users.index') }}">
                                             <i class="nav-main-link-icon fa fa-users-cog"></i>

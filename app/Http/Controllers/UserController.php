@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Cycle;
 use App\Models\Professeur;
+use App\Support\UserManagementAuthorizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -18,20 +19,43 @@ class UserController extends Controller
 
     public function index()
     {
-        $users = User::with('roles', 'professeur')->get();
+        $this->authorize('viewAny', User::class);
+
+        $actor = auth()->user();
+        $query = User::with('roles', 'professeur');
+
+        if (!$actor->isAdmin()) {
+            $allowedRoles = UserManagementAuthorizer::assignableRoleNames(
+                $actor,
+                Role::pluck('name')
+            );
+            $query->whereHas('roles', fn ($q) => $q->whereIn('name', $allowedRoles));
+        }
+
+        $users = $query->get();
         return view('admin.users.index', compact('users'));
     }
 
     public function create()
     {
+        $this->authorize('create', User::class);
+
         // Les comptes professeur sont crees automatiquement depuis la gestion des enseignants
         $roles = Role::all()->reject(fn ($role) => $this->isProfesseurRole($role->name))->values();
+
+        if (!auth()->user()->isAdmin()) {
+            $allowedNames = UserManagementAuthorizer::assignableRoleNames(auth()->user(), $roles->pluck('name'));
+            $roles = $roles->whereIn('name', $allowedNames)->values();
+        }
+
         $cycles = Cycle::orderBy('ordre')->get();
         return view('admin.users.create', compact('roles', 'cycles'));
     }
 
     public function store(Request $request)
     {
+        $this->authorize('create', User::class);
+
         $validationRules = [
             'username' => 'required|string|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
@@ -48,6 +72,10 @@ class UserController extends Controller
         }
 
         $request->validate($validationRules);
+
+        if (!UserManagementAuthorizer::canAssignRole(auth()->user(), $request->role)) {
+            abort(403);
+        }
 
         $user = User::create([
             'username' => $request->username,
@@ -72,7 +100,15 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        $this->authorize('update', $user);
+
         $roles = Role::all();
+
+        if (!auth()->user()->isAdmin()) {
+            $allowedNames = UserManagementAuthorizer::assignableRoleNames(auth()->user(), $roles->pluck('name'));
+            $roles = $roles->whereIn('name', $allowedNames)->values();
+        }
+
         $cycles = Cycle::orderBy('ordre')->get();
         // Récupérer les professeurs disponibles (sans user_id ou avec l'user_id actuel)
         $professeursDisponibles = Professeur::where(function ($query) use ($user) {
@@ -84,6 +120,8 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
+        $this->authorize('update', $user);
+
         $validationRules = [
             'username' => 'required|string|max:255|unique:users,username,' . $user->id,
             'role' => 'required|exists:roles,name',
@@ -99,6 +137,10 @@ class UserController extends Controller
         }
 
         $request->validate($validationRules);
+
+        if (!UserManagementAuthorizer::canAssignRole(auth()->user(), $request->role)) {
+            abort(403);
+        }
 
         $user->update([
             'username' => $request->username,
@@ -148,6 +190,8 @@ class UserController extends Controller
             return redirect()->route('users.index')
                 ->with('notification', ['type' => 'danger', 'message' => 'Impossible de supprimer l\'administrateur principal']);
         }
+
+        $this->authorize('delete', $user);
 
         $user->delete();
 
