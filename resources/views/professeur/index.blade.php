@@ -111,6 +111,11 @@
                                         <td class="text-center">
                                             @if ($professeur->type === 'vacataire')
                                                 <span class="badge badge-secondary">Vacataire</span>
+                                                @if ($professeur->disponibilite_non_configuree)
+                                                    <span class="badge badge-danger" title="Aucune disponibilité déclarée">
+                                                        <i class="fa fa-exclamation-triangle"></i> Disponibilité non configurée
+                                                    </span>
+                                                @endif
                                                 <div class="text-muted font-size-sm">{{ number_format($professeur->montant_salaire ?? 0, 0, ',', ' ') }} FCFA/h</div>
                                                 <div class="text-muted font-size-sm">{{ number_format($professeur->heures_hebdomadaires, 1, ',', ' ') }} h/semaine</div>
                                             @else

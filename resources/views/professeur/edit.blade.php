@@ -169,6 +169,14 @@
                         <x-back-button :fallback="route('professeur.index')" label="Annuler" class="btn btn-secondary" />
                     </div>
                 </form>
+
+                @if ($professeur->type === 'vacataire')
+                    <div class="text-center mt-3">
+                        <a href="{{ route('professeur.disponibilites', $professeur) }}" class="btn btn-outline-primary">
+                            <i class="fa fa-clock mr-1" aria-hidden="true"></i>Gérer la disponibilité
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

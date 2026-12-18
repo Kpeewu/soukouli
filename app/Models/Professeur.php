@@ -44,9 +44,9 @@ class Professeur extends Model
      */
     public function getHeuresHebdomadairesAttribute(): float
     {
-        $this->loadMissing('cours.horaires');
+        $this->loadMissing('cours');
 
-        return (float) $this->cours->sum(fn ($cours) => $cours->horaires->sum('heures'));
+        return (float) $this->cours->sum('heures_semaine');
     }
 
     /**
@@ -75,6 +75,39 @@ class Professeur extends Model
     public function cours()
     {
         return $this->hasMany(Cours::class);
+    }
+
+    public function disponibilites()
+    {
+        return $this->hasMany(DisponibiliteProfesseur::class);
+    }
+
+    /**
+     * Un permanent est disponible toute la journee, sans configuration. Un vacataire
+     * n'est disponible que dans les plages qu'il a declarees pour ce jour, et seulement
+     * si l'une d'elles couvre entierement l'intervalle demande.
+     */
+    public function estDisponiblePour(string $jour, string $heureDebut, string $heureFin): bool
+    {
+        if ($this->type !== self::TYPE_VACATAIRE) {
+            return true;
+        }
+
+        return $this->disponibilites()
+            ->where('jour', $jour)
+            ->where('heure_debut', '<=', $heureDebut)
+            ->where('heure_fin', '>=', $heureFin)
+            ->exists();
+    }
+
+    /**
+     * Vrai si ce professeur est vacataire et n'a declare aucune disponibilite : a ne
+     * jamais traiter silencieusement comme disponible toute la journee (voir
+     * EmploiDuTempsGenerationService).
+     */
+    public function getDisponibiliteNonConfigureeAttribute(): bool
+    {
+        return $this->type === self::TYPE_VACATAIRE && $this->disponibilites()->count() === 0;
     }
 
     public function paiementsSalaire()

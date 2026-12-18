@@ -16,6 +16,8 @@ class RolePermissions
             'matieres.view', 'matieres.create', 'matieres.edit', 'matieres.delete',
             'examens.view',
             'inscriptions_examen.view', 'inscriptions_examen.create', 'inscriptions_examen.edit',
+            'emploi_du_temps.view', 'emploi_du_temps.edit',
+            'disponibilites.view', 'disponibilites.edit',
         ];
     }
 
@@ -30,6 +32,7 @@ class RolePermissions
             'evaluations.edit',
             'classes.view',
             'eleves.view',
+            'emploi_du_temps.view',
         ];
     }
 
@@ -72,6 +75,10 @@ class RolePermissions
             'recus.view',
             'recus.create',
             'salaires.view',
+            'emploi_du_temps.view',
+            'emploi_du_temps.edit',
+            'disponibilites.view',
+            'disponibilites.edit',
         ];
     }
 

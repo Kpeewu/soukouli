@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\Cours;
-use App\Models\CoursHoraire;
 use App\Models\Matiere;
 use App\Models\Professeur;
 use App\Models\Promotion;
@@ -104,8 +103,11 @@ class CoursSeeder extends Seeder
                     ? $this->coefficients[$cycleCode][$matiere->intitule]
                     : 2;
 
-                // Creer le cours
-                $cours = Cours::firstOrCreate(
+                // Creer le cours (heures_semaine = meme volume qu'avant : 1h par jour
+                // d'ecole, min(coefficient, 5) jours). Le detail par jour (cours_horaires)
+                // n'est plus seme directement : il reste vide jusqu'a la premiere
+                // generation/placement dans l'emploi du temps.
+                Cours::firstOrCreate(
                     [
                         'classe_id' => $classe->id,
                         'matiere_id' => $matiere->id
@@ -113,21 +115,10 @@ class CoursSeeder extends Seeder
                     [
                         'nom' => $matiere->intitule,
                         'coefficient' => $coefficient,
-                        'professeur_id' => $professeur->id
+                        'professeur_id' => $professeur->id,
+                        'heures_semaine' => min($coefficient, 5),
                     ]
                 );
-
-                if ($cours->wasRecentlyCreated) {
-                    $joursEcole = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'];
-                    $nbJours = min($coefficient, count($joursEcole));
-
-                    foreach (array_slice($joursEcole, 0, $nbJours) as $jour) {
-                        CoursHoraire::firstOrCreate(
-                            ['cours_id' => $cours->id, 'jour' => $jour],
-                            ['heures' => 1]
-                        );
-                    }
-                }
             }
 
             $this->command->info("Cours crees pour la classe: {$classe->nom}");

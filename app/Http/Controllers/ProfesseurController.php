@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\Cycle;
+use App\Models\DisponibiliteProfesseur;
 use App\Models\Professeur;
 use App\Models\User;
 use App\Traits\FiltersByCycle;
@@ -234,6 +235,63 @@ class ProfesseurController extends Controller
         return $groupes;
     }
 
+
+    /**
+     * Page de consultation/configuration de la disponibilite hebdomadaire d'un
+     * professeur vacataire. Un permanent est disponible toute la semaine : la page
+     * affiche alors un message explicatif plutot qu'un formulaire (voir Professeur::estDisponiblePour).
+     */
+    public function disponibilites(Professeur $professeur)
+    {
+        if (!$this->canAccessProfesseur($professeur)) {
+            abort(403, 'Vous n\'avez pas accès à ce professeur.');
+        }
+
+        $data = [
+            'professeur' => $professeur,
+            'disponibilites' => $professeur->disponibilites()->orderBy('jour')->orderBy('heure_debut')->get(),
+            'jours' => DisponibiliteProfesseur::JOURS,
+            'canManage' => !Auth::user()->hasRole('directeur_general'),
+        ];
+
+        return view('professeur.disponibilites', $data);
+    }
+
+    public function updateDisponibilites(Request $request, Professeur $professeur)
+    {
+        $this->authorizeManageProfesseur($professeur);
+
+        if ($professeur->type !== Professeur::TYPE_VACATAIRE) {
+            abort(403, 'Seuls les professeurs vacataires ont une disponibilité à configurer.');
+        }
+
+        $validated = $request->validate([
+            'disponibilites' => 'nullable|array',
+            'disponibilites.*.jour' => 'required|in:' . implode(',', DisponibiliteProfesseur::JOURS),
+            'disponibilites.*.heure_debut' => 'required|date_format:H:i',
+            'disponibilites.*.heure_fin' => 'required|date_format:H:i|after:disponibilites.*.heure_debut',
+        ]);
+
+        $disponibilites = collect($validated['disponibilites'] ?? []);
+
+        // Verifie l'absence de chevauchement entre plages d'un meme jour.
+        foreach ($disponibilites->groupBy('jour') as $plagesDuJour) {
+            $plagesDuJour = $plagesDuJour->sortBy('heure_debut')->values();
+            for ($i = 1; $i < $plagesDuJour->count(); $i++) {
+                if ($plagesDuJour[$i]['heure_debut'] < $plagesDuJour[$i - 1]['heure_fin']) {
+                    return back()->withInput()->with('notification', ['type' => 'error', 'message' => 'Les plages de disponibilité d\'un même jour ne doivent pas se chevaucher.']);
+                }
+            }
+        }
+
+        $professeur->disponibilites()->delete();
+
+        foreach ($disponibilites as $disponibilite) {
+            $professeur->disponibilites()->create($disponibilite);
+        }
+
+        return redirect()->route('professeur.disponibilites', $professeur)->with('notification', ['type' => 'success', 'message' => 'Disponibilités mises à jour']);
+    }
 
     public function destroy(Professeur $professeur)
     {

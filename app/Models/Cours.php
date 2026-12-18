@@ -16,6 +16,11 @@ class Cours extends Model
         'classe_id',
         'matiere_id',
         'professeur_id',
+        'heures_semaine',
+    ];
+
+    protected $casts = [
+        'heures_semaine' => 'decimal:2',
     ];
 
     public function classe()
@@ -43,8 +48,8 @@ class Cours extends Model
         return $this->hasMany(CoursHoraire::class);
     }
 
-    public function getHeuresSemaineAttribute(): float
+    public function seances()
     {
-        return (float) $this->horaires->sum('heures');
+        return $this->hasMany(SeanceEmploiDuTemps::class);
     }
 }

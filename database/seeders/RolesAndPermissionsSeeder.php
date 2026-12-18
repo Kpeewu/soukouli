@@ -117,6 +117,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'assiduite.create',
             'assiduite.edit',
             'assiduite.delete',
+
+            // Emploi du temps (grilles horaires par niveau, disponibilites des vacataires)
+            'emploi_du_temps.view',
+            'emploi_du_temps.edit',
+            'disponibilites.view',
+            'disponibilites.edit',
         ];
 
         foreach ($permissions as $permission) {

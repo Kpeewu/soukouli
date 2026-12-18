@@ -20,7 +20,7 @@ class SalaireController extends Controller
         $user = Auth::user();
         $cycle = $this->resolveRequestedCycle($request);
 
-        $query = Professeur::with('cours.horaires');
+        $query = Professeur::with('cours');
         if ($cycle) {
             $query->forCycle($cycle->id);
         }
@@ -53,19 +53,19 @@ class SalaireController extends Controller
             abort(403, "Vous n'avez pas accès à la gestion du salaire de ce professeur.");
         }
 
-        $professeur->load('cours.horaires', 'cours.classe', 'cours.matiere');
+        $professeur->load('cours.classe', 'cours.matiere');
 
         $parClasse = $professeur->cours
             ->groupBy('classe_id')
             ->map(function ($coursDeLaClasse) {
-                $heuresSemaine = (float) $coursDeLaClasse->sum(fn ($c) => $c->horaires->sum('heures'));
+                $heuresSemaine = (float) $coursDeLaClasse->sum('heures_semaine');
 
                 return [
                     'classe' => $coursDeLaClasse->first()->classe,
                     'heures_semaine' => $heuresSemaine,
                     'heures_mois' => $heuresSemaine * 4,
                     'cours' => $coursDeLaClasse->map(function ($c) {
-                        $heures = (float) $c->horaires->sum('heures');
+                        $heures = (float) $c->heures_semaine;
 
                         return [
                             'matiere' => $c->matiere,

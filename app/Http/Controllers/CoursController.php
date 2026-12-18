@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Classe;
 use App\Models\Cours;
-use App\Models\CoursHoraire;
 use App\Models\Professeur;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
@@ -90,21 +89,14 @@ class CoursController extends Controller
         $validated = $request->validate([
             'professeur_id' => 'nullable|exists:professeurs,id',
             'coefficient' => 'required|integer|min:1',
-            'heures' => 'nullable|array',
-            'heures.*' => 'nullable|numeric|min:0|max:12',
+            'heures_semaine' => 'required|numeric|min:0|max:72',
         ]);
 
         $cours->update([
             'professeur_id' => $validated['professeur_id'] ?? null,
             'coefficient' => $validated['coefficient'],
+            'heures_semaine' => $validated['heures_semaine'],
         ]);
-
-        foreach (CoursHoraire::JOURS as $jour) {
-            CoursHoraire::updateOrCreate(
-                ['cours_id' => $cours->id, 'jour' => $jour],
-                ['heures' => $validated['heures'][$jour] ?? 0]
-            );
-        }
 
         return redirect()->route('cours.index', $cours->classe)->with('notification', ['type' => 'success', 'message' => 'Le cours à été mis à jour']);
     }

@@ -6,7 +6,6 @@ use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\ConfigurationFrais;
 use App\Models\Cours;
-use App\Models\CoursHoraire;
 use App\Models\Cycle;
 use App\Models\ExamenOfficiel;
 use App\Models\Promotion;
@@ -334,7 +333,7 @@ class AnneeScolaireGenerationService
      */
     private function copyMatieres(AnneeScolaire $ancienneAnnee, AnneeScolaire $nouvelleAnnee, array &$stats): void
     {
-        $anciennesPromotions = Promotion::with(['matieres', 'classes.cours.horaires'])
+        $anciennesPromotions = Promotion::with(['matieres', 'classes.cours'])
             ->where('annee_scolaire_id', $ancienneAnnee->id)
             ->get();
 
@@ -389,22 +388,26 @@ class AnneeScolaireGenerationService
                         ->exists();
 
                     if (!$coursExists) {
-                        $nouveauCours = Cours::create([
+                        Cours::create([
                             'nom' => $ancienCours->nom,
                             'coefficient' => $ancienCours->coefficient,
                             'classe_id' => $nouvelleClasse->id,
                             'matiere_id' => $ancienCours->matiere_id,
                             'professeur_id' => $ancienCours->professeur_id,
+                            'heures_semaine' => $ancienCours->heures_semaine,
                         ]);
                         $stats['nb_cours']++;
 
-                        foreach ($ancienCours->horaires as $ancienHoraire) {
-                            CoursHoraire::create([
-                                'cours_id' => $nouveauCours->id,
-                                'jour' => $ancienHoraire->jour,
-                                'heures' => $ancienHoraire->heures,
-                            ]);
-                        }
+                        // cours_horaires (detail par jour) n'est PAS copie : c'est un cache
+                        // derive des SeanceEmploiDuTemps, qui ne sont elles-memes volontairement
+                        // PAS copiees ici (nouvel id de Cours, et la disponibilite des professeurs
+                        // comme la grille horaire du niveau ont pu changer depuis l'annee
+                        // precedente). L'emploi du temps doit etre regenere (automatiquement ou
+                        // manuellement) chaque annee a partir de heures_semaine ; cours_horaires du
+                        // nouveau cours reste vide jusqu'a cette premiere generation. GrilleHoraireNiveau
+                        // et DisponibiliteProfesseur n'ont pas besoin d'etre copies : ils sont cles
+                        // respectivement par (cycle_id, niveau) et par professeur_id, independamment
+                        // de l'annee.
                     }
                 }
             }
