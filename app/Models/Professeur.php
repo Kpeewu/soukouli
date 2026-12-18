@@ -77,6 +77,16 @@ class Professeur extends Model
         return $this->hasMany(Cours::class);
     }
 
+    public function paiementsSalaire()
+    {
+        return $this->hasMany(PaiementSalaire::class);
+    }
+
+    public function historiqueSalaires()
+    {
+        return $this->hasMany(HistoriqueSalaire::class)->latest();
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

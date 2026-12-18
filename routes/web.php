@@ -30,6 +30,8 @@ use App\Http\Controllers\ConfigurationFraisController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\PassageController;
 use App\Http\Controllers\RecuController;
+use App\Http\Controllers\SalaireController;
+use App\Http\Controllers\EcheancierSalaireController;
 use App\Http\Controllers\TypeFraisController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Auth;
@@ -241,6 +243,37 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
         // Rapports
         Route::get('rapports', [ComptabiliteController::class, 'rapports'])->name('comptabilite.rapports');
         Route::get('rapports/en-retard', [ComptabiliteController::class, 'elevesEnRetard'])->name('comptabilite.retard');
+    });
+
+    // Gestion des salaires enseignants : consultation pour comptables/secretaires/directeurs
+    // (cycle-scope via FiltersByCycle comme le reste de la comptabilite), edition reservee
+    // aux comptables.
+    Route::middleware(['role_or_permission:directeur_general|directeur_maternelle|directeur_primaire|directeur_college|directeur_lycee|salaires.view'])->prefix('comptabilite')->group(function () {
+        Route::get('salaires', [SalaireController::class, 'index'])->name('salaires.index');
+        Route::get('salaires/professeur/{professeur}', [SalaireController::class, 'show'])->name('salaires.show');
+        Route::get('salaires/personnel/{user}', [SalaireController::class, 'showStaff'])->name('salaires.staff.show');
+    });
+
+    Route::middleware(['permission:salaires.edit'])->prefix('comptabilite')->group(function () {
+        Route::put('salaires/professeur/{professeur}', [SalaireController::class, 'update'])->name('salaires.update');
+        Route::put('salaires/personnel/{user}', [SalaireController::class, 'updateStaff'])->name('salaires.staff.update');
+    });
+
+    // Echeancier mensuel des paiements de salaires : le comptable remplit et consulte, le
+    // directeur consulte seulement. Le secretaire n'y a aucun acces (contrairement a la
+    // gestion des salaires ci-dessus).
+    Route::middleware(['role_or_permission:directeur_general|directeur_maternelle|directeur_primaire|directeur_college|directeur_lycee|echeancier.view'])->prefix('comptabilite')->group(function () {
+        Route::get('echeancier', [EcheancierSalaireController::class, 'index'])->name('echeancier.index');
+        Route::get('echeancier/professeur/{professeur}', [EcheancierSalaireController::class, 'show'])->name('echeancier.show');
+        Route::get('echeancier/personnel/{user}', [EcheancierSalaireController::class, 'showStaff'])->name('echeancier.staff.show');
+        Route::get('echeancier/professeur/{professeur}/bulletin/{mois}', [EcheancierSalaireController::class, 'bulletin'])->name('echeancier.bulletin');
+        Route::get('echeancier/personnel/{user}/bulletin/{mois}', [EcheancierSalaireController::class, 'bulletinStaff'])->name('echeancier.staff.bulletin');
+    });
+
+    Route::middleware(['permission:echeancier.edit'])->prefix('comptabilite')->group(function () {
+        Route::post('echeancier/professeur/{professeur}', [EcheancierSalaireController::class, 'store'])->name('echeancier.store');
+        Route::post('echeancier/personnel/{user}', [EcheancierSalaireController::class, 'storeStaff'])->name('echeancier.staff.store');
+        Route::delete('echeancier/paiement/{paiement}', [EcheancierSalaireController::class, 'destroy'])->name('echeancier.destroy');
     });
 
     // Encaissement (creation de paiement / generation de recu) : comptables et secretaires.

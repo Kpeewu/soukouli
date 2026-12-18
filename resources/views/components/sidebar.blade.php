@@ -418,6 +418,22 @@
                             <span class="nav-main-link-name">Rapports</span>
                         </a>
                     </li>
+
+                    <li class="nav-main-item">
+                        <a class="nav-main-link" href="{{ route('salaires.index') }}">
+                            <i class="nav-main-link-icon fa fa-money-check-alt"></i>
+                            <span class="nav-main-link-name">Gestion des salaires</span>
+                        </a>
+                    </li>
+
+                    @if (auth()->user() && (auth()->user()->isComptable() || auth()->user()->isDirecteur()))
+                        <li class="nav-main-item">
+                            <a class="nav-main-link" href="{{ route('echeancier.index') }}">
+                                <i class="nav-main-link-icon fa fa-calendar-check"></i>
+                                <span class="nav-main-link-name">Échéancier des salaires</span>
+                            </a>
+                        </li>
+                    @endif
                 @endunless
 
                     @if(auth()->user() && auth()->user()->hasRole(['directeur_general', 'comptable_general']))

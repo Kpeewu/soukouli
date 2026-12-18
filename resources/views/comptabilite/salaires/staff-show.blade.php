@@ -1,0 +1,94 @@
+@extends('layouts.dashboard')
+
+@section('main-content')
+    <div class="bg-body-light">
+        <div class="content content-full">
+            <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+                <h1 class="flex-sm-fill h3 my-2">
+                    <i class="fa fa-money-check-alt mr-2"></i>{{ $staffUser->nom }} {{ $staffUser->prenom }}
+                </h1>
+                <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-alt">
+                        <li class="breadcrumb-item">Comptabilite</li>
+                        <li class="breadcrumb-item"><a class="link-fx" href="{{ route('salaires.index') }}">Salaires</a></li>
+                        <li class="breadcrumb-item">{{ $staffUser->nom }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+
+        @if ($notification = Session::get('notification'))
+            @if ($notification['type'] === 'success')
+                <div class="alert alert-success alert-dismissable" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <p class="mb-0">{{ $notification['message'] }}</p>
+                </div>
+            @endif
+        @endif
+
+        @php
+            $initiales = strtoupper(mb_substr($staffUser->prenom ?? '', 0, 1) . mb_substr($staffUser->nom ?? '', 0, 1)) ?: '?';
+            $couleurRole = $staffUser->isDirecteur() ? 'primary'
+                : ($staffUser->isComptable() ? 'success'
+                : ($staffUser->isSecretaire() ? 'info'
+                : ($staffUser->isSurveillant() ? 'warning' : 'dark')));
+        @endphp
+
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="block block-rounded">
+                    <div class="block-content block-content-full d-flex align-items-center">
+                        <div class="item item-circle bg-{{ $couleurRole }} text-white font-size-h4 font-w700 flex-shrink-0 mr-3">
+                            {{ $initiales }}
+                        </div>
+                        <div>
+                            <div class="font-size-h5 font-w600">{{ $staffUser->nom }} {{ $staffUser->prenom }}</div>
+                            <span class="badge badge-{{ $couleurRole }}">{{ $staffUser->roleLabelAccorde() }}</span>
+                            <span class="text-muted font-size-sm ml-1">{{ $staffUser->username }}</span>
+                        </div>
+                    </div>
+                    <div class="block-content block-content-full border-top bg-body-light">
+                        <h3 class="block-title mb-0"><i class="fa fa-money-bill-wave mr-1 text-muted"></i>Salaire</h3>
+                    </div>
+                    <div class="block-content">
+                        @if ($canEditSalaire)
+                            <form method="post" action="{{ route('salaires.staff.update', $staffUser) }}">
+                                @csrf
+                                @method('put')
+                                <div class="form-group">
+                                    <label for="montant_salaire">Montant mensuel</label>
+                                    <div class="input-group">
+                                        <input type="number" step="0.01" min="0" name="montant_salaire" id="montant_salaire"
+                                            class="form-control form-control-lg" value="{{ $staffUser->montant_salaire }}" placeholder="0">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">FCFA</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fa fa-save mr-1"></i>Enregistrer
+                                </button>
+                            </form>
+                        @else
+                            <dl class="mb-0">
+                                <dt class="font-size-h2 font-w700 mb-0">
+                                    {{ number_format($staffUser->montant_salaire ?? 0, 0, ',', ' ') }}
+                                    <span class="font-size-base font-w400 text-muted">FCFA</span>
+                                </dt>
+                                <dd class="text-muted mb-0">Montant mensuel</dd>
+                            </dl>
+                        @endif
+                    </div>
+                </div>
+
+                @include('comptabilite.salaires._historique', ['historique' => $historique, 'montrerType' => false])
+            </div>
+        </div>
+
+    </div>
+@endsection

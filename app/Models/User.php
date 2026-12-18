@@ -28,6 +28,7 @@ class User extends Authenticatable
         'telephone',
         'civilite',
         'annee_scolaire_id',
+        'montant_salaire',
     ];
 
     /**
@@ -48,6 +49,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'montant_salaire' => 'decimal:2',
     ];
 
     public function eleve()
@@ -58,6 +60,16 @@ class User extends Authenticatable
     public function professeur()
     {
         return $this->hasOne(Professeur::class);
+    }
+
+    public function paiementsSalaire()
+    {
+        return $this->hasMany(PaiementSalaire::class);
+    }
+
+    public function historiqueSalaires()
+    {
+        return $this->hasMany(HistoriqueSalaire::class)->latest();
     }
 
     public function anneeScolaireActive()

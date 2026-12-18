@@ -139,6 +139,21 @@ trait FiltersByCycle
     }
 
     /**
+     * Vérifie si l'utilisateur connecté a accès à ce membre du personnel (directeur,
+     * secretaire, comptable ou surveillant) : compare les cycles accessibles de la cible a
+     * ceux de l'utilisateur connecté. User::getAccessibleCycleIds() gère déjà correctement le
+     * cas "general" (retourne tous les cycles), donc un personnel general n'est accessible qu'a
+     * un compte ayant lui aussi accès a tous les cycles.
+     */
+    protected function canAccessStaffUser($targetUser): bool
+    {
+        $targetCycleIds = $targetUser->getAccessibleCycleIds();
+        $myCycleIds = $this->getAccessibleCycleIds();
+
+        return empty(array_diff($targetCycleIds, $myCycleIds));
+    }
+
+    /**
      * Avorte avec 403 si l'accès au cycle n'est pas autorisé
      */
     protected function authorizeAccessCycle(int $cycleId): void

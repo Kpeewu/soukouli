@@ -116,8 +116,6 @@ class ProfesseurController extends Controller
             'prenom' => 'required|string|max:255',
             'sexe' => 'required|in:M,F',
             'contact' => 'nullable|string|max:30',
-            'type' => 'required|in:permanent,vacataire',
-            'montant_salaire' => 'nullable|numeric|min:0',
             'cycle_id' => 'nullable|exists:cycles,id',
             'classe_ids' => 'nullable|array',
             'classe_ids.*' => 'exists:classes,id',
@@ -150,8 +148,6 @@ class ProfesseurController extends Controller
             'prenom' => $request->prenom,
             'contact' => $request->contact,
             'sexe' => $request->sexe,
-            'type' => $request->type,
-            'montant_salaire' => $request->montant_salaire,
             'user_id' => $user->id,
             'cycle_id' => $cycleId,
         ]);
@@ -187,13 +183,11 @@ class ProfesseurController extends Controller
             'prenom' => 'required|string|max:255',
             'sexe' => 'required|in:M,F',
             'contact' => 'nullable|string|max:30',
-            'type' => 'required|in:permanent,vacataire',
-            'montant_salaire' => 'nullable|numeric|min:0',
             'classe_ids' => 'nullable|array',
             'classe_ids.*' => 'exists:classes,id',
         ]);
 
-        $professeur->update($request->only(['nom', 'prenom', 'sexe', 'contact', 'type', 'montant_salaire']));
+        $professeur->update($request->only(['nom', 'prenom', 'sexe', 'contact']));
 
         $classeIds = $request->input('classe_ids', []);
 

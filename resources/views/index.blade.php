@@ -371,6 +371,61 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- Bilan des salaires du cycle (lecture seule) --}}
+                @if($bilanSalaires)
+                    <div class="block block-rounded">
+                        <div class="block-header block-header-default">
+                            <h3 class="block-title"><i class="fa fa-money-check-alt mr-1"></i> Bilan des salaires - {{ $cycle->nom ?? 'Tous les cycles' }}</h3>
+                            <div>
+                                <a href="{{ route('echeancier.index') }}" class="btn btn-sm btn-outline-primary">Echeancier</a>
+                                <a href="{{ route('salaires.index') }}" class="btn btn-sm btn-outline-primary">Gestion des salaires</a>
+                            </div>
+                        </div>
+                        <div class="block-content">
+                            <div class="row row-deck">
+                                <div class="col-sm-4">
+                                    <dl class="mb-0 text-center">
+                                        <dt class="font-size-h3 font-w700">{{ number_format($bilanSalaires['masse_salariale_prevue'], 0, ',', ' ') }}</dt>
+                                        <dd class="text-muted mb-0">Masse salariale prevue (FCFA)</dd>
+                                    </dl>
+                                </div>
+                                <div class="col-sm-4">
+                                    <dl class="mb-0 text-center">
+                                        <dt class="font-size-h3 font-w700 text-success">{{ number_format($bilanSalaires['total_paye'], 0, ',', ' ') }}</dt>
+                                        <dd class="text-muted mb-0">Deja paye ce mois (FCFA)</dd>
+                                    </dl>
+                                </div>
+                                <div class="col-sm-4">
+                                    <dl class="mb-0 text-center">
+                                        <dt class="font-size-h3 font-w700 text-danger">{{ number_format($bilanSalaires['reste_a_payer'], 0, ',', ' ') }}</dt>
+                                        <dd class="text-muted mb-0">Reste a payer (FCFA)</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                            <div class="row text-center mt-2">
+                                <div class="col-4">
+                                    <div class="font-size-h2 font-w700 text-success">{{ $bilanSalaires['nb_payes'] }}</div>
+                                    <div class="font-size-sm text-muted">Payes</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="font-size-h2 font-w700 text-warning">{{ $bilanSalaires['nb_acompte'] }}</div>
+                                    <div class="font-size-sm text-muted">Acomptes verses</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="font-size-h2 font-w700 text-danger">{{ $bilanSalaires['nb_non_payes'] }}</div>
+                                    <div class="font-size-sm text-muted">Non payes</div>
+                                </div>
+                            </div>
+                            @if($bilanSalaires['nb_sans_salaire_configure'] > 0)
+                                <div class="alert alert-warning mt-3 mb-0">
+                                    <i class="fa fa-exclamation-triangle mr-1"></i>
+                                    {{ $bilanSalaires['nb_sans_salaire_configure'] }} employe(s) sans salaire configure.
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endif
             @else
                 <div class="alert alert-warning">
                     <i class="fa fa-exclamation-triangle mr-2"></i>
@@ -598,6 +653,62 @@
                 </div>
             </div>
 
+            {{-- Bilan des salaires --}}
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title"><i class="fa fa-money-check-alt mr-1"></i> Bilan des salaires - {{ now()->translatedFormat('F Y') }}</h3>
+                    <div>
+                        <a href="{{ route('echeancier.index') }}" class="btn btn-sm btn-primary">Echeancier</a>
+                        <a href="{{ route('salaires.index') }}" class="btn btn-sm btn-outline-primary">Gestion des salaires</a>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <div class="row row-deck">
+                        <div class="col-sm-4">
+                            <dl class="mb-0 text-center">
+                                <dt class="font-size-h3 font-w700">{{ number_format($bilanSalaires['masse_salariale_prevue'], 0, ',', ' ') }}</dt>
+                                <dd class="text-muted mb-0">Masse salariale prevue (FCFA)</dd>
+                            </dl>
+                        </div>
+                        <div class="col-sm-4">
+                            <dl class="mb-0 text-center">
+                                <dt class="font-size-h3 font-w700 text-success">{{ number_format($bilanSalaires['total_paye'], 0, ',', ' ') }}</dt>
+                                <dd class="text-muted mb-0">Deja paye ce mois (FCFA)</dd>
+                            </dl>
+                        </div>
+                        <div class="col-sm-4">
+                            <dl class="mb-0 text-center">
+                                <dt class="font-size-h3 font-w700 text-danger">{{ number_format($bilanSalaires['reste_a_payer'], 0, ',', ' ') }}</dt>
+                                <dd class="text-muted mb-0">Reste a payer (FCFA)</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    <div class="row text-center mt-2">
+                        <div class="col-4">
+                            <div class="font-size-h2 font-w700 text-success">{{ $bilanSalaires['nb_payes'] }}</div>
+                            <div class="font-size-sm text-muted">Payes</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="font-size-h2 font-w700 text-warning">{{ $bilanSalaires['nb_acompte'] }}</div>
+                            <div class="font-size-sm text-muted">Acomptes verses</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="font-size-h2 font-w700 text-danger">{{ $bilanSalaires['nb_non_payes'] }}</div>
+                            <div class="font-size-sm text-muted">Non payes</div>
+                        </div>
+                    </div>
+                    @if($bilanSalaires['nb_sans_salaire_configure'] > 0)
+                        <div class="alert alert-warning mt-3 mb-0 d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fa fa-exclamation-triangle mr-1"></i>
+                                {{ $bilanSalaires['nb_sans_salaire_configure'] }} employe(s) sans salaire configure.
+                            </span>
+                            <a href="{{ route('salaires.index') }}" class="btn btn-sm btn-warning">Configurer</a>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
             {{-- Acces rapides Comptable --}}
             <div class="block block-rounded">
                 <div class="block-header block-header-default">
@@ -663,6 +774,39 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                {{-- Bilan des salaires : configuration uniquement, pas de donnees de paiement --}}
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title"><i class="fa fa-money-check-alt mr-1"></i> Bilan des salaires</h3>
+                        <a href="{{ route('salaires.index') }}" class="btn btn-sm btn-outline-primary">Gestion des salaires</a>
+                    </div>
+                    <div class="block-content">
+                        <div class="row row-deck">
+                            <div class="col-sm-6">
+                                <dl class="mb-0 text-center">
+                                    <dt class="font-size-h3 font-w700">{{ $bilanConfigurationSalaires['nb_professeurs'] }}</dt>
+                                    <dd class="text-muted mb-0">
+                                        Enseignants
+                                        <br><small>{{ $bilanConfigurationSalaires['nb_professeurs_permanents'] }} permanents, {{ $bilanConfigurationSalaires['nb_professeurs_vacataires'] }} vacataires</small>
+                                    </dd>
+                                </dl>
+                            </div>
+                            <div class="col-sm-6">
+                                <dl class="mb-0 text-center">
+                                    <dt class="font-size-h3 font-w700">{{ $bilanConfigurationSalaires['nb_staff'] }}</dt>
+                                    <dd class="text-muted mb-0">Personnel administratif</dd>
+                                </dl>
+                            </div>
+                        </div>
+                        @if($bilanConfigurationSalaires['nb_sans_salaire_configure'] > 0)
+                            <div class="alert alert-warning mt-3 mb-0">
+                                <i class="fa fa-exclamation-triangle mr-1"></i>
+                                {{ $bilanConfigurationSalaires['nb_sans_salaire_configure'] }} employe(s) sans salaire configure - a signaler au comptable.
+                            </div>
+                        @endif
                     </div>
                 </div>
 

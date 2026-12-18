@@ -46,6 +46,10 @@ class RolePermissions
             'recus.create',
             'recus.annuler',
             'eleves.view',
+            'salaires.view',
+            'salaires.edit',
+            'echeancier.view',
+            'echeancier.edit',
         ];
     }
 
@@ -67,6 +71,7 @@ class RolePermissions
             'paiements.create',
             'recus.view',
             'recus.create',
+            'salaires.view',
         ];
     }
 
@@ -84,5 +89,27 @@ class RolePermissions
             'assiduite.edit',
             'assiduite.delete',
         ];
+    }
+
+    /**
+     * Liste des roles de personnel non-enseignant (toutes les familles, variante "general"
+     * incluse) ayant un salaire mensuel géré dans la comptabilité (gestion des salaires et
+     * échéancier des paiements). Les enseignants (role "professeur") ont leur propre
+     * mécanisme de salaire (voir Professeur::type/montant_salaire) et les admins n'ont pas
+     * de salaire géré ici (rôle système).
+     */
+    public static function staffRoleNames(): array
+    {
+        $familles = ['directeur', 'comptable', 'secretaire', 'surveillant'];
+        $suffixes = ['general', 'maternelle', 'primaire', 'college', 'lycee'];
+
+        $roles = [];
+        foreach ($familles as $famille) {
+            foreach ($suffixes as $suffixe) {
+                $roles[] = "{$famille}_{$suffixe}";
+            }
+        }
+
+        return $roles;
     }
 }

@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cycle;
+use App\Models\HistoriqueSalaire;
+use App\Models\Professeur;
+use App\Models\User;
+use App\Support\RolePermissions;
+use App\Traits\FiltersByCycle;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class SalaireController extends Controller
+{
+    use FiltersByCycle;
+
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        $cycle = $this->resolveRequestedCycle($request);
+
+        $query = Professeur::with('cours.horaires');
+        if ($cycle) {
+            $query->forCycle($cycle->id);
+        }
+
+        $staff = User::role(RolePermissions::staffRoleNames())
+            ->get()
+            ->filter(fn ($u) => $this->canAccessStaffUser($u));
+
+        if ($cycle) {
+            $staff = $staff->filter(fn ($u) => in_array($cycle->id, $u->getAccessibleCycleIds()));
+        }
+
+        $showCycleFilter = $user->hasRole('directeur_general')
+            || $user->hasRole('comptable_general')
+            || $user->hasRole('secretaire_general');
+
+        return view('comptabilite.salaires.index', [
+            'professeurs' => $query->get(),
+            'staff' => $staff->values(),
+            'cycles' => $showCycleFilter ? Cycle::orderBy('ordre')->get() : collect(),
+            'selectedCycleId' => $cycle?->id,
+            'showCycleFilter' => $showCycleFilter,
+            'canEditSalaire' => $user->isComptable(),
+        ]);
+    }
+
+    public function show(Professeur $professeur)
+    {
+        if (!$this->canAccessProfesseur($professeur)) {
+            abort(403, "Vous n'avez pas accès à la gestion du salaire de ce professeur.");
+        }
+
+        $professeur->load('cours.horaires', 'cours.classe', 'cours.matiere');
+
+        $parClasse = $professeur->cours
+            ->groupBy('classe_id')
+            ->map(function ($coursDeLaClasse) {
+                $heuresSemaine = (float) $coursDeLaClasse->sum(fn ($c) => $c->horaires->sum('heures'));
+
+                return [
+                    'classe' => $coursDeLaClasse->first()->classe,
+                    'heures_semaine' => $heuresSemaine,
+                    'heures_mois' => $heuresSemaine * 4,
+                    'cours' => $coursDeLaClasse->map(function ($c) {
+                        $heures = (float) $c->horaires->sum('heures');
+
+                        return [
+                            'matiere' => $c->matiere,
+                            'heures_semaine' => $heures,
+                            'heures_mois' => $heures * 4,
+                        ];
+                    })->values(),
+                ];
+            })
+            ->values();
+
+        return view('comptabilite.salaires.show', [
+            'professeur' => $professeur,
+            'parClasse' => $parClasse,
+            'historique' => $professeur->historiqueSalaires()->with('modifiePar')->get(),
+            'canEditSalaire' => Auth::user()->isComptable(),
+        ]);
+    }
+
+    public function update(Request $request, Professeur $professeur)
+    {
+        if (!Auth::user()->isComptable() || !$this->canAccessProfesseur($professeur)) {
+            abort(403, "Vous n'avez pas accès à la gestion du salaire de ce professeur.");
+        }
+
+        $validated = $request->validate([
+            'type' => 'required|in:permanent,vacataire',
+            'montant_salaire' => 'nullable|numeric|min:0',
+        ]);
+
+        $typeChange = $validated['type'] !== $professeur->type;
+        $montantChange = (float) ($validated['montant_salaire'] ?? 0) !== (float) ($professeur->montant_salaire ?? 0);
+
+        if ($typeChange || $montantChange) {
+            HistoriqueSalaire::create([
+                'professeur_id' => $professeur->id,
+                'ancien_type' => $professeur->type,
+                'nouveau_type' => $validated['type'],
+                'ancien_montant' => $professeur->montant_salaire,
+                'nouveau_montant' => $validated['montant_salaire'] ?? null,
+                'modifie_par_id' => Auth::id(),
+            ]);
+        }
+
+        $professeur->update($validated);
+
+        return redirect()->route('salaires.show', $professeur)
+            ->with('notification', ['type' => 'success', 'message' => 'Salaire mis à jour']);
+    }
+
+    public function showStaff(User $user)
+    {
+        if (!$this->canAccessStaffUser($user)) {
+            abort(403, "Vous n'avez pas accès à la gestion du salaire de ce membre du personnel.");
+        }
+
+        return view('comptabilite.salaires.staff-show', [
+            'staffUser' => $user,
+            'historique' => $user->historiqueSalaires()->with('modifiePar')->get(),
+            'canEditSalaire' => Auth::user()->isComptable(),
+        ]);
+    }
+
+    public function updateStaff(Request $request, User $user)
+    {
+        if (!Auth::user()->isComptable() || !$this->canAccessStaffUser($user)) {
+            abort(403, "Vous n'avez pas accès à la gestion du salaire de ce membre du personnel.");
+        }
+
+        $validated = $request->validate([
+            'montant_salaire' => 'nullable|numeric|min:0',
+        ]);
+
+        $montantChange = (float) ($validated['montant_salaire'] ?? 0) !== (float) ($user->montant_salaire ?? 0);
+
+        if ($montantChange) {
+            HistoriqueSalaire::create([
+                'user_id' => $user->id,
+                'ancien_montant' => $user->montant_salaire,
+                'nouveau_montant' => $validated['montant_salaire'] ?? null,
+                'modifie_par_id' => Auth::id(),
+            ]);
+        }
+
+        $user->update($validated);
+
+        return redirect()->route('salaires.staff.show', $user)
+            ->with('notification', ['type' => 'success', 'message' => 'Salaire mis à jour']);
+    }
+}

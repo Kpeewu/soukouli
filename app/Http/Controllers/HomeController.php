@@ -12,6 +12,8 @@ use App\Models\Professeur;
 use App\Models\Promotion;
 use App\Models\User;
 use App\Services\ComptabiliteService;
+use App\Services\SalaireService;
+use App\Support\RolePermissions;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,15 +24,18 @@ class HomeController extends Controller
 
     protected ComptabiliteService $comptabiliteService;
 
+    protected SalaireService $salaireService;
+
     /**
      * Create a new controller instance.
      *
      * @return void
      */
-    public function __construct(ComptabiliteService $comptabiliteService)
+    public function __construct(ComptabiliteService $comptabiliteService, SalaireService $salaireService)
     {
         $this->middleware('auth');
         $this->comptabiliteService = $comptabiliteService;
+        $this->salaireService = $salaireService;
     }
 
     /**
@@ -155,6 +160,7 @@ class HomeController extends Controller
                 'totalClasses' => 0,
                 'dernieresInscriptions' => collect(),
                 'financeStats' => null,
+                'bilanSalaires' => null,
             ];
         }
 
@@ -193,12 +199,16 @@ class HomeController extends Controller
         // Donnees financieres du/des cycle(s)
         $financeStats = $this->comptabiliteService->getDashboardStats($cycle);
 
+        // Bilan des salaires du/des cycle(s) (lecture seule pour le directeur)
+        $bilanSalaires = $this->salaireService->bilanMoisCourant(...$this->enumererEmployes($cycle));
+
         return [
             'totalEleves' => $totalEleves,
             'totalProfesseurs' => $totalProfesseurs,
             'totalClasses' => $totalClasses,
             'dernieresInscriptions' => $dernieresInscriptions,
             'financeStats' => $financeStats,
+            'bilanSalaires' => $bilanSalaires,
         ];
     }
 
@@ -289,12 +299,16 @@ class HomeController extends Controller
             ->take(10)
             ->get();
 
+        // Bilan des salaires du/des cycle(s), le comptable pouvant agir dessus
+        $bilanSalaires = $this->salaireService->bilanMoisCourant(...$this->enumererEmployes($cycle));
+
         return [
             'paiementsJour' => $paiementsJour,
             'paiementsSemaine' => $paiementsSemaine,
             'paiementsMois' => $paiementsMois,
             'nbPaiementsJour' => $nbPaiementsJour,
             'derniersPaiements' => $derniersPaiements,
+            'bilanSalaires' => $bilanSalaires,
         ];
     }
 
@@ -304,6 +318,27 @@ class HomeController extends Controller
     private function getCycleForDirecteur($user): ?Cycle
     {
         return $user->getManagedCycle();
+    }
+
+    /**
+     * Enumere les professeurs et le personnel dont le salaire est visible par l'utilisateur
+     * connecte, restreints au cycle donne (null = tous les cycles accessibles).
+     */
+    private function enumererEmployes(?Cycle $cycle): array
+    {
+        $professeurs = Professeur::with('cours.horaires')
+            ->when($cycle, fn ($q) => $q->forCycle($cycle->id))
+            ->get();
+
+        $staff = User::role(RolePermissions::staffRoleNames())
+            ->get()
+            ->filter(fn ($u) => $this->canAccessStaffUser($u));
+
+        if ($cycle) {
+            $staff = $staff->filter(fn ($u) => in_array($cycle->id, $u->getAccessibleCycleIds()));
+        }
+
+        return [$professeurs, $staff];
     }
 
     /**
@@ -338,10 +373,15 @@ class HomeController extends Controller
         ->take(5)
         ->get();
 
+        // Resume de la configuration des salaires uniquement : la secretaire n'a pas le droit
+        // de voir l'echeancier des paiements (permission echeancier.view absente de son role).
+        $bilanConfigurationSalaires = $this->salaireService->bilanConfiguration(...$this->enumererEmployes($cycle));
+
         return [
             'totalEleves' => $totalEleves,
             'totalClasses' => $totalClasses,
             'dernieresInscriptions' => $dernieresInscriptions,
+            'bilanConfigurationSalaires' => $bilanConfigurationSalaires,
         ];
     }
 }
