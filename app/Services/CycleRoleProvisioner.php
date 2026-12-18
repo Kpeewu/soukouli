@@ -9,7 +9,7 @@ use Spatie\Permission\Models\Role;
 class CycleRoleProvisioner
 {
     /**
-     * Cree les roles directeur/comptable dedies a ce cycle.
+     * Cree les roles directeur/comptable/secretaire/surveillant dedies a ce cycle.
      */
     public static function provision(Cycle $cycle): void
     {
@@ -19,6 +19,7 @@ class CycleRoleProvisioner
             'directeur' => RolePermissions::directeur(),
             'comptable' => RolePermissions::comptable(),
             'secretaire' => RolePermissions::secretaire(),
+            'surveillant' => RolePermissions::surveillant(),
         ] as $type => $permissions) {
             Role::firstOrCreate(['name' => "{$type}_{$suffix}"])->syncPermissions($permissions);
         }
