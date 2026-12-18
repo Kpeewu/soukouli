@@ -56,6 +56,13 @@
                         </li>
                     @endif
 
+                    <li class="nav-main-item">
+                        <a class="nav-main-link" href="{{ route('emploi_du_temps.mine') }}">
+                            <i class="nav-main-link-icon si si-clock"></i>
+                            <span class="nav-main-link-name">Mon emploi du temps</span>
+                        </a>
+                    </li>
+
                     <li class="nav-main-heading">Saisie des Notes</li>
 
                     <li class="nav-main-item">
@@ -261,6 +268,23 @@
                             <span class="nav-main-link-name">Cours</span>
                         </a>
                     </li>
+
+                    @if(auth()->user() && (auth()->user()->isDirecteur() || auth()->user()->isSecretaire()))
+                        <li class="nav-main-heading">Emploi du temps</li>
+
+                        <li class="nav-main-item">
+                            <a class="nav-main-link" href="{{ route('grille_horaire.overview') }}">
+                                <i class="nav-main-link-icon si si-clock"></i>
+                                <span class="nav-main-link-name">Configuration des grilles horaires</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link" href="{{ route('emploi_du_temps.overview') }}">
+                                <i class="nav-main-link-icon fa fa-calendar-alt"></i>
+                                <span class="nav-main-link-name">Emplois du temps des classes</span>
+                            </a>
+                        </li>
+                    @endif
 
 
 

@@ -8,7 +8,9 @@ use App\Http\Controllers\BulletinHeaderConfigController;
 use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\CycleController;
 use App\Http\Controllers\EleveController;
+use App\Http\Controllers\EmploiDuTempsController;
 use App\Http\Controllers\EvaluationController;
+use App\Http\Controllers\GrilleHoraireNiveauController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CronScheduleController;
 use App\Http\Controllers\InscriptionExamenController;
@@ -297,6 +299,8 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
             Route::get('/modifier-informations/{professeur}', 'edit')->name('professeur.edit');
             Route::post('/modifier-informations/{professeur}', 'update')->name('professeur.update');
             Route::delete('/supprimer-enseignant/{professeur}', 'destroy')->name('professeur.destroy');
+            Route::get('/disponibilites/{professeur}', 'disponibilites')->name('professeur.disponibilites');
+            Route::post('/disponibilites/{professeur}', 'updateDisponibilites')->name('professeur.disponibilites.update');
         });
     });
 
@@ -420,6 +424,28 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
             Route::get('/classe/{classe}', 'index')->name('cours.index');
             Route::get('/{cours}', 'show')->name('cours.show');
             Route::post('/update/{cours}', 'update')->name('cours.update');
+        });
+    });
+
+    // Routes concernant la configuration des grilles horaires (par niveau)
+    Route::controller(GrilleHoraireNiveauController::class)->middleware('deny.admin')->group(function () {
+        Route::prefix('/emploi-du-temps/configuration')->group(function () {
+            Route::get('/', 'overview')->name('grille_horaire.overview');
+            Route::get('/niveau/{promotion}', 'edit')->name('grille_horaire.edit');
+            Route::post('/niveau/{promotion}', 'update')->name('grille_horaire.update');
+        });
+    });
+
+    // Routes concernant l'emploi du temps des classes
+    Route::controller(EmploiDuTempsController::class)->middleware('deny.admin')->group(function () {
+        Route::get('/emploi-du-temps/mon-emploi-du-temps', 'monEmploiDuTemps')->name('emploi_du_temps.mine');
+        Route::prefix('/emploi-du-temps')->group(function () {
+            Route::get('/classes', 'overview')->name('emploi_du_temps.overview');
+            Route::get('/classe/{classe}', 'index')->name('emploi_du_temps.index');
+            Route::post('/classe/{classe}/creneau', 'placerCreneau')->name('emploi_du_temps.placer');
+            Route::delete('/creneau/{seance}', 'supprimerCreneau')->name('emploi_du_temps.supprimer');
+            Route::post('/classe/{classe}/generer', 'generer')->name('emploi_du_temps.generer');
+            Route::delete('/classe/{classe}/tout-effacer', 'viderClasse')->name('emploi_du_temps.vider');
         });
     });
 
