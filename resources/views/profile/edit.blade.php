@@ -4,7 +4,10 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">Mon Profil</h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('dashboard')" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">Mon Profil</h1>
+                </div>
             </div>
         </div>
     </div>

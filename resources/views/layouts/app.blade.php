@@ -69,6 +69,8 @@
     <script src="{{ asset('assets/js/plugins/flatpickr/flatpickr.min.js') }}"></script>
     <script src="{{ asset('assets/js/plugins/bootstrap-notify/bootstrap-notify.min.js') }}"></script>
 
+    <script src="{{ asset('assets/js/back-navigation.js') }}"></script>
+
     <script>
         jQuery(function() {
             One.helpers('notify');
