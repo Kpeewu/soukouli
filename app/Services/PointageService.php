@@ -243,6 +243,53 @@ class PointageService
         return round($heuresPresent * (float) ($professeur->montant_salaire ?? 0), 2);
     }
 
+    public function bilanMoisParCours(Professeur $professeur, Carbon $mois): Collection
+    {
+        $debutMois = $mois->copy()->startOfMonth();
+        $finMois = $mois->copy()->endOfMonth();
+
+        $pointages = Pointage::pourProfesseur($professeur->id)
+            ->whereBetween('date', [$debutMois->toDateString(), $finMois->toDateString()])
+            ->valide()
+            ->present()
+            ->with('seance.cours.matiere', 'seance.cours.classe')
+            ->get();
+
+        $tauxHoraire = (float) ($professeur->montant_salaire ?? 0);
+
+        return $pointages
+            ->filter(fn ($p) => $p->seance && $p->seance->cours)
+            ->groupBy(fn ($p) => $p->seance->cours->classe_id)
+            ->map(function ($pointagesDeLaClasse) use ($tauxHoraire) {
+                $classe = $pointagesDeLaClasse->first()->seance->cours->classe;
+
+                $matieres = $pointagesDeLaClasse
+                    ->groupBy(fn ($p) => $p->seance->cours->matiere_id)
+                    ->map(function ($pointagesDeLaMatiere) use ($tauxHoraire) {
+                        $heures = $pointagesDeLaMatiere->sum('duree_minutes') / 60;
+
+                        return [
+                            'matiere' => $pointagesDeLaMatiere->first()->seance->cours->matiere,
+                            'heures' => round($heures, 2),
+                            'montant' => round($heures * $tauxHoraire, 2),
+                        ];
+                    })
+                    ->sortBy(fn ($m) => $m['matiere']->intitule ?? '')
+                    ->values();
+
+                $totalHeures = $matieres->sum('heures');
+
+                return [
+                    'classe' => $classe,
+                    'total_heures' => round($totalHeures, 2),
+                    'total_montant' => round($totalHeures * $tauxHoraire, 2),
+                    'matieres' => $matieres,
+                ];
+            })
+            ->sortBy(fn ($b) => $b['classe']->nom ?? '')
+            ->values();
+    }
+
     private function versMinutes(string $heure): int
     {
         $parts = explode(':', $heure);

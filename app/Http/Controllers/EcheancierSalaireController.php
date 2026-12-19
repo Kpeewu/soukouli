@@ -8,6 +8,7 @@ use App\Models\PaiementSalaire;
 use App\Models\Professeur;
 use App\Models\User;
 use App\Services\BulletinSalairePdfService;
+use App\Services\PointageService;
 use App\Services\SalaireService;
 use App\Support\RolePermissions;
 use App\Traits\FiltersByCycle;
@@ -148,14 +149,22 @@ class EcheancierSalaireController extends Controller
 
         $resume = $this->salaireService->resumeMois($paiements, $this->salaireService->montantPrevuActuel($payee));
 
-        return $pdf->download([
+        $data = [
             'label' => $label,
             'typeLabel' => $typeLabel,
             'mois' => $moisDate,
             'paiements' => $paiements,
             'resume' => $resume,
             'imprimePar' => Auth::user(),
-        ]);
+        ];
+
+        if ($payee instanceof Professeur && $payee->type === Professeur::TYPE_VACATAIRE) {
+            $pointageService = app(PointageService::class);
+            $data['detailHeures'] = $pointageService->bilanMoisParCours($payee, $moisDate);
+            $data['tauxHoraire'] = (float) ($payee->montant_salaire ?? 0);
+        }
+
+        return $pdf->download($data);
     }
 
     public function store(Request $request, Professeur $professeur)

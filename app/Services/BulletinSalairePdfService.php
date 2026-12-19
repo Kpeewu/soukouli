@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Setting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\File;
 
 class BulletinSalairePdfService
 {
@@ -15,10 +16,16 @@ class BulletinSalairePdfService
     {
         $data['school'] = $this->getSchoolSettings();
 
+        $logoPath = Setting::getLogoPath();
+        $data['logo'] = File::exists($logoPath) ? $logoPath : null;
+
+        $aDetailHeures = !empty($data['detailHeures']) && $data['detailHeures']->isNotEmpty();
+        $paper = $aDetailHeures ? 'a4' : 'a5';
+
         $nomFichier = 'bulletin-salaire-' . Str::slug($data['label']) . '-' . $data['mois']->format('Y-m') . '.pdf';
 
         return Pdf::loadView('pdf.bulletin-salaire', $data)
-            ->setPaper('a5')
+            ->setPaper($paper)
             ->download($nomFichier);
     }
 
