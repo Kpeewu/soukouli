@@ -4,9 +4,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    <i class="fa fa-chart-bar mr-2"></i>Bilan de pointage — {{ trim($professeur->nom . ' ' . $professeur->prenom) }}
-                </h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('pointage.index')" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        <i class="fa fa-chart-bar mr-2"></i>Bilan de pointage — {{ trim($professeur->nom . ' ' . $professeur->prenom) }}
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item"><a href="{{ route('pointage.index') }}">Pointage</a></li>
@@ -22,12 +25,17 @@
         {{-- Sélecteur de mois --}}
         <div class="block block-rounded">
             <div class="block-content block-content-full">
-                <form method="GET" action="{{ route('pointage.bilan', $professeur) }}" class="form-inline">
-                    <label class="mr-2">Mois :</label>
-                    <input type="month" name="mois" class="form-control mr-2"
-                           value="{{ $mois->format('Y-m') }}"
-                           max="{{ now()->format('Y-m') }}"
-                           onchange="this.form.submit()">
+                <form method="GET" action="{{ route('pointage.bilan', $professeur) }}" id="form-mois" class="form-inline">
+                    <label class="mr-2 mb-0" for="mois-picker">Mois :</label>
+                    <div class="input-group" style="max-width: 220px;">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-primary text-white">
+                                <i class="fa fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                        <input type="text" id="mois-picker" name="mois" class="form-control font-w600 text-center"
+                               value="{{ $mois->format('Y-m') }}">
+                    </div>
                 </form>
             </div>
         </div>
@@ -158,4 +166,74 @@
         </div>
 
     </div>
+
+    <style>
+        .flatpickr-calendar.flatpickr-monthSelect-theme-light {
+            width: 270px;
+            box-shadow: 1px 0 0 #e6e6e6, -1px 0 0 #e6e6e6, 0 1px 0 #e6e6e6, 0 -1px 0 #e6e6e6, 0 3px 13px rgba(0, 0, 0, .08);
+        }
+
+        .flatpickr-monthSelect-months {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 10px 1px 3px 1px;
+        }
+
+        .flatpickr-monthSelect-month {
+            background: none;
+            border: 0;
+            border-radius: 4px;
+            box-sizing: border-box;
+            color: #393939;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 400;
+            margin: 2px;
+            padding: 10px 0;
+            text-align: center;
+            width: calc(33.333% - 4px);
+        }
+
+        .flatpickr-monthSelect-month.disabled {
+            color: #e6e6e6;
+            cursor: not-allowed;
+        }
+
+        .flatpickr-monthSelect-month:not(.disabled):hover,
+        .flatpickr-monthSelect-month:not(.disabled):focus {
+            background: #e6e6e6;
+            outline: 0;
+        }
+
+        .flatpickr-monthSelect-month.selected {
+            background-color: #569ff7;
+            color: #fff;
+        }
+    </style>
+
+    <script src="{{ asset('assets/js/plugins/flatpickr/l10n/fr.js') }}" defer></script>
+    <script src="{{ asset('assets/js/plugins/flatpickr/plugins/monthSelect/index.js') }}" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            flatpickr('#mois-picker', {
+                locale: 'fr',
+                maxDate: new Date(),
+                defaultDate: '{{ $mois->format('Y-m') }}',
+                altInput: true,
+                altInputClass: 'form-control font-w600 text-center',
+                plugins: [
+                    new monthSelectPlugin({
+                        shorthand: false,
+                        dateFormat: 'Y-m',
+                        altFormat: 'F Y',
+                    }),
+                ],
+                onChange: function () {
+                    document.getElementById('form-mois').submit();
+                },
+            });
+        });
+    </script>
 @endsection
