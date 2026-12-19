@@ -84,6 +84,7 @@ class ProfesseurController extends Controller
 
         $data = [
             'professeurs' => $professeurs,
+            'cycle' => $cycle,
             'cycles' => $cycles,
             'showCycleFilter' => $showCycleFilter,
             'selectedCycleId' => $cycle?->id,

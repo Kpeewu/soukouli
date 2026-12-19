@@ -5,7 +5,7 @@
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
                 <h1 class="flex-sm-fill h3 my-2">
-                    Équipe enseignante du CPL Mon Avenir
+                    Équipe enseignante {{ $cycle ? 'du ' . $cycle->nom : 'du CPL Mon Avenir' }}
                 </h1>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
@@ -55,7 +55,7 @@
         <div class="block block-rounded">
 
             <div class="block-header">
-                <h3 class="block-title">Équipe enseignante du CPL Mon Avenir</h3>
+                <h3 class="block-title">Équipe enseignante {{ $cycle ? 'du ' . $cycle->nom : 'du CPL Mon Avenir' }}</h3>
                 @if($canRecruit)
                     <a href="{{ route('professeur.create') }}" class="btn btn-success">Recruter</a>
                 @endif
@@ -116,11 +116,9 @@
                                                         <i class="fa fa-exclamation-triangle"></i> Disponibilité non configurée
                                                     </span>
                                                 @endif
-                                                <div class="text-muted font-size-sm">{{ number_format($professeur->montant_salaire ?? 0, 0, ',', ' ') }} FCFA/h</div>
                                                 <div class="text-muted font-size-sm">{{ number_format($professeur->heures_hebdomadaires, 1, ',', ' ') }} h/semaine</div>
                                             @else
                                                 <span class="badge badge-primary">Permanent</span>
-                                                <div class="text-muted font-size-sm">{{ number_format($professeur->montant_salaire ?? 0, 0, ',', ' ') }} FCFA/mois</div>
                                             @endif
                                         </td>
                                         <td class="text-center">
