@@ -62,7 +62,7 @@ class EcheancierSalaireController extends Controller
 
             return array_merge([
                 'label' => trim($p->nom . ' ' . $p->prenom),
-                'type' => 'Enseignant',
+                'type' => $p->type === Professeur::TYPE_VACATAIRE ? 'Vacataire' : 'Permanent',
                 'route' => route('echeancier.show', $p),
             ], $resume);
         });
@@ -83,7 +83,8 @@ class EcheancierSalaireController extends Controller
 
         return view('comptabilite.echeancier.index', [
             'mois' => $moisCourant,
-            'lignes' => $lignesProfesseurs->merge($lignesStaff)->values(),
+            'lignesEnseignants' => $lignesProfesseurs->values(),
+            'lignesPersonnel' => $lignesStaff->values(),
             'cycles' => $showCycleFilter ? Cycle::orderBy('ordre')->get() : collect(),
             'selectedCycleId' => $cycle?->id,
             'showCycleFilter' => $showCycleFilter,
