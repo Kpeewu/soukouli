@@ -50,4 +50,9 @@ class SeanceEmploiDuTemps extends Model
     {
         return $query->where('origine', self::ORIGINE_MANUEL);
     }
+
+    public function pointages()
+    {
+        return $this->hasMany(Pointage::class, 'seance_id');
+    }
 }

@@ -123,6 +123,10 @@ class RolesAndPermissionsSeeder extends Seeder
             'emploi_du_temps.edit',
             'disponibilites.view',
             'disponibilites.edit',
+
+            // Pointage des heures enseignants vacataires
+            'pointage.view',
+            'pointage.edit',
         ];
 
         foreach ($permissions as $permission) {

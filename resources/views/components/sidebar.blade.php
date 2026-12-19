@@ -63,6 +63,22 @@
                         </a>
                     </li>
 
+                    @if(auth()->user()->professeur && auth()->user()->professeur->type === \App\Models\Professeur::TYPE_VACATAIRE)
+                        <li class="nav-main-heading">Pointage</li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link" href="{{ route('pointage.saisie', auth()->user()->professeur) }}">
+                                <i class="nav-main-link-icon fa fa-clipboard-check"></i>
+                                <span class="nav-main-link-name">Mon pointage</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link" href="{{ route('pointage.bilan', auth()->user()->professeur) }}">
+                                <i class="nav-main-link-icon fa fa-chart-bar"></i>
+                                <span class="nav-main-link-name">Mon bilan mensuel</span>
+                            </a>
+                        </li>
+                    @endif
+
                     <li class="nav-main-heading">Saisie des Notes</li>
 
                     <li class="nav-main-item">
@@ -406,6 +422,16 @@
                             </li>
                         </ul>
                     </li>
+
+                    @if(auth()->user() && (auth()->user()->isComptable() || auth()->user()->isSecretaire() || auth()->user()->isDirecteur()))
+                        <li class="nav-main-heading">Pointage</li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link" href="{{ route('pointage.index') }}">
+                                <i class="nav-main-link-icon fa fa-clipboard-check"></i>
+                                <span class="nav-main-link-name">Pointage des vacataires</span>
+                            </a>
+                        </li>
+                    @endif
                 @endunless
 
                     {{-- ============================================= --}}

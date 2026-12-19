@@ -11,6 +11,10 @@ use Illuminate\Support\Collection;
 
 class SalaireService
 {
+    public function __construct(private PointageService $pointageService)
+    {
+    }
+
     /**
      * Resume le statut d'un mois a partir de ses paiements actifs : le montant prevu retenu
      * est celui historise sur le dernier paiement du mois (le taux en vigueur au moment ou il
@@ -46,9 +50,14 @@ class SalaireService
     public function montantPrevuActuel(Professeur|User $payee): float
     {
         if ($payee instanceof Professeur) {
-            return (float) ($payee->type === Professeur::TYPE_VACATAIRE
-                ? ($payee->estimation_salaire_mensuelle ?? 0)
-                : ($payee->montant_salaire ?? 0));
+            if ($payee->type === Professeur::TYPE_VACATAIRE) {
+                $montantPointage = $this->pointageService->montantPrevuParPointage($payee, now()->startOfMonth());
+                if ($montantPointage !== null) {
+                    return $montantPointage;
+                }
+                return 0;
+            }
+            return (float) ($payee->montant_salaire ?? 0);
         }
 
         return (float) ($payee->montant_salaire ?? 0);
@@ -63,25 +72,20 @@ class SalaireService
      */
     public function montantPrevuPourMois(Professeur|User $payee, Collection $historique, Carbon $moisDate): float
     {
+        if ($payee instanceof Professeur && $payee->type === Professeur::TYPE_VACATAIRE) {
+            return $this->pointageService->montantPrevuParPointage($payee, $moisDate) ?? 0;
+        }
+
         $finDuMois = $moisDate->copy()->endOfMonth();
 
         $dernierChangementApplicable = $historique->last(fn ($h) => $h->created_at->lte($finDuMois));
 
         if ($dernierChangementApplicable) {
-            $type = $dernierChangementApplicable->nouveau_type;
             $montant = (float) ($dernierChangementApplicable->nouveau_montant ?? 0);
         } elseif ($historique->isNotEmpty()) {
-            $premierChangement = $historique->first();
-            $type = $premierChangement->ancien_type;
-            $montant = (float) ($premierChangement->ancien_montant ?? 0);
+            $montant = (float) ($historique->first()->ancien_montant ?? 0);
         } else {
             return $this->montantPrevuActuel($payee);
-        }
-
-        if ($payee instanceof Professeur) {
-            return $type === Professeur::TYPE_VACATAIRE
-                ? $payee->heures_hebdomadaires * $montant * 4
-                : $montant;
         }
 
         return $montant;

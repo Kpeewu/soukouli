@@ -121,9 +121,44 @@
                                 <div class="col-6">
                                     <dl class="mb-0">
                                         <dt class="font-size-h4 font-w700 mb-0">{{ number_format($professeur->estimation_salaire_mensuelle ?? 0, 0, ',', ' ') }}</dt>
-                                        <dd class="text-muted mb-0 font-size-sm">FCFA / mois (×4 semaines)</dd>
+                                        <dd class="text-muted mb-0 font-size-sm">FCFA / mois (estimation)</dd>
                                     </dl>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                @if ($estVacataire && $bilanPointage)
+                    <div class="block block-rounded">
+                        <div class="block-content block-content-full border-bottom bg-body-light">
+                            <h3 class="block-title mb-0"><i class="fa fa-clipboard-check mr-1 text-muted"></i>Pointage du mois en cours</h3>
+                        </div>
+                        <div class="block-content">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <dl class="mb-0">
+                                        <dt class="font-size-h4 font-w700 text-success mb-0">{{ number_format($bilanPointage['heures_validees_present'], 1) }}h</dt>
+                                        <dd class="text-muted mb-0 font-size-sm">Heures effectuées</dd>
+                                    </dl>
+                                </div>
+                                <div class="col-4">
+                                    <dl class="mb-0">
+                                        <dt class="font-size-h4 font-w700 text-warning mb-0">{{ number_format($bilanPointage['heures_en_attente'], 1) }}h</dt>
+                                        <dd class="text-muted mb-0 font-size-sm">En attente</dd>
+                                    </dl>
+                                </div>
+                                <div class="col-4">
+                                    <dl class="mb-0">
+                                        <dt class="font-size-h4 font-w700 text-primary mb-0">{{ number_format($bilanPointage['salaire_calcule'], 0, ',', ' ') }}</dt>
+                                        <dd class="text-muted mb-0 font-size-sm">FCFA (sur pointage)</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                            <div class="text-center mt-3">
+                                <a href="{{ route('pointage.bilan', $professeur) }}" class="btn btn-sm btn-alt-info">
+                                    <i class="fa fa-chart-bar mr-1"></i>Voir le bilan complet
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -145,7 +180,7 @@
                             </div>
                             <div class="col-4">
                                 <div class="font-size-sm text-muted">Heures / mois</div>
-                                <div class="font-size-h4 font-w700">{{ number_format($professeur->heures_hebdomadaires * 4, 1, ',', ' ') }} h</div>
+                                <div class="font-size-h4 font-w700">{{ number_format($heuresMoisPrevues, 1, ',', ' ') }} h</div>
                             </div>
                             <div class="col-4">
                                 <div class="font-size-sm text-muted">Classes</div>

@@ -18,6 +18,7 @@ class RolePermissions
             'inscriptions_examen.view', 'inscriptions_examen.create', 'inscriptions_examen.edit',
             'emploi_du_temps.view', 'emploi_du_temps.edit',
             'disponibilites.view', 'disponibilites.edit',
+            'pointage.view',
         ];
     }
 
@@ -53,6 +54,8 @@ class RolePermissions
             'salaires.edit',
             'echeancier.view',
             'echeancier.edit',
+            'pointage.view',
+            'pointage.edit',
         ];
     }
 
@@ -79,6 +82,8 @@ class RolePermissions
             'emploi_du_temps.edit',
             'disponibilites.view',
             'disponibilites.edit',
+            'pointage.view',
+            'pointage.edit',
         ];
     }
 

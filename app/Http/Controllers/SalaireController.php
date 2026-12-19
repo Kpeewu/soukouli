@@ -6,6 +6,7 @@ use App\Models\Cycle;
 use App\Models\HistoriqueSalaire;
 use App\Models\Professeur;
 use App\Models\User;
+use App\Services\PointageService;
 use App\Support\RolePermissions;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
@@ -14,6 +15,10 @@ use Illuminate\Support\Facades\Auth;
 class SalaireController extends Controller
 {
     use FiltersByCycle;
+
+    public function __construct(private PointageService $pointageService)
+    {
+    }
 
     public function index(Request $request)
     {
@@ -55,33 +60,45 @@ class SalaireController extends Controller
 
         $professeur->load('cours.classe', 'cours.matiere');
 
+        $moisCourant = now()->startOfMonth();
+        $semainesDansMois = $moisCourant->copy()->endOfMonth()->day / 7;
+
         $parClasse = $professeur->cours
             ->groupBy('classe_id')
-            ->map(function ($coursDeLaClasse) {
+            ->map(function ($coursDeLaClasse) use ($semainesDansMois) {
                 $heuresSemaine = (float) $coursDeLaClasse->sum('heures_semaine');
 
                 return [
                     'classe' => $coursDeLaClasse->first()->classe,
                     'heures_semaine' => $heuresSemaine,
-                    'heures_mois' => $heuresSemaine * 4,
-                    'cours' => $coursDeLaClasse->map(function ($c) {
+                    'heures_mois' => $heuresSemaine * $semainesDansMois,
+                    'cours' => $coursDeLaClasse->map(function ($c) use ($semainesDansMois) {
                         $heures = (float) $c->heures_semaine;
 
                         return [
                             'matiere' => $c->matiere,
                             'heures_semaine' => $heures,
-                            'heures_mois' => $heures * 4,
+                            'heures_mois' => $heures * $semainesDansMois,
                         ];
                     })->values(),
                 ];
             })
             ->values();
 
+        $bilanPointage = null;
+        if ($professeur->type === Professeur::TYPE_VACATAIRE) {
+            $bilanPointage = $this->pointageService->bilanMois($professeur, $moisCourant);
+        }
+
+        $heuresMoisPrevues = $professeur->heuresMensuellesPrevues($moisCourant);
+
         return view('comptabilite.salaires.show', [
             'professeur' => $professeur,
             'parClasse' => $parClasse,
+            'heuresMoisPrevues' => $heuresMoisPrevues,
             'historique' => $professeur->historiqueSalaires()->with('modifiePar')->get(),
             'canEditSalaire' => Auth::user()->isComptable(),
+            'bilanPointage' => $bilanPointage,
         ]);
     }
 

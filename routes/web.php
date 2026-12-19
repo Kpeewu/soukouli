@@ -34,6 +34,7 @@ use App\Http\Controllers\PassageController;
 use App\Http\Controllers\RecuController;
 use App\Http\Controllers\SalaireController;
 use App\Http\Controllers\EcheancierSalaireController;
+use App\Http\Controllers\PointageController;
 use App\Http\Controllers\TypeFraisController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Auth;
@@ -304,7 +305,17 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
         });
     });
 
-
+    // Pointage des heures enseignants vacataires : consultation pour directeurs/comptables/
+    // secretaires, saisie par comptables/secretaires et par le vacataire lui-meme (ses propres
+    // pointages uniquement). Les pointages du vacataire doivent etre valides par un comptable
+    // ou un secretaire avant de compter pour le salaire.
+    Route::middleware('deny.admin')->prefix('pointage')->group(function () {
+        Route::get('/', [PointageController::class, 'index'])->name('pointage.index');
+        Route::get('/professeur/{professeur}/saisie', [PointageController::class, 'saisie'])->name('pointage.saisie');
+        Route::post('/professeur/{professeur}', [PointageController::class, 'store'])->name('pointage.store');
+        Route::post('/professeur/{professeur}/valider', [PointageController::class, 'valider'])->name('pointage.valider');
+        Route::get('/professeur/{professeur}/bilan', [PointageController::class, 'bilanMensuel'])->name('pointage.bilan');
+    });
 
     // Routes concernant les matières
     Route::controller(MatiereController::class)->middleware('deny.admin')->group(function () {

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\HasHashidRouting;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class Professeur extends Model
 {
@@ -62,14 +63,48 @@ class Professeur extends Model
         return $this->heures_hebdomadaires * (float) ($this->montant_salaire ?? 0);
     }
 
-    /**
-     * Estimation de salaire mensuel pour un vacataire (hebdomadaire x 4 semaines).
-     */
+    public function heuresMensuellesPrevues(Carbon $mois): float
+    {
+        $seances = SeanceEmploiDuTemps::whereHas('cours', fn ($q) => $q->where('professeur_id', $this->id))
+            ->whereNotNull('cours_id')
+            ->get();
+
+        if ($seances->isEmpty()) {
+            return $this->heures_hebdomadaires * ($mois->copy()->endOfMonth()->day / 7);
+        }
+
+        $joursFr = [1 => 'lundi', 2 => 'mardi', 3 => 'mercredi', 4 => 'jeudi', 5 => 'vendredi', 6 => 'samedi'];
+        $debut = $mois->copy()->startOfMonth();
+        $nbJours = $debut->copy()->endOfMonth()->day;
+
+        $occurrences = array_fill_keys(array_values($joursFr), 0);
+        for ($d = 1; $d <= $nbJours; $d++) {
+            $iso = Carbon::create($debut->year, $debut->month, $d)->dayOfWeekIso;
+            if (isset($joursFr[$iso])) {
+                $occurrences[$joursFr[$iso]]++;
+            }
+        }
+
+        $totalMinutes = 0;
+        foreach ($seances as $seance) {
+            $nbFois = $occurrences[$seance->jour] ?? 0;
+            $parts = explode(':', $seance->heure_debut);
+            $debutMin = (int) $parts[0] * 60 + (int) ($parts[1] ?? 0);
+            $parts = explode(':', $seance->heure_fin);
+            $finMin = (int) $parts[0] * 60 + (int) ($parts[1] ?? 0);
+            $totalMinutes += ($finMin - $debutMin) * $nbFois;
+        }
+
+        return $totalMinutes / 60;
+    }
+
     public function getEstimationSalaireMensuelleAttribute(): ?float
     {
-        $hebdo = $this->estimation_salaire_hebdomadaire;
+        if ($this->type !== self::TYPE_VACATAIRE) {
+            return null;
+        }
 
-        return $hebdo === null ? null : $hebdo * 4;
+        return $this->heuresMensuellesPrevues(Carbon::now()) * (float) ($this->montant_salaire ?? 0);
     }
 
     public function cours()
@@ -108,6 +143,45 @@ class Professeur extends Model
     public function getDisponibiliteNonConfigureeAttribute(): bool
     {
         return $this->type === self::TYPE_VACATAIRE && $this->disponibilites()->count() === 0;
+    }
+
+    public function pointages()
+    {
+        return $this->hasMany(Pointage::class);
+    }
+
+    public function heuresValideesMois(Carbon $mois): float
+    {
+        return Pointage::pourProfesseur($this->id)
+            ->pourMois($mois)
+            ->valide()
+            ->present()
+            ->sum('duree_minutes') / 60;
+    }
+
+    public function salaireMoisPointage(Carbon $mois): ?float
+    {
+        if ($this->type !== self::TYPE_VACATAIRE) {
+            return null;
+        }
+
+        return $this->heuresValideesMois($mois) * (float) ($this->montant_salaire ?? 0);
+    }
+
+    public function aDesPointagesEnAttentePourMois(Carbon $mois): bool
+    {
+        return Pointage::pourProfesseur($this->id)
+            ->pourMois($mois)
+            ->where('valide', false)
+            ->exists();
+    }
+
+    public function aDesPointagesValidesPourMois(Carbon $mois): bool
+    {
+        return Pointage::pourProfesseur($this->id)
+            ->pourMois($mois)
+            ->valide()
+            ->exists();
     }
 
     public function paiementsSalaire()

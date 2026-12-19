@@ -164,6 +164,24 @@ class EcheancierSalaireController extends Controller
             abort(403, "Vous n'avez pas accès à l'échéancier de ce professeur.");
         }
 
+        if ($professeur->type === Professeur::TYPE_VACATAIRE) {
+            $moisPaiement = Carbon::createFromFormat('Y-m', $request->input('mois', now()->format('Y-m')))->startOfMonth();
+            if (!$professeur->aDesPointagesValidesPourMois($moisPaiement)) {
+                return redirect()->route('echeancier.show', [$professeur, 'annee' => $moisPaiement->year])
+                    ->with('notification', [
+                        'type' => 'danger',
+                        'message' => 'Aucune heure pointée et validée pour ce mois. Veuillez saisir et valider le pointage avant d\'enregistrer un paiement.',
+                    ]);
+            }
+            if ($professeur->aDesPointagesEnAttentePourMois($moisPaiement)) {
+                return redirect()->route('echeancier.show', [$professeur, 'annee' => $moisPaiement->year])
+                    ->with('notification', [
+                        'type' => 'danger',
+                        'message' => 'Des pointages sont en attente de validation pour ce mois. Veuillez les valider avant d\'enregistrer un paiement.',
+                    ]);
+            }
+        }
+
         return $this->enregistrerPaiement($request, ['professeur_id' => $professeur->id], $this->salaireService->montantPrevuActuel($professeur), 'echeancier.show', $professeur);
     }
 
@@ -286,10 +304,24 @@ class EcheancierSalaireController extends Controller
 
             $prevu = $this->salaireService->montantPrevuPourMois($payee, $historique, $moisDate);
 
+            $estVacataire = $payee instanceof Professeur && $payee->type === Professeur::TYPE_VACATAIRE;
+
+            $baseCalcul = ($estVacataire && $payee->aDesPointagesValidesPourMois($moisDate))
+                ? 'pointage'
+                : 'estimation';
+
+            $pointagesEnAttente = $estVacataire && $payee->aDesPointagesEnAttentePourMois($moisDate);
+            $aucunPointage = $estVacataire
+                && !$payee->aDesPointagesValidesPourMois($moisDate)
+                && !$pointagesEnAttente;
+
             return array_merge([
                 'mois' => $moisDate,
                 'paiements' => $paiements,
                 'paiementsSupprimes' => $paiementsSupprimes,
+                'base_calcul' => $baseCalcul,
+                'pointages_en_attente' => $pointagesEnAttente,
+                'aucun_pointage' => $aucunPointage,
             ], $this->salaireService->resumeMois($paiements, $prevu));
         });
 
