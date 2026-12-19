@@ -53,8 +53,21 @@
                 <h3 class="block-title">Enseignants</h3>
             </div>
             <div class="block-content">
+                <div class="row mb-3">
+                    <div class="col-sm-6 col-md-4">
+                        <input type="text" id="recherche-enseignant" class="form-control"
+                               placeholder="Rechercher par nom ou prénom...">
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <select id="filtre-type-enseignant" class="form-control">
+                            <option value="">Tous les types</option>
+                            <option value="Permanent">Permanent</option>
+                            <option value="Vacataire">Vacataire</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter">
+                    <table id="table-enseignants" class="table table-bordered table-striped table-vcenter">
                         <thead>
                             <tr>
                                 <th>Nom Prénom</th>
@@ -131,4 +144,42 @@
         </div>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var table = jQuery('#table-enseignants').DataTable({
+                pagingType: 'full_numbers',
+                pageLength: 10,
+                lengthMenu: [[5, 10, 15, 20, -1], [5, 10, 15, 20, 'Tous']],
+                autoWidth: false,
+                order: [[0, 'asc']],
+                columnDefs: [{ orderable: false, targets: -1 }],
+                dom: "<'row'<'col-sm-12 col-md-6'l>>" +
+                     "<'row'<'col-sm-12't>>" +
+                     "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                language: {
+                    lengthMenu: '_MENU_',
+                    info: 'Affichage de _START_ à _END_ sur _TOTAL_ enseignants',
+                    infoEmpty: 'Aucun enseignant',
+                    infoFiltered: '(filtré sur _MAX_ enseignants)',
+                    zeroRecords: 'Aucun enseignant ne correspond à votre recherche',
+                    paginate: {
+                        first: '<i class="fa fa-angle-double-left"></i>',
+                        previous: '<i class="fa fa-angle-left"></i>',
+                        next: '<i class="fa fa-angle-right"></i>',
+                        last: '<i class="fa fa-angle-double-right"></i>',
+                    },
+                },
+            });
+
+            jQuery('#recherche-enseignant').on('keyup', function () {
+                table.column(0).search(this.value).draw();
+            });
+
+            jQuery('#filtre-type-enseignant').on('change', function () {
+                var valeur = this.value;
+                table.column(1).search(valeur ? '^' + jQuery.fn.dataTable.util.escapeRegex(valeur) + '$' : '', true, false).draw();
+            });
+        });
+    </script>
 @endsection
