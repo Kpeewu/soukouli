@@ -14,7 +14,7 @@
                         </h2>
                     </div>
                     <h2 class="h6 font-w500 text-muted mb-0">
-                        Bienvenue <a class="font-w600" href="javascript:void(0)">{{ Auth::user()->username }}</a>,
+                        Bienvenue <a class="font-w600" href="javascript:void(0)">{{ Auth::user()->nom }} {{ Auth::user()->prenom }}</a>,
                         @if($viewType === 'admin')
                             vous avez acces a l'ensemble du systeme.
                         @elseif($viewType === 'directeur')
