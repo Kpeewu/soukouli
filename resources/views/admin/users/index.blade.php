@@ -53,16 +53,11 @@
                                         @endforeach
                                     </td>
                                     <td class="text-center">
-                                        <div class="d-flex justify-content-around">
-                                            <a href="{{ route('users.edit', $user) }}" class="btn btn-sm btn-success">
-                                                <i class="fa fa-edit"></i>
-                                            </a>
+                                        <div class="row-actions">
+                                            <x-action-link :href="route('users.edit', $user)" />
                                             @if($user->username !== 'monavenir')
-                                                <form action="{{ route('users.destroy', $user) }}" method="post" onsubmit="return confirm('Voulez-vous supprimer cet utilisateur ?')">
-                                                    @csrf
-                                                    @method('delete')
-                                                    <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
-                                                </form>
+                                                <x-action-button :action="route('users.destroy', $user)"
+                                                    confirm="Voulez-vous supprimer cet utilisateur ?" />
                                             @endif
                                         </div>
                                     </td>

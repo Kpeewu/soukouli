@@ -141,20 +141,10 @@
                                         </td>
                                         @if($canManageProfesseur)
                                             <td class="text-center">
-                                                <div class="d-flex justify-content-around">
-                                                    <a href="{{ route('professeur.edit', $professeur) }}"
-                                                        class="btn btn-success">
-                                                        <i class="fa fa-edit" aria-hidden="true"></i>
-                                                    </a>
-
-                                                    <form id="delete-form"
-                                                        action="{{ route('professeur.destroy', $professeur) }}"
-                                                        method="post" onsubmit="return Confirm()">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <button class="btn btn-danger"><i class="fa fa-trash"
-                                                                aria-hidden="true"></i></button>
-                                                    </form>
+                                                <div class="row-actions">
+                                                    <x-action-link :href="route('professeur.edit', $professeur)" />
+                                                    <x-action-button :action="route('professeur.destroy', $professeur)"
+                                                        confirm="Voulez vous supprimer le professeur ?" />
                                                 </div>
                                             </td>
                                         @endif
@@ -174,10 +164,4 @@
 
 
     </div>
-
-    <script>
-        function Confirm() {
-            return confirm("Voulez vous supprimer le professeur ?")
-        }
-    </script>
 @endsection

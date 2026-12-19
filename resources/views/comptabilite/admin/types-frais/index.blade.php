@@ -71,18 +71,13 @@
                                     </td>
                                     <td class="text-center">{{ $type->configurations_count }}</td>
                                     <td class="text-center">
-                                        <a href="{{ route('types-frais.edit', $type) }}" class="btn btn-sm btn-success" title="Modifier">
-                                            <i class="fa fa-edit"></i>
-                                        </a>
-                                        @if($type->configurations_count == 0)
-                                            <form action="{{ route('types-frais.destroy', $type) }}" method="POST" class="d-inline" onsubmit="return confirm('Supprimer ce type de frais ?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger" title="Supprimer">
-                                                    <i class="fa fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        @endif
+                                        <div class="row-actions">
+                                            <x-action-link :href="route('types-frais.edit', $type)" />
+                                            @if($type->configurations_count == 0)
+                                                <x-action-button :action="route('types-frais.destroy', $type)"
+                                                    confirm="Supprimer ce type de frais ?" />
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

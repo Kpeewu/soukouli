@@ -100,14 +100,8 @@
                                         </td>
                                         @if($canManage)
                                             <td class="text-center">
-                                                <form action="{{ route('evaluation.destroy', $evaluation) }}"
-                                                    method="post" onsubmit="return Confirm()">
-                                                    @csrf
-                                                    @method('delete')
-
-                                                    <button type="submit" class="btn btn-danger"><i
-                                                            class="fa fa-trash"></i></button>
-                                                </form>
+                                                <x-action-button :action="route('evaluation.destroy', $evaluation)"
+                                                    confirm="Voulez vous supprimer l'interrogation ?" />
                                             </td>
                                         @endif
                                     </tr>
@@ -125,11 +119,5 @@
 
 
     </div>
-
-    <script>
-        function Confirm() {
-            return confirm("Voulez vous supprimer l'interrogation ?")
-        }
-    </script>
 
 @endsection

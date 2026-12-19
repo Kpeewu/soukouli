@@ -82,16 +82,11 @@
                                                 @endif
                                             </td>
                                             <td class="text-center">
-                                                <a href="{{ route('configurations-frais.edit', $config) }}" class="btn btn-sm btn-success" title="Modifier">
-                                                    <i class="fa fa-edit"></i>
-                                                </a>
-                                                <form action="{{ route('configurations-frais.destroy', $config) }}" method="POST" class="d-inline" onsubmit="return confirm('Supprimer cette configuration ?')">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger" title="Supprimer">
-                                                        <i class="fa fa-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <div class="row-actions">
+                                                    <x-action-link :href="route('configurations-frais.edit', $config)" />
+                                                    <x-action-button :action="route('configurations-frais.destroy', $config)"
+                                                        confirm="Supprimer cette configuration ?" />
+                                                </div>
                                             </td>
                                         </tr>
                                     @endforeach

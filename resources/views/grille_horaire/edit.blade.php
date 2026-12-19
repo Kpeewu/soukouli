@@ -163,10 +163,7 @@
                                     @if ($canManage)
                                         <div class="form-group mb-0 ml-md-3">
                                             <label class="d-block font-size-sm text-uppercase mb-2 invisible">Suppr.</label>
-                                            <button type="button" class="btn btn-sm btn-alt-danger btn-remove-pause"
-                                                title="Supprimer cette pause">
-                                                <i class="fa fa-trash" aria-hidden="true"></i>
-                                            </button>
+                                            <x-action-button class="btn-remove-pause" title="Supprimer cette pause" />
                                         </div>
                                     @endif
                                 </div>
@@ -355,10 +352,7 @@
                     </div>
                     <div class="form-group mb-0 ml-md-3">
                         <label class="d-block font-size-sm text-uppercase mb-2 invisible">Suppr.</label>
-                        <button type="button" class="btn btn-sm btn-alt-danger btn-remove-pause"
-                            title="Supprimer cette pause">
-                            <i class="fa fa-trash" aria-hidden="true"></i>
-                        </button>
+                        <x-action-button class="btn-remove-pause" title="Supprimer cette pause" />
                     </div>
                 </div>
             </div>

@@ -312,14 +312,8 @@
 
                                         @if($canDeleteEleve)
                                             <td class="text-center">
-                                                <form action="{{ route('eleve.destroy', $eleve) }}" method="post"
-                                                    onsubmit="return Confirm()">
-                                                    @csrf
-                                                    @method('delete')
-
-                                                    <button type="submit" class="btn btn-danger"><i
-                                                            class="fa fa-trash"></i></button>
-                                                </form>
+                                                <x-action-button :action="route('eleve.destroy', $eleve)"
+                                                    confirm="Voulez vous supprimer l'élève ?" />
                                             </td>
                                         @endif
                                     </tr>
@@ -338,12 +332,5 @@
 
 
     </div>
-
-    <script>
-        function Confirm() {
-            return confirm("Voulez vous supprimer l'élève ?")
-        }
-    </script>
-
 
 @endsection

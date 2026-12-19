@@ -85,11 +85,8 @@
                                     </td>
                                     @unless(auth()->user()->isDirecteur())
                                         <td class="text-center">
-                                            <form action="{{ route('inscriptions.destroy', $inscription) }}" method="post" style="display: inline;" onsubmit="return confirm('Retirer cet eleve de la session ?')">
-                                                @csrf
-                                                @method('delete')
-                                                <button class="btn btn-sm btn-danger" title="Retirer"><i class="fa fa-times"></i></button>
-                                            </form>
+                                            <x-action-button :action="route('inscriptions.destroy', $inscription)"
+                                                icon="fa-times" title="Retirer" confirm="Retirer cet eleve de la session ?" />
                                         </td>
                                     @endunless
                                 </tr>

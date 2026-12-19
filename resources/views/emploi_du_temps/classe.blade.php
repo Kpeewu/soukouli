@@ -398,9 +398,7 @@
                                                                 method="post" class="form-supprimer-creneau mt-1">
                                                                 @csrf
                                                                 @method('delete')
-                                                                <button class="btn btn-sm btn-link text-danger p-0" type="submit">
-                                                                    <i class="fa fa-trash-alt"></i>
-                                                                </button>
+                                                                <x-action-button type="submit" icon="fa-trash-alt" :confirm="false" />
                                                             </form>
                                                         @endif
                                                     </td>
@@ -413,9 +411,7 @@
                                                                 method="post" class="form-supprimer-creneau mt-1">
                                                                 @csrf
                                                                 @method('delete')
-                                                                <button class="btn btn-sm btn-link text-danger p-0" type="submit">
-                                                                    <i class="fa fa-trash-alt"></i>
-                                                                </button>
+                                                                <x-action-button type="submit" icon="fa-trash-alt" :confirm="false" />
                                                             </form>
                                                         @endif
                                                     </td>

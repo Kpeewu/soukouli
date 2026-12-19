@@ -55,15 +55,10 @@
                                     <td class="text-center"><span class="badge badge-info">{{ $examen->niveau_requis }}</span></td>
                                     <td class="text-center">{{ Str::limit($examen->description, 50) }}</td>
                                     <td class="text-center">
-                                        <div class="d-flex justify-content-around">
-                                            <a href="{{ route('examens-officiels.edit', $examen) }}" class="btn btn-sm btn-success">
-                                                <i class="fa fa-edit"></i>
-                                            </a>
-                                            <form action="{{ route('examens-officiels.destroy', $examen) }}" method="post" onsubmit="return confirm('Voulez-vous supprimer cet examen ?')">
-                                                @csrf
-                                                @method('delete')
-                                                <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
-                                            </form>
+                                        <div class="row-actions">
+                                            <x-action-link :href="route('examens-officiels.edit', $examen)" />
+                                            <x-action-button :action="route('examens-officiels.destroy', $examen)"
+                                                confirm="Voulez-vous supprimer cet examen ?" />
                                         </div>
                                     </td>
                                 </tr>

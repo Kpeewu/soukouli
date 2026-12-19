@@ -95,13 +95,8 @@
                                         <td class="text-center">{{ $retard->justification }}</td>
                                         @if($canManage)
                                             <td class="text-center">
-                                                <form action="{{ route('retard.destroy', $retard) }}" method="post"
-                                                    onsubmit="return Confirm()">
-                                                    @csrf
-                                                    @method('delete')
-                                                    <button class="btn btn-danger" type="submit"><i class="fa fa-trash"
-                                                            aria-hidden="true"></i></button>
-                                                </form>
+                                                <x-action-button :action="route('retard.destroy', $retard)"
+                                                    confirm="Voulez vous supprimer le retard ?" />
                                             </td>
                                         @endif
                                     </tr>
@@ -120,11 +115,5 @@
 
 
     </div>
-
-    <script>
-        function Confirm() {
-            return confirm("Voulez vous supprimer le retard ?")
-        }
-    </script>
 
 @endsection

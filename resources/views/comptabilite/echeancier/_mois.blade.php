@@ -54,13 +54,8 @@
                                 <td>{{ $paiement->commentaire ?? '—' }}</td>
                                 @if ($canEdit)
                                     <td class="text-center">
-                                        <form method="post" action="{{ route('echeancier.destroy', $paiement) }}" onsubmit="return confirm('Supprimer ce paiement ?');">
-                                            @csrf
-                                            @method('delete')
-                                            <button type="submit" class="btn btn-sm btn-alt-danger" title="Supprimer">
-                                                <i class="fa fa-trash"></i>
-                                            </button>
-                                        </form>
+                                        <x-action-button :action="route('echeancier.destroy', $paiement)"
+                                            confirm="Supprimer ce paiement ?" />
                                     </td>
                                 @endif
                             </tr>

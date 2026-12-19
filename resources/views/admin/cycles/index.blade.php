@@ -79,15 +79,10 @@
                                         @endif
                                     </td>
                                     <td class="text-center">
-                                        <div class="d-flex justify-content-around">
-                                            <a href="{{ route('cycles.edit', $cycle) }}" class="btn btn-sm btn-success" title="Modifier">
-                                                <i class="fa fa-edit" aria-hidden="true"></i>
-                                            </a>
-                                            <form action="{{ route('cycles.destroy', $cycle) }}" method="post" onsubmit="return confirm('Voulez-vous supprimer ce cycle ?')">
-                                                @csrf
-                                                @method('delete')
-                                                <button class="btn btn-sm btn-danger" title="Supprimer"><i class="fa fa-trash" aria-hidden="true"></i></button>
-                                            </form>
+                                        <div class="row-actions">
+                                            <x-action-link :href="route('cycles.edit', $cycle)" />
+                                            <x-action-button :action="route('cycles.destroy', $cycle)"
+                                                confirm="Voulez-vous supprimer ce cycle ?" />
                                         </div>
                                     </td>
                                 </tr>

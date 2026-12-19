@@ -93,14 +93,8 @@
                                             {{ count($classe->eleves) }} éleves
                                         </td>
                                         <td class="text-center">
-                                            <form action="{{ route('classe.destroy', $classe) }}" method="post"
-                                                onsubmit="return Confirm()">
-                                                @csrf
-                                                @method('delete')
-
-                                                <button type="submit" class="btn btn-danger"><i
-                                                        class="fa fa-trash"></i></button>
-                                            </form>
+                                            <x-action-button :action="route('classe.destroy', $classe)"
+                                                confirm="Voulez vous supprimer la classe ?" />
                                         </td>
                                     </tr>
                                 @endforeach
@@ -118,11 +112,5 @@
 
 
     </div>
-
-    <script>
-        function Confirm() {
-            return confirm("Voulez vous supprimer la classe ?")
-        }
-    </script>
 
 @endsection

@@ -101,15 +101,8 @@
                                                     {{ $matiere['matiere']->intitule }}
                                                 </div>
                                                 @if ($canManage)
-                                                    <form action="{{ route('matiere.delete', $matiere['matiere']) }}"
-                                                        method="post" onsubmit="return Confirm()" class="ml-2" style="flex-shrink: 0;">
-                                                        @method('delete')
-                                                        @csrf
-                                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0"
-                                                            title="Supprimer">
-                                                            <i class="fa fa-trash"></i>
-                                                        </button>
-                                                    </form>
+                                                    <x-action-button :action="route('matiere.delete', $matiere['matiere'])"
+                                                        confirm="Voulez vous supprimer la matière ?" class="ml-2" />
                                                 @endif
                                             </div>
                                             <div class="font-size-sm text-muted mb-2">
@@ -147,10 +140,6 @@
     </div>
 
     <script>
-        function Confirm() {
-            return confirm("Voulez vous supprimer la matière ?")
-        }
-
         (function () {
             var items = Array.prototype.slice.call(document.querySelectorAll('.js-matiere-item'));
             if (!items.length) return;
