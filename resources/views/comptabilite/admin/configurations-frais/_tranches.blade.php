@@ -19,26 +19,6 @@
     (function() {
         const TRANCHES_INITIALES = @json(array_values($tranches));
 
-        // Locale francaise du calendrier (flatpickr est charge en fin de page).
-        const FLATPICKR_FR = {
-            firstDayOfWeek: 1,
-            weekdays: {
-                shorthand: ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'],
-                longhand: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
-            },
-            months: {
-                shorthand: ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'],
-                longhand: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre',
-                    'octobre', 'novembre', 'décembre'],
-            },
-            ordinal: (n) => (n > 1 ? '' : 'er'),
-            rangeSeparator: ' au ',
-            weekAbbreviation: 'Sem',
-            scrollTitle: 'Défiler pour augmenter la valeur',
-            toggleTitle: 'Cliquer pour basculer',
-            time_24hr: true,
-        };
-
         const container = document.getElementById('tranches-container');
         let trancheIndex = 0;
 
@@ -54,13 +34,7 @@
         }
 
         function initCalendrier(input) {
-            flatpickr(input, {
-                locale: FLATPICKR_FR,
-                dateFormat: 'Y-m-d',
-                altInput: true,
-                altFormat: 'd/m/Y',
-                disableMobile: true,
-                onReady: (dates, str, instance) => instance.calendarContainer.classList.add('fp-soukouli'),
+            initDatePicker(input, {
                 onChange: (dates, str, instance) => {
                     champDateVisible(instance.input).classList.remove('is-invalid');
                     updateTranchesFeedback();
@@ -99,11 +73,8 @@
                     </div>
                     <div class="col-md-3 form-group">
                         <label for="tranche-${i}-date">Date limite</label>
-                        <div class="input-date-wrapper">
-                            <input type="text" class="form-control" id="tranche-${i}-date" name="tranches[${i}][date_limite]"
-                                value="${escapeHtml(tranche.date_limite)}" placeholder="jj/mm/aaaa">
-                            <i class="fa fa-calendar-alt input-date-icon" aria-hidden="true"></i>
-                        </div>
+                        <input type="text" class="form-control" id="tranche-${i}-date" name="tranches[${i}][date_limite]"
+                            value="${escapeHtml(tranche.date_limite)}" placeholder="jj/mm/aaaa" required>
                     </div>
                 </div>
             `;
@@ -169,8 +140,7 @@
             return sommeOk && ordreValide;
         }
 
-        // Le champ date visible est en lecture seule : "required" n'y est pas
-        // verifie par le navigateur, on controle donc les dates a l'envoi.
+        // Securite supplementaire : verifie a l'envoi que chaque tranche a une date.
         function datesRenseignees() {
             let ok = true;
             container.querySelectorAll('input[name*="[date_limite]"]').forEach(input => {

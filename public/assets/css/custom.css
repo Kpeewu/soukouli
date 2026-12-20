@@ -208,24 +208,22 @@
     color: #d1d5db;
 }
 
-/* Champ date associe : icone calendrier a droite */
-.input-date-wrapper {
-    position: relative;
-}
-
-.input-date-wrapper .form-control {
+/* Champ date visible : icone calendrier a droite */
+.form-control.fp-alt-input {
     padding-right: 2.5rem;
-    background-color: #fff;
-    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
+    background-position: right .85rem center;
+    background-repeat: no-repeat;
+    background-size: 16px 16px;
 }
 
-.input-date-wrapper .input-date-icon {
-    position: absolute;
-    top: 50%;
-    right: .85rem;
-    color: #9ca3af;
-    pointer-events: none;
-    transform: translateY(-50%);
+.form-control.fp-alt-input:not(.form-control-alt):not(:disabled) {
+    background-color: #fff;
+}
+
+.form-control.fp-alt-input.is-invalid {
+    border-color: #e04f1a;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e04f1a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
 }
 
 /* ------------------------------------------------------------------
