@@ -42,7 +42,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <p><strong>Date d'emission:</strong> {{ $recu->date_emission->format('d/m/Y H:i') }}</p>
-                                <p><strong>Comptable:</strong> {{ $recu->comptable->username }}</p>
+                                <p><strong>Comptable:</strong> {{ $recu->comptable?->nomComplet() }}</p>
                             </div>
                             <div class="col-md-6">
                                 <p><strong>Eleve:</strong> {{ $recu->paiement->eleve->nom }} {{ $recu->paiement->eleve->prenom }}</p>

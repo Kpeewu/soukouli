@@ -77,7 +77,7 @@ class UserController extends Controller
 
         $rows = $users->values()->map(fn (User $user, int $i) => [
             '<span class="text-primary" style="font-weight: 700;">' . ($start + $i + 1) . '</span>',
-            e(trim($user->nom . ' ' . $user->prenom) ?: $user->username),
+            e(trim($user->nom . ' ' . $user->prenom) ?: $user->nomComplet()),
             '<span class="text-muted">' . e($user->username) . '</span>',
             view('admin.users._role', ['user' => $user, 'cyclesByCode' => $cyclesByCode])->render(),
             view('admin.users._actions', [

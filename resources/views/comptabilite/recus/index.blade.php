@@ -127,7 +127,7 @@
                                 <td>{{ $classe ? $classe->nom : '-' }}</td>
                                 <td>{{ $recu->paiement->configurationFrais->typeFrais->nom ?? $recu->paiement->motif ?? '-' }}</td>
                                 <td class="text-center font-w600" data-sort="{{ $recu->paiement->montant }}">{{ number_format($recu->paiement->montant, 0, ',', ' ') }} FCFA</td>
-                                <td class="text-center">{{ $recu->comptable->username }}</td>
+                                <td class="text-center">{{ $recu->comptable?->nomComplet() }}</td>
                                 <td class="text-center">
                                     @if($recu->annule)
                                         <span class="badge badge-danger">Annule</span>

@@ -259,6 +259,36 @@ class User extends Authenticatable
     }
 
     /**
+     * Prénom et nom de l'utilisateur, pour l'affichage. À défaut, son rôle,
+     * et en dernier recours son identifiant de connexion.
+     */
+    public function nomComplet(): string
+    {
+        $nom = trim(($this->prenom ?? '') . ' ' . ($this->nom ?? ''));
+
+        if ($nom !== '') {
+            return $nom;
+        }
+
+        return $this->roleLabelAccorde() ?: (string) $this->username;
+    }
+
+    /**
+     * Prénom et nom suivis du rôle entre parenthèses, ex. « Abra Tchalla (Secrétaire) ».
+     */
+    public function nomAvecRole(): string
+    {
+        $nom = $this->nomComplet();
+        $role = $this->roleLabelAccorde();
+
+        if ($role === '' || $role === $nom) {
+            return $nom;
+        }
+
+        return "{$nom} ({$role})";
+    }
+
+    /**
      * Retourne les paiements enregistrés par ce comptable
      */
     public function paiementsEnregistres()

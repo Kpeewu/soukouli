@@ -51,7 +51,7 @@
     <div class="content">
         <div class="block block-rounded">
             <div class="block-header">
-                <h3 class="block-title">Modifier {{ trim($user->nom . ' ' . $user->prenom) ?: $user->username }}</h3>
+                <h3 class="block-title">Modifier {{ $user->nomComplet() }}</h3>
             </div>
             <div class="block-content">
                 <form action="{{ route('users.update', $user) }}" method="POST" id="form-user">

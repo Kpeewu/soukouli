@@ -25,7 +25,7 @@
 
         <div class="block block-rounded">
             <div class="block-header">
-                <h3 class="block-title">{{ $user->username }}</h3>
+                <h3 class="block-title">{{ $user->nomAvecRole() }}</h3>
             </div>
             <div class="block-content">
                 <form action="{{ route('profile.update') }}" method="POST" id="form-profile">

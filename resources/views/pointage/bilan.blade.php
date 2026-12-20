@@ -133,7 +133,7 @@
                                     </td>
                                     <td class="text-center">
                                         @if ($p->valide)
-                                            <span class="badge badge-info" title="Validé par {{ $p->validePar?->username ?? '?' }} le {{ $p->valide_le?->format('d/m/Y H:i') }}">
+                                            <span class="badge badge-info" title="Validé par {{ $p->validePar?->nomAvecRole() ?? '?' }} le {{ $p->valide_le?->format('d/m/Y H:i') }}">
                                                 <i class="fa fa-shield-alt mr-1"></i>Validé
                                             </span>
                                         @else

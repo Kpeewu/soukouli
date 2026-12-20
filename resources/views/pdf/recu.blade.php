@@ -78,7 +78,7 @@
     <div class="signature">
         <div class="sign-box">
             <strong>{{ $comptable->accordTitre('Le Comptable', 'La Comptable') }}</strong>
-            <div class="line">{{ trim(($comptable->prenom ?? '') . ' ' . ($comptable->nom ?? '')) ?: $comptable->username }}</div>
+            <div class="line">{{ $comptable->nomComplet() }}</div>
         </div>
     </div>
 
@@ -87,7 +87,7 @@
         <em>Conservez-le précieusement pour toute réclamation.</em>
         @if($imprime_par)
             <br>
-            <em>Imprimé par {{ trim(($imprime_par->prenom ?? '') . ' ' . ($imprime_par->nom ?? '')) }} ({{ $imprime_par->roleLabelAccorde() }})</em>
+            <em>Imprimé par {{ $imprime_par->nomAvecRole() }}</em>
         @endif
     </div>
 

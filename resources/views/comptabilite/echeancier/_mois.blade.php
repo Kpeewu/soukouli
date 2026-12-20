@@ -80,7 +80,7 @@
                                     <td style="width: 130px;"><del>{{ $supprime->date_paiement->format('d/m/Y') }}</del></td>
                                     <td class="text-center" style="width: 150px;"><del>{{ number_format($supprime->montant, 0, ',', ' ') }} FCFA</del></td>
                                     <td class="font-size-sm">
-                                        Supprimé par {{ $supprime->supprimePar?->nom ?? 'inconnu' }} {{ $supprime->supprimePar?->prenom }}
+                                        Supprimé par {{ $supprime->supprimePar?->nomAvecRole() ?? 'inconnu' }}
                                         le {{ $supprime->deleted_at->format('d/m/Y à H:i') }}
                                     </td>
                                 </tr>

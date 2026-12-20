@@ -208,13 +208,13 @@
     <div class="signature">
         <div class="sign-box">
             <strong>{{ $imprimePar->accordTitre('Le Comptable', 'La Comptable') }}</strong>
-            <div class="line">{{ trim(($imprimePar->prenom ?? '') . ' ' . ($imprimePar->nom ?? '')) ?: $imprimePar->username }}</div>
+            <div class="line">{{ $imprimePar->nomComplet() }}</div>
         </div>
     </div>
 
     <div class="footer">
         <em>Ce bulletin récapitule les paiements de salaire enregistrés pour la période indiquée.</em><br>
-        <em>Imprimé par {{ trim(($imprimePar->prenom ?? '') . ' ' . ($imprimePar->nom ?? '')) }} ({{ $imprimePar->roleLabelAccorde() }})</em>
+        <em>Imprimé par {{ $imprimePar->nomAvecRole() }}</em>
     </div>
 </body>
 </html>

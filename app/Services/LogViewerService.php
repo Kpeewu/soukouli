@@ -167,9 +167,7 @@ class LogViewerService
             return null;
         }
 
-        $name = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
-
-        return $name !== '' ? $name : $user->username;
+        return $user->nomAvecRole();
     }
 
     protected function formatBytes(int $bytes): string

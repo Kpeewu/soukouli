@@ -29,7 +29,7 @@
                     </div>
                     <div class="text-muted font-size-sm text-right flex-shrink-0 ml-2">
                         {{ $h->created_at->format('d/m/Y à H:i') }}<br>
-                        {{ $h->modifiePar ? trim(($h->modifiePar->prenom ?? '') . ' ' . ($h->modifiePar->nom ?? '')) : 'Inconnu' }}
+                        {{ $h->modifiePar?->nomAvecRole() ?? 'Inconnu' }}
                     </div>
                 </div>
             @empty
