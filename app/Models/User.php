@@ -58,7 +58,7 @@ class User extends Authenticatable
 
     public function eleve()
     {
-        return $this->belongsTo(Eleve::class);
+        return $this->hasOne(Eleve::class);
     }
 
     public function professeur()
@@ -215,6 +215,11 @@ class User extends Authenticatable
         return $this->hasRoleType('surveillant');
     }
 
+    public function isEleve(): bool
+    {
+        return $this->hasRole('eleve');
+    }
+
     /**
      * Retourne le libellé de rôle accordé au genre de l'utilisateur (pour affichage)
      */
@@ -237,6 +242,9 @@ class User extends Authenticatable
         }
         if ($this->isProfesseur()) {
             return $this->accordTitre('Professeur', 'Professeure');
+        }
+        if ($this->isEleve()) {
+            return 'Élève';
         }
 
         return '';

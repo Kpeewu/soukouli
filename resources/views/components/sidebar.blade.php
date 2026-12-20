@@ -103,6 +103,34 @@
                         </a>
                     </li>
 
+                @elseif(auth()->user() && auth()->user()->isEleve())
+                    {{-- ============================================= --}}
+                    {{-- MENU ELEVE - Espace personnel uniquement --}}
+                    {{-- ============================================= --}}
+
+                    <li class="nav-main-heading">Mon espace</li>
+
+                    <li class="nav-main-item">
+                        <a class="nav-main-link {{ request()->routeIs('espace-eleve.emploi-du-temps') ? 'active' : '' }}" href="{{ route('espace-eleve.emploi-du-temps') }}">
+                            <i class="nav-main-link-icon fa fa-calendar-alt"></i>
+                            <span class="nav-main-link-name">Mon emploi du temps</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-main-item">
+                        <a class="nav-main-link {{ request()->routeIs('espace-eleve.notes') ? 'active' : '' }}" href="{{ route('espace-eleve.notes') }}">
+                            <i class="nav-main-link-icon si si-note"></i>
+                            <span class="nav-main-link-name">Mes notes</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-main-item">
+                        <a class="nav-main-link" href="{{ route('espace-eleve.index') }}#mes-bulletins">
+                            <i class="nav-main-link-icon fa fa-file-pdf"></i>
+                            <span class="nav-main-link-name">Mes bulletins</span>
+                        </a>
+                    </li>
+
                 @elseif(auth()->user() && auth()->user()->isSurveillant())
                     {{-- ============================================= --}}
                     {{-- MENU SURVEILLANT - Acces limite a l'assiduite --}}

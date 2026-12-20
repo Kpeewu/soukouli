@@ -172,6 +172,9 @@ class RolesAndPermissionsSeeder extends Seeder
         $professeurRole = Role::firstOrCreate(['name' => 'professeur']);
         $professeurRole->syncPermissions($professeurPermissions);
 
+        // Rôle élève : aucun droit de gestion, uniquement l'espace élève
+        Role::firstOrCreate(['name' => 'eleve']);
+
         // Permissions pour les comptables
         $comptablePermissions = RolePermissions::comptable();
 

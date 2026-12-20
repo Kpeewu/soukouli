@@ -24,7 +24,8 @@ class Eleve extends Model
         'pere',
         'mere',
         'sante',
-        'redoublant'
+        'redoublant',
+        'user_id',
     ];
 
     protected $casts = [

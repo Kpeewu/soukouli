@@ -72,6 +72,7 @@ class Kernel extends HttpKernel
         'filter.cycle' => \App\Http\Middleware\FilterByCycle::class,
         'check.cycle.access' => \App\Http\Middleware\CheckCycleAccess::class,
         'deny.admin' => \App\Http\Middleware\DenyAdminAccess::class,
+        'restrict.eleve' => \App\Http\Middleware\RestrictEleveAccess::class,
 
         // Middlewares Spatie Laravel-Permission (v6+)
         'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,

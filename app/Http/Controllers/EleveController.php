@@ -11,6 +11,7 @@ use App\Models\Eleve;
 use App\Models\Promotion;
 use App\Models\User;
 use App\Services\AnneeScolaireGenerationService;
+use App\Services\EleveCompteService;
 use App\Services\EleveTransfertService;
 use App\Services\ImageService;
 use App\Traits\FiltersByCycle;
@@ -90,7 +91,8 @@ class EleveController extends Controller
 
         $niveau = substr($classe->promotion->nom, 0, 3);
 
-        $matricule = substr($request->prenom, 0, 1) . explode(' ', $request->nom)[0] . Str::random(1) . rand(0,9) . substr($annee, 0, 4);
+        $compteService = app(EleveCompteService::class);
+        $matricule = $compteService->genererMatricule($request->nom, $request->prenom);
 
 
 
@@ -105,11 +107,7 @@ class EleveController extends Controller
             );
         }
 
-        $user = User::create([
-            'username' => $matricule,
-            'password' => Hash::make('monavenir1234'),
-        ]);
-
+        DB::beginTransaction();
 
         $eleve = Eleve::create([
             'nom' => strtoupper($request->nom),
@@ -119,13 +117,14 @@ class EleveController extends Controller
             'date_naissance' => $request->date_naissance,
             'lieu_naissance' => $request->lieu_naissance,
             'adresse' => $request->adresse,
-            'matricule' => strtolower($matricule),
+            'matricule' => $matricule,
             'pere' => $pere,
             'mere' => $mere,
             'contact_tuteur' => $contact_tuteur,
             'sante' => $sante,
-            'user_id' => $user->id,
         ]);
+
+        $user = $compteService->creerCompte($eleve);
 
         $eleve->classes()->attach($classe);
 
@@ -138,7 +137,12 @@ class EleveController extends Controller
             ]);
         }
 
-        return redirect()->route('classe.index', $classe)->with('notification', ['type' => 'success', 'message' => 'Nouvel élève inscrit']);
+        DB::commit();
+
+        return redirect()->route('classe.index', $classe)->with('notification', [
+            'type' => 'success',
+            'message' => "Nouvel élève inscrit. Compte élève : identifiant « {$user->username} », mot de passe « " . EleveCompteService::MOT_DE_PASSE_PAR_DEFAUT . ' »',
+        ]);
     }
 
     public function edit(Eleve $eleve, Classe $classe)

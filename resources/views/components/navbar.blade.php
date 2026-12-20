@@ -31,6 +31,7 @@
                 $anneeReelleId = \App\Models\AnneeScolaire::getAnneeScolaire()?->id;
                 $anneeReelleLabel = \App\Models\AnneeScolaire::getAnneeScolaire()?->annee;
             @endphp
+            @unless (auth()->user()?->isEleve())
             <div class="d-flex align-items-center">
                 <select class="form-control" id="change-year">
                     @foreach ($anneesScolaires as $anneeScolaire)
@@ -44,6 +45,7 @@
                     </span>
                 @endif
             </div>
+            @endunless
 
 
 

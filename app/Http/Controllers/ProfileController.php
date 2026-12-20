@@ -24,7 +24,10 @@ class ProfileController extends Controller
             'civilite' => 'nullable|in:M,Mme',
         ]);
 
-        $user->update($request->only(['nom', 'prenom', 'telephone', 'civilite']));
+        // Un élève ne modifie que son mot de passe (son identité est gérée par le secrétariat)
+        if (!$user->isEleve()) {
+            $user->update($request->only(['nom', 'prenom', 'telephone', 'civilite']));
+        }
 
         if ($request->filled('password')) {
             $request->validate([

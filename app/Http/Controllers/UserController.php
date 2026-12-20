@@ -22,7 +22,9 @@ class UserController extends Controller
         $this->authorize('viewAny', User::class);
 
         $actor = auth()->user();
-        $query = User::with('roles', 'professeur');
+        // Les comptes élèves sont gérés depuis l'inscription des élèves, pas ici
+        $query = User::with('roles', 'professeur')
+            ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'eleve'));
 
         if (!$actor->isAdmin()) {
             $allowedRoles = UserManagementAuthorizer::assignableRoleNames(
@@ -41,7 +43,7 @@ class UserController extends Controller
         $this->authorize('create', User::class);
 
         // Les comptes professeur sont crees automatiquement depuis la gestion des enseignants
-        $roles = Role::all()->reject(fn ($role) => $this->isProfesseurRole($role->name))->values();
+        $roles = Role::all()->reject(fn ($role) => $this->isProfesseurRole($role->name) || $role->name === 'eleve')->values();
 
         if (!auth()->user()->isAdmin()) {
             $allowedNames = UserManagementAuthorizer::assignableRoleNames(auth()->user(), $roles->pluck('name'));
@@ -102,7 +104,7 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        $roles = Role::all();
+        $roles = Role::where('name', '!=', 'eleve')->get();
 
         if (!auth()->user()->isAdmin()) {
             $allowedNames = UserManagementAuthorizer::assignableRoleNames(auth()->user(), $roles->pluck('name'));

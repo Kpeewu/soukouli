@@ -9,6 +9,7 @@ use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\CycleController;
 use App\Http\Controllers\EleveController;
 use App\Http\Controllers\EmploiDuTempsController;
+use App\Http\Controllers\EspaceEleveController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\GrilleHoraireNiveauController;
 use App\Http\Controllers\HomeController;
@@ -69,8 +70,16 @@ Route::get('/', function () {
 
 
 
-Route::middleware(['auth', 'filter.cycle'])->group(function () {
+Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
+
+    // Espace élève (compte élève uniquement)
+    Route::controller(EspaceEleveController::class)->prefix('espace-eleve')->name('espace-eleve.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/emploi-du-temps', 'emploiDuTemps')->name('emploi-du-temps');
+        Route::get('/mes-notes', 'notes')->name('notes');
+        Route::get('/bulletin/{trimestre}', 'bulletin')->name('bulletin');
+    });
 
     // Profil de l'utilisateur connecte
     Route::get('/mon-profil', [ProfileController::class, 'edit'])->name('profile.edit');

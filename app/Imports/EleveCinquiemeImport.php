@@ -5,6 +5,7 @@ namespace App\Imports;
 use App\Models\AnneeScolaire;
 use App\Models\Assiduite;
 use App\Models\Eleve;
+use App\Services\EleveCompteService;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -33,6 +34,8 @@ class EleveCinquiemeImport implements ToCollection
                     'sexe' => $row[4],
                     'adresse' => $row[5],
                 ]);
+
+                app(EleveCompteService::class)->creerCompte($eleve);
 
                 $eleve->classes()->attach($classe);
 

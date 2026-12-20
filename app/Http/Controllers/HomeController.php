@@ -46,6 +46,11 @@ class HomeController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
+
+        if ($user->isEleve()) {
+            return redirect()->route('espace-eleve.index');
+        }
+
         $anneeCourante = AnneeScolaire::getAnneeScolaireActive();
 
         $data = [

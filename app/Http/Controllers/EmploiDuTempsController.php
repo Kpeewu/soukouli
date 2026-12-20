@@ -8,6 +8,7 @@ use App\Models\DisponibiliteProfesseur;
 use App\Models\SeanceEmploiDuTemps;
 use App\Services\CoursHoraireSyncService;
 use App\Services\EmploiDuTempsGenerationService;
+use App\Services\EmploiDuTempsLectureService;
 use App\Services\GrilleHoraireService;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
@@ -48,7 +49,7 @@ class EmploiDuTempsController extends Controller
         return view('emploi_du_temps.overview');
     }
 
-    public function index(Classe $classe, GrilleHoraireService $grilleHoraireService)
+    public function index(Classe $classe, GrilleHoraireService $grilleHoraireService, EmploiDuTempsLectureService $lecture)
     {
         $this->authorizeAccessClasse($classe);
 
@@ -56,11 +57,7 @@ class EmploiDuTempsController extends Controller
 
         $jours = DisponibiliteProfesseur::JOURS;
         $runs = $grilleHoraireService->creneauxPourClasse($classe);
-        $seancesCours = $classe->cours->flatMap->seances;
-        $seancesDevoirs = SeanceEmploiDuTemps::where('classe_id', $classe->id)
-            ->whereNull('cours_id')
-            ->get();
-        $seances = $seancesCours->merge($seancesDevoirs);
+        $seances = $lecture->seancesClasse($classe);
 
         $coursAvecHeures = $classe->cours->map(function ($c) use ($grilleHoraireService) {
             $heuresPlacees = $c->seances->sum(fn ($s) =>
@@ -71,29 +68,7 @@ class EmploiDuTempsController extends Controller
             return $c;
         });
 
-        // Grille [runIndex][slotIndex][jour] => seance|null, precalculee ici (en minutes,
-        // pas en comparaison de chaines "H:i" vs "H:i:s") pour eviter tout piege de format
-        // entre les creneaux calcules et les heures stockees en base.
-        $grid = [];
-        foreach ($runs as $runIndex => $run) {
-            foreach ($run as $slotIndex => $slot) {
-                $debutMin = $grilleHoraireService->versMinutes($slot['heure_debut']);
-                $finMin = $grilleHoraireService->versMinutes($slot['heure_fin']);
-
-                foreach ($jours as $jour) {
-                    $grid[$runIndex][$slotIndex][$jour] = $seances->first(function ($seance) use ($jour, $debutMin, $finMin, $grilleHoraireService) {
-                        if ($seance->jour !== $jour) {
-                            return false;
-                        }
-
-                        $seanceDebut = $grilleHoraireService->versMinutes($seance->heure_debut);
-                        $seanceFin = $grilleHoraireService->versMinutes($seance->heure_fin);
-
-                        return $seanceDebut < $finMin && $seanceFin > $debutMin;
-                    });
-                }
-            }
-        }
+        $grid = $lecture->construireGrille($runs, $seances);
 
         $data = [
             'classe' => $classe,

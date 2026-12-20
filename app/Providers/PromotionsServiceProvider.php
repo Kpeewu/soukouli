@@ -87,6 +87,17 @@ class PromotionsServiceProvider extends ServiceProvider
                 return;
             }
 
+            // Élève : menu réduit, aucune donnée de gestion à charger
+            if ($user->isEleve()) {
+                $view->with('sidebarPromotions', collect());
+                $view->with('sidebarCycles', collect());
+                $view->with('currentCycle', null);
+                $view->with('isAdmin', false);
+                $view->with('isProfesseur', false);
+                $view->with('professeurCours', collect());
+                return;
+            }
+
             // Admin voit tout
             if ($user->isAdmin()) {
                 $sidebarCycles = Cycle::orderBy('ordre')->get();

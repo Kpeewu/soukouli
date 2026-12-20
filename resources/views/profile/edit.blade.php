@@ -32,6 +32,7 @@
                     @csrf
                     @method('PUT')
 
+                    @unless ($user->isEleve())
                     <div class="block block-rounded block-bordered mb-4 pb-4">
                         <div class="block-header block-header-default">
                             <h3 class="block-title"><i class="fa fa-address-card mr-2 text-primary"
@@ -90,6 +91,7 @@
                             </div>
                         </div>
                     </div>
+                    @endunless
 
                     <div class="block block-rounded block-bordered mb-4 pb-4">
                         <div class="block-header block-header-default">
