@@ -70,8 +70,21 @@ Route::get('/', function () {
 
 
 
+// Verification publique d'une attestation d'emploi (QR code imprime sur le document)
+Route::get('/verification/attestation/{token}', [\App\Http\Controllers\AttestationEmploiController::class, 'verifier'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->middleware('throttle:30,1')
+    ->name('attestations-emploi.verifier');
+
 Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
+
+    // Attestations d'emploi generees par le personnel (eligibilite verifiee dans le controleur)
+    Route::controller(\App\Http\Controllers\AttestationEmploiController::class)->prefix('mes-attestations')->name('attestations-emploi.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:10,1')->name('store');
+        Route::get('/{attestation}', 'show')->whereNumber('attestation')->name('show');
+    });
 
     // Espace élève (compte élève uniquement)
     Route::controller(EspaceEleveController::class)->prefix('espace-eleve')->name('espace-eleve.')->group(function () {
@@ -156,6 +169,8 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
         Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::post('settings/reset', [SettingsController::class, 'reset'])->name('settings.reset');
+        Route::get('settings/signature/{key}', [SettingsController::class, 'imageSignature'])
+            ->whereIn('key', ['dg_signature', 'school_cachet'])->name('settings.image-signature');
     });
 
     /*

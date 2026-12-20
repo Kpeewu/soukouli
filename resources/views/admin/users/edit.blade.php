@@ -196,6 +196,31 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row mt-3">
+                                <div class="col-md-3">
+                                    <div class="form-group mb-0">
+                                        <label for="matricule">Matricule</label>
+                                        <input type="text" id="matricule" name="matricule" maxlength="50"
+                                            class="form-control @error('matricule') is-invalid @enderror"
+                                            value="{{ old('matricule', $user->matricule) }}">
+                                        @error('matricule')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group mb-0">
+                                        <label for="date_embauche">Date d'embauche</label>
+                                        <input type="date" id="date_embauche" name="date_embauche"
+                                            max="{{ now()->toDateString() }}"
+                                            class="form-control @error('date_embauche') is-invalid @enderror"
+                                            value="{{ old('date_embauche', $user->date_embauche?->toDateString()) }}">
+                                        @error('date_embauche')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

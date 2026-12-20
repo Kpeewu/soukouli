@@ -116,6 +116,66 @@ class Setting extends Model
     }
 
     /**
+     * Chemin absolu d'une image stockee dans storage/app/public (signature, cachet...),
+     * ou null si le parametre n'est pas defini ou que le fichier n'existe plus.
+     */
+    public static function getImagePath(string $key): ?string
+    {
+        $value = self::get($key);
+        if (!$value) {
+            return null;
+        }
+
+        $path = match (true) {
+            // Signature et cachet : dossier prive, jamais expose publiquement
+            str_starts_with($value, 'signatures/') => storage_path('app/' . $value),
+            str_starts_with($value, 'settings/') => storage_path('app/public/' . $value),
+            default => public_path($value),
+        };
+
+        return is_file($path) ? $path : null;
+    }
+
+    /**
+     * URL publique d'une image de parametre, ou null si absente.
+     */
+    public static function getImageUrl(string $key): ?string
+    {
+        if (!self::getImagePath($key)) {
+            return null;
+        }
+
+        $value = self::get($key);
+        $url = match (true) {
+            str_starts_with($value, 'signatures/') => route('settings.image-signature', $key),
+            str_starts_with($value, 'settings/') => asset('storage/' . $value),
+            default => asset($value),
+        };
+
+        // Le fichier garde le meme nom a chaque remplacement : on force le rafraichissement du cache navigateur
+        return $url . '?v=' . filemtime(self::getImagePath($key));
+    }
+
+    /**
+     * Informations de l'etablissement utilisees dans les en-tetes des documents PDF.
+     */
+    public static function schoolInfo(): array
+    {
+        return [
+            'name' => self::get('school_name', 'Mon Avenir'),
+            'full_name' => self::get('school_full_name', 'Complexe Prive Laique Mon Avenir'),
+            'type' => self::get('school_type', 'COMPLEXE SCOLAIRE'),
+            'motto' => self::get('school_motto', 'Travail - Discipline - Succes'),
+            'bp' => self::get('school_bp', 'BP: 68'),
+            'city' => self::get('school_city', 'SOKODE'),
+            'country' => self::get('school_country', 'TOGO'),
+            'phone' => self::get('school_phone', ''),
+            'email' => self::get('school_email', ''),
+            'address' => self::getFullAddress(),
+        ];
+    }
+
+    /**
      * Recuperer le nom complet de l'ecole
      */
     public static function getSchoolFullName(): string

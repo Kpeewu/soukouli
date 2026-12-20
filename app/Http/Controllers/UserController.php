@@ -147,6 +147,8 @@ class UserController extends Controller
             'prenom' => 'nullable|string|max:255',
             'telephone' => 'nullable|string|max:30',
             'civilite' => 'nullable|in:M,Mme',
+            'matricule' => 'nullable|string|max:50|unique:users,matricule',
+            'date_embauche' => 'nullable|date|before_or_equal:today',
         ];
 
         // Si le rôle est professeur, le professeur_id est requis
@@ -167,6 +169,8 @@ class UserController extends Controller
             'prenom' => $request->prenom,
             'telephone' => $request->telephone,
             'civilite' => $request->civilite,
+            'matricule' => $request->matricule ?: null,
+            'date_embauche' => $request->date_embauche ?: null,
         ]);
 
         $user->assignRole($request->role);
@@ -220,6 +224,8 @@ class UserController extends Controller
             'prenom' => 'nullable|string|max:255',
             'telephone' => 'nullable|string|max:30',
             'civilite' => 'nullable|in:M,Mme',
+            'matricule' => 'nullable|string|max:50|unique:users,matricule,' . $user->id,
+            'date_embauche' => 'nullable|date|before_or_equal:today',
         ];
 
         // Si le rôle est professeur, le professeur_id est requis
@@ -239,6 +245,8 @@ class UserController extends Controller
             'prenom' => $request->prenom,
             'telephone' => $request->telephone,
             'civilite' => $request->civilite,
+            'matricule' => $request->matricule ?: null,
+            'date_embauche' => $request->date_embauche ?: null,
         ]);
 
         if ($request->filled('password')) {

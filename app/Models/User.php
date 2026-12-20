@@ -27,6 +27,8 @@ class User extends Authenticatable
         'prenom',
         'telephone',
         'civilite',
+        'matricule',
+        'date_embauche',
         'annee_scolaire_id',
         'montant_salaire',
         'personnes_a_charge',
@@ -54,7 +56,13 @@ class User extends Authenticatable
         'montant_salaire' => 'decimal:2',
         'personnes_a_charge' => 'integer',
         'marie' => 'boolean',
+        'date_embauche' => 'date',
     ];
+
+    public function attestationsEmploi()
+    {
+        return $this->hasMany(AttestationEmploi::class);
+    }
 
     public function eleve()
     {

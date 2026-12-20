@@ -40,6 +40,15 @@
                     </a>
                 </li>
 
+                @if(auth()->user() && app(\App\Services\AttestationEmploiService::class)->estEligible(auth()->user()))
+                    <li class="nav-main-item">
+                        <a class="nav-main-link {{ request()->routeIs('attestations-emploi.*') ? 'active' : '' }}" href="{{ route('attestations-emploi.index') }}">
+                            <i class="nav-main-link-icon fa fa-file-signature"></i>
+                            <span class="nav-main-link-name">Mes attestations</span>
+                        </a>
+                    </li>
+                @endif
+
                 @if(isset($isProfesseur) && $isProfesseur)
                     {{-- ============================================= --}}
                     {{-- MENU PROFESSEUR - Acces limite aux notes --}}

@@ -19,6 +19,8 @@ class Professeur extends Model
         'prenom',
         'contact',
         'sexe',
+        'matricule',
+        'date_embauche',
         'type',
         'montant_salaire',
         'personnes_a_charge',
@@ -31,6 +33,7 @@ class Professeur extends Model
         'montant_salaire' => 'decimal:2',
         'personnes_a_charge' => 'integer',
         'marie' => 'boolean',
+        'date_embauche' => 'date',
     ];
 
     // Le champ contact est juste un numéro de téléphone (string simple)

@@ -70,6 +70,12 @@
                             href="{{ route('profile.edit') }}">
                             <span class="font-size-sm font-w500">Mon profil</span>
                         </a>
+                        @if(app(\App\Services\AttestationEmploiService::class)->estEligible(Auth::user()))
+                            <a class="dropdown-item d-flex align-items-center justify-content-between"
+                                href="{{ route('attestations-emploi.index') }}">
+                                <span class="font-size-sm font-w500">Mes attestations d'emploi</span>
+                            </a>
+                        @endif
                         <div role="separator" class="dropdown-divider"></div>
                         <a class="dropdown-item" href="{{ route('logout') }}"
                             onclick="event.preventDefault();

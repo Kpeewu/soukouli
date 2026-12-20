@@ -21,13 +21,16 @@ class SettingsController extends Controller
     public function index()
     {
         $settings = $this->settingsService->all();
+        $settings['dg_signature_url'] = Setting::getImageUrl('dg_signature');
+        $settings['school_cachet_url'] = Setting::getImageUrl('school_cachet');
+        $peutGererSignature = auth()->user()->hasRole('directeur_general');
         $groups = [
             'general' => 'Informations generales',
             'contact' => 'Contact',
             'display' => 'Affichage'
         ];
 
-        return view('admin.settings.index', compact('settings', 'groups'));
+        return view('admin.settings.index', compact('settings', 'groups', 'peutGererSignature'));
     }
 
     /**
@@ -50,6 +53,8 @@ class SettingsController extends Controller
             'system_version' => 'nullable|string|max:20',
             'school_logo' => 'nullable|image|mimes:png,jpg,jpeg,gif,svg|max:2048',
             'login_background' => 'nullable|image|mimes:png,jpg,jpeg|max:4096',
+            'dg_signature' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            'school_cachet' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
         ]);
 
         // Mettre a jour les parametres textuels
@@ -88,6 +93,17 @@ class SettingsController extends Controller
             $this->settingsService->uploadLoginBackground($request->file('login_background'));
         }
 
+        // Signature et cachet apposes sur les attestations d'emploi : reserves au directeur general
+        if (auth()->user()->hasRole('directeur_general')) {
+            foreach (array_keys(SettingsService::IMAGES_SIGNATURE) as $key) {
+                if ($request->hasFile($key)) {
+                    $this->settingsService->uploadImageSignature($key, $request->file($key));
+                } elseif ($request->boolean('supprimer_' . $key)) {
+                    $this->settingsService->supprimerImageSignature($key);
+                }
+            }
+        }
+
         // Invalider le cache
         $this->settingsService->clearCache();
 
@@ -96,6 +112,22 @@ class SettingsController extends Controller
                 'type' => 'success',
                 'message' => 'Parametres de l\'etablissement mis a jour avec succes.'
             ]);
+    }
+
+    /**
+     * Apercu de la signature ou du cachet du directeur general (fichiers prives).
+     */
+    public function imageSignature(string $key)
+    {
+        abort_unless(auth()->user()->hasRole('directeur_general'), 403);
+        abort_unless(array_key_exists($key, SettingsService::IMAGES_SIGNATURE), 404);
+
+        $path = Setting::getImagePath($key);
+        abort_unless($path, 404);
+
+        return response()->file($path, [
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     /**

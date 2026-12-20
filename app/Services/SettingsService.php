@@ -166,6 +166,53 @@ class SettingsService
     }
 
     /**
+     * Images apposees sur les attestations d'emploi : cle de parametre => nom de fichier.
+     */
+    public const IMAGES_SIGNATURE = [
+        'dg_signature' => 'signature_dg.png',
+        'school_cachet' => 'cachet.png',
+    ];
+
+    /**
+     * Enregistre la signature du directeur general ou le cachet de l'etablissement.
+     * Converti en PNG pour conserver la transparence, redimensionne a 600x300px max.
+     */
+    public function uploadImageSignature(string $key, UploadedFile $file): string
+    {
+        $filename = self::IMAGES_SIGNATURE[$key] ?? throw new \InvalidArgumentException("Image inconnue : {$key}");
+
+        // Stockage prive (hors storage/app/public) : la signature ne doit pas etre telechargeable
+        $path = 'signatures/' . $filename;
+        $fullPath = storage_path('app/' . $path);
+
+        if (!is_dir(dirname($fullPath))) {
+            mkdir(dirname($fullPath), 0750, true);
+        }
+
+        $image = Image::read($file->getPathname());
+        $image->scaleDown(600, 300);
+        $image->toPng()->save($fullPath);
+
+        $this->set($key, $path, 'image', 'signature');
+
+        return $path;
+    }
+
+    /**
+     * Supprime la signature du directeur general ou le cachet.
+     */
+    public function supprimerImageSignature(string $key): void
+    {
+        $path = Setting::getImagePath($key);
+        if ($path && (str_starts_with($path, storage_path('app/signatures/')) || str_starts_with($path, storage_path('app/public/settings/')))) {
+            @unlink($path);
+        }
+
+        Setting::where('key', $key)->delete();
+        Setting::clearCache();
+    }
+
+    /**
      * Reinitialiser un parametre a sa valeur par defaut
      */
     public function resetToDefault(string $key): void

@@ -118,6 +118,8 @@ class ProfesseurController extends Controller
             'prenom' => 'required|string|max:255',
             'sexe' => 'required|in:M,F',
             'contact' => 'nullable|string|max:30',
+            'matricule' => 'nullable|string|max:50|unique:professeurs,matricule',
+            'date_embauche' => 'nullable|date|before_or_equal:today',
             'cycle_id' => 'nullable|exists:cycles,id',
             'classe_ids' => 'nullable|array',
             'classe_ids.*' => 'exists:classes,id',
@@ -150,6 +152,8 @@ class ProfesseurController extends Controller
             'prenom' => $request->prenom,
             'contact' => $request->contact,
             'sexe' => $request->sexe,
+            'matricule' => $request->matricule ?: null,
+            'date_embauche' => $request->date_embauche ?: null,
             'user_id' => $user->id,
             'cycle_id' => $cycleId,
         ]);
@@ -185,11 +189,19 @@ class ProfesseurController extends Controller
             'prenom' => 'required|string|max:255',
             'sexe' => 'required|in:M,F',
             'contact' => 'nullable|string|max:30',
+            'matricule' => 'nullable|string|max:50|unique:professeurs,matricule,' . $professeur->id,
+            'date_embauche' => 'nullable|date|before_or_equal:today',
             'classe_ids' => 'nullable|array',
             'classe_ids.*' => 'exists:classes,id',
         ]);
 
-        $professeur->update($request->only(['nom', 'prenom', 'sexe', 'contact']));
+        $professeur->update(array_merge(
+            $request->only(['nom', 'prenom', 'sexe', 'contact']),
+            [
+                'matricule' => $request->matricule ?: null,
+                'date_embauche' => $request->date_embauche ?: null,
+            ]
+        ));
 
         $classeIds = $request->input('classe_ids', []);
 
