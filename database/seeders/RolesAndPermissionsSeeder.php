@@ -111,6 +111,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'configurations_frais.create',
             'configurations_frais.edit',
             'configurations_frais.delete',
+            'configurations_fiscales.view',
+            'configurations_fiscales.edit',
 
             // Assiduite (absences, retards, comportement)
             'assiduite.view',

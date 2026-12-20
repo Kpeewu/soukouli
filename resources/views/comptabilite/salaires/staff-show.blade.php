@@ -68,7 +68,7 @@
                                 @csrf
                                 @method('put')
                                 <div class="form-group">
-                                    <label for="montant_salaire">Montant mensuel</label>
+                                    <label for="montant_salaire">Salaire brut mensuel</label>
                                     <div class="input-group">
                                         <input type="number" step="0.01" min="0" name="montant_salaire" id="montant_salaire"
                                             class="form-control form-control-lg" value="{{ $staffUser->montant_salaire }}" placeholder="0">
@@ -77,6 +77,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                @include('comptabilite.salaires.partials.charges-famille', ['payee' => $staffUser, 'editable' => true])
                                 <button type="submit" class="btn btn-success">
                                     <i class="fa fa-save mr-1"></i>Enregistrer
                                 </button>
@@ -87,11 +88,16 @@
                                     {{ number_format($staffUser->montant_salaire ?? 0, 0, ',', ' ') }}
                                     <span class="font-size-base font-w400 text-muted">FCFA</span>
                                 </dt>
-                                <dd class="text-muted mb-0">Montant mensuel</dd>
+                                <dd class="text-muted mb-0">Salaire brut mensuel</dd>
                             </dl>
+                            @include('comptabilite.salaires.partials.charges-famille', ['payee' => $staffUser, 'editable' => false])
                         @endif
                     </div>
                 </div>
+
+                @if ($detailFiscal)
+                    @include('comptabilite.salaires.partials.detail-fiscal')
+                @endif
 
                 @include('comptabilite.salaires._historique', ['historique' => $historique, 'montrerType' => false])
             </div>

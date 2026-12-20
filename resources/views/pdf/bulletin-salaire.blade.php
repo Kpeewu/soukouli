@@ -66,6 +66,10 @@
         <table class="kv">
             <tr><td><strong>Nom:</strong></td><td>{{ $label }}</td></tr>
             <tr><td><strong>Fonction:</strong></td><td>{{ $typeLabel }}</td></tr>
+            @if (!empty($detailFiscal))
+                <tr><td><strong>Personnes à charge:</strong></td><td>{{ $personnesACharge ?? 0 }}</td></tr>
+                <tr><td><strong>Situation:</strong></td><td>{{ ($marie ?? false) ? 'Marié(e)' : 'Non marié(e)' }}</td></tr>
+            @endif
         </table>
     </div>
 
@@ -98,6 +102,67 @@
                 <td>TOTAL</td>
                 <td class="right">{{ number_format($detailHeures->sum('total_heures'), 1) }}h</td>
                 <td class="right">{{ number_format($detailHeures->sum('total_montant'), 0, ' ', ' ') }}</td>
+            </tr>
+        </table>
+    @endif
+
+    @if (!empty($detailFiscal))
+        <div style="font-size:10px; font-weight:bold; margin-top:6px;">ÉLÉMENTS DE PAIE</div>
+        <table class="details">
+            <tr><th>Désignation</th><th>Montant (FCFA)</th></tr>
+            <tr>
+                <td>Salaire brut</td>
+                <td class="right">{{ number_format($detailFiscal['brut'], 0, ' ', ' ') }}</td>
+            </tr>
+            @foreach ($detailFiscal['cotisations'] as $cot)
+                @if (!($cot['apres_impot'] ?? false) && $cot['part_salariale'] > 0)
+                    <tr>
+                        <td>{{ $cot['nom'] }} (retenue salariale)</td>
+                        <td class="right">-{{ number_format($cot['part_salariale'], 0, ' ', ' ') }}</td>
+                    </tr>
+                @endif
+            @endforeach
+            @if ($detailFiscal['abattement'] > 0)
+                <tr>
+                    <td style="color:#666;">Abattement forfaitaire (pour mémoire)</td>
+                    <td class="right" style="color:#666;">{{ number_format($detailFiscal['abattement'], 0, ' ', ' ') }}</td>
+                </tr>
+            @endif
+            @if ($detailFiscal['deduction_charges_famille'] > 0)
+                <tr>
+                    <td style="color:#666;">Déduction charges de famille (pour mémoire)</td>
+                    <td class="right" style="color:#666;">{{ number_format($detailFiscal['deduction_charges_famille'], 0, ' ', ' ') }}</td>
+                </tr>
+            @endif
+            <tr>
+                <td style="color:#666;">Base imposable (équivalent mensuel)</td>
+                <td class="right" style="color:#666;">{{ number_format($detailFiscal['base_imposable'], 0, ' ', ' ') }}</td>
+            </tr>
+            @if ($detailFiscal['reductions_impot'] > 0)
+                <tr>
+                    <td style="color:#666;">Impôt avant réductions (pour mémoire)</td>
+                    <td class="right" style="color:#666;">{{ number_format($detailFiscal['impot_avant_reductions'], 0, ' ', ' ') }}</td>
+                </tr>
+                <tr>
+                    <td style="color:#666;">Réductions d'impôt (pour mémoire)</td>
+                    <td class="right" style="color:#666;">{{ number_format($detailFiscal['reductions_impot'], 0, ' ', ' ') }}</td>
+                </tr>
+            @endif
+            <tr>
+                <td>{{ $detailFiscal['regime']?->nom_impot ?? 'Impôt sur salaire' }}</td>
+                <td class="right">-{{ number_format($detailFiscal['impot'], 0, ' ', ' ') }}</td>
+            </tr>
+            @foreach ($detailFiscal['cotisations'] as $cot)
+                @if (($cot['apres_impot'] ?? false) && $cot['part_salariale'] > 0)
+                    <tr>
+                        <td>{{ $cot['nom'] }}</td>
+                        <td class="right">-{{ number_format($cot['part_salariale'], 0, ' ', ' ') }}</td>
+                    </tr>
+                @endif
+            @endforeach
+            <tr class="total-row">
+                <td>SALAIRE NET</td>
+                <td class="right">{{ number_format($detailFiscal['net'], 0, ' ', ' ') }}</td>
             </tr>
         </table>
     @endif

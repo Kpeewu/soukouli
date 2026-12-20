@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\BulletinSalairePdfService;
 use App\Services\PointageService;
 use App\Services\SalaireService;
+use App\Services\TaxeSalaireService;
 use App\Support\RolePermissions;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
@@ -163,6 +164,10 @@ class EcheancierSalaireController extends Controller
             $pointageService = app(PointageService::class);
             $data['detailHeures'] = $pointageService->bilanMoisParCours($payee, $moisDate);
             $data['tauxHoraire'] = (float) ($payee->montant_salaire ?? 0);
+        } else {
+            $data['detailFiscal'] = app(TaxeSalaireService::class)->calculerPour($payee);
+            $data['personnesACharge'] = (int) ($payee->personnes_a_charge ?? 0);
+            $data['marie'] = (bool) ($payee->marie ?? false);
         }
 
         return $pdf->download($data);

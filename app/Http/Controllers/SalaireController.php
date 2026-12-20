@@ -7,6 +7,7 @@ use App\Models\HistoriqueSalaire;
 use App\Models\Professeur;
 use App\Models\User;
 use App\Services\PointageService;
+use App\Services\TaxeSalaireService;
 use App\Support\RolePermissions;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
@@ -16,8 +17,10 @@ class SalaireController extends Controller
 {
     use FiltersByCycle;
 
-    public function __construct(private PointageService $pointageService)
-    {
+    public function __construct(
+        private PointageService $pointageService,
+        private TaxeSalaireService $taxeSalaireService,
+    ) {
     }
 
     public function index(Request $request)
@@ -92,6 +95,10 @@ class SalaireController extends Controller
 
         $heuresMoisPrevues = $professeur->heuresMensuellesPrevues($moisCourant);
 
+        $detailFiscal = $professeur->type === Professeur::TYPE_PERMANENT
+            ? $this->taxeSalaireService->calculerPour($professeur)
+            : null;
+
         return view('comptabilite.salaires.show', [
             'professeur' => $professeur,
             'parClasse' => $parClasse,
@@ -99,6 +106,7 @@ class SalaireController extends Controller
             'historique' => $professeur->historiqueSalaires()->with('modifiePar')->get(),
             'canEditSalaire' => Auth::user()->isComptable(),
             'bilanPointage' => $bilanPointage,
+            'detailFiscal' => $detailFiscal,
         ]);
     }
 
@@ -111,6 +119,7 @@ class SalaireController extends Controller
         $validated = $request->validate([
             'type' => 'required|in:permanent,vacataire',
             'montant_salaire' => 'nullable|numeric|min:0',
+            'personnes_a_charge' => 'nullable|integer|min:0|max:20',
         ]);
 
         $typeChange = $validated['type'] !== $professeur->type;
@@ -127,7 +136,10 @@ class SalaireController extends Controller
             ]);
         }
 
-        $professeur->update($validated);
+        $professeur->update(array_merge($validated, [
+            'personnes_a_charge' => (int) ($validated['personnes_a_charge'] ?? 0),
+            'marie' => $request->boolean('marie'),
+        ]));
 
         return redirect()->route('salaires.show', $professeur)
             ->with('notification', ['type' => 'success', 'message' => 'Salaire mis à jour']);
@@ -143,6 +155,7 @@ class SalaireController extends Controller
             'staffUser' => $user,
             'historique' => $user->historiqueSalaires()->with('modifiePar')->get(),
             'canEditSalaire' => Auth::user()->isComptable(),
+            'detailFiscal' => $this->taxeSalaireService->calculerPour($user),
         ]);
     }
 
@@ -154,6 +167,7 @@ class SalaireController extends Controller
 
         $validated = $request->validate([
             'montant_salaire' => 'nullable|numeric|min:0',
+            'personnes_a_charge' => 'nullable|integer|min:0|max:20',
         ]);
 
         $montantChange = (float) ($validated['montant_salaire'] ?? 0) !== (float) ($user->montant_salaire ?? 0);
@@ -167,7 +181,10 @@ class SalaireController extends Controller
             ]);
         }
 
-        $user->update($validated);
+        $user->update(array_merge($validated, [
+            'personnes_a_charge' => (int) ($validated['personnes_a_charge'] ?? 0),
+            'marie' => $request->boolean('marie'),
+        ]));
 
         return redirect()->route('salaires.staff.show', $user)
             ->with('notification', ['type' => 'success', 'message' => 'Salaire mis à jour']);

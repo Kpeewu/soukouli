@@ -71,6 +71,10 @@ class DatabaseSeeder extends Seeder
         $this->command->info('14. Initialisation des paramètres...');
         $this->call(SettingsSeeder::class);
 
+        // 15. Régimes fiscaux (Togo/Bénin/Mali/Burkina Faso)
+        $this->command->info('15. Initialisation des régimes fiscaux...');
+        $this->call(RegimeFiscalSeeder::class);
+
         $this->command->info('=== Seeding termine avec succes! ===');
 
         $this->command->info('');

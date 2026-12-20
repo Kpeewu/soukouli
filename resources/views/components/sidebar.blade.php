@@ -506,6 +506,13 @@
                                 </li>
                             </ul>
                         </li>
+
+                        <li class="nav-main-item">
+                            <a class="nav-main-link" href="{{ route('configurations-fiscales.index') }}">
+                                <i class="nav-main-link-icon fa fa-file-invoice"></i>
+                                <span class="nav-main-link-name">Configuration fiscale</span>
+                            </a>
+                        </li>
                     @endif
 
                 @endif

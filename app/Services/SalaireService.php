@@ -11,8 +11,10 @@ use Illuminate\Support\Collection;
 
 class SalaireService
 {
-    public function __construct(private PointageService $pointageService)
-    {
+    public function __construct(
+        private PointageService $pointageService,
+        private TaxeSalaireService $taxeSalaireService,
+    ) {
     }
 
     /**
@@ -47,6 +49,12 @@ class SalaireService
         ];
     }
 
+    /**
+     * Pour un enseignant permanent ou un membre du personnel, montant_salaire est le
+     * salaire BRUT : le "montant prevu" retourne ici est le NET calcule via le regime
+     * fiscal actif (TaxeSalaireService). Inchange pour un vacataire (paye a l'heure,
+     * aucune notion de regime fiscal applicable).
+     */
     public function montantPrevuActuel(Professeur|User $payee): float
     {
         if ($payee instanceof Professeur) {
@@ -57,10 +65,10 @@ class SalaireService
                 }
                 return 0;
             }
-            return (float) ($payee->montant_salaire ?? 0);
+            return $this->taxeSalaireService->netPour($payee);
         }
 
-        return (float) ($payee->montant_salaire ?? 0);
+        return $this->taxeSalaireService->netPour($payee);
     }
 
     /**
@@ -81,14 +89,14 @@ class SalaireService
         $dernierChangementApplicable = $historique->last(fn ($h) => $h->created_at->lte($finDuMois));
 
         if ($dernierChangementApplicable) {
-            $montant = (float) ($dernierChangementApplicable->nouveau_montant ?? 0);
+            $montantBrut = (float) ($dernierChangementApplicable->nouveau_montant ?? 0);
         } elseif ($historique->isNotEmpty()) {
-            $montant = (float) ($historique->first()->ancien_montant ?? 0);
+            $montantBrut = (float) ($historique->first()->ancien_montant ?? 0);
         } else {
             return $this->montantPrevuActuel($payee);
         }
 
-        return $montant;
+        return $this->taxeSalaireService->netPour($payee, $montantBrut);
     }
 
     /**

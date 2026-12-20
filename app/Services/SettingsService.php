@@ -196,6 +196,7 @@ class SettingsService
             'login_background' => ['value' => 'assets/images/primaire.jpg', 'type' => 'image', 'group' => 'display'],
             'system_name' => ['value' => 'Soukouli', 'type' => 'string', 'group' => 'general'],
             'system_version' => ['value' => '1.2.0-alpha', 'type' => 'string', 'group' => 'general'],
+            'regime_fiscal_applique' => ['value' => true, 'type' => 'boolean', 'group' => 'fiscal'],
         ];
     }
 

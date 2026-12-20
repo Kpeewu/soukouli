@@ -29,6 +29,8 @@ class User extends Authenticatable
         'civilite',
         'annee_scolaire_id',
         'montant_salaire',
+        'personnes_a_charge',
+        'marie',
     ];
 
     /**
@@ -50,6 +52,8 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'montant_salaire' => 'decimal:2',
+        'personnes_a_charge' => 'integer',
+        'marie' => 'boolean',
     ];
 
     public function eleve()

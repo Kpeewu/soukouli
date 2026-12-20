@@ -71,7 +71,7 @@
                                 </div>
                                 <div class="form-group mb-2">
                                     <label for="montant_salaire" id="montant-label">
-                                        {{ $estVacataire ? 'Taux horaire' : 'Montant mensuel' }}
+                                        {{ $estVacataire ? 'Taux horaire' : 'Salaire brut mensuel' }}
                                     </label>
                                     <div class="input-group">
                                         <input type="number" step="0.01" min="0" name="montant_salaire" id="montant_salaire"
@@ -80,6 +80,9 @@
                                             <span class="input-group-text">FCFA</span>
                                         </div>
                                     </div>
+                                </div>
+                                <div id="charges-famille-champs" @if ($estVacataire) style="display: none;" @endif>
+                                    @include('comptabilite.salaires.partials.charges-famille', ['payee' => $professeur, 'editable' => true])
                                 </div>
                                 <button type="submit" class="btn btn-success">
                                     <i class="fa fa-save mr-1"></i>Enregistrer
@@ -90,8 +93,9 @@
                                     jQuery(function ($) {
                                         $('#type').on('change', function () {
                                             $('#montant-label').text(
-                                                $(this).val() === 'vacataire' ? 'Taux horaire' : 'Montant mensuel'
+                                                $(this).val() === 'vacataire' ? 'Taux horaire' : 'Salaire brut mensuel'
                                             );
+                                            $('#charges-famille-champs').toggle($(this).val() !== 'vacataire');
                                         });
                                     });
                                 });
@@ -102,11 +106,18 @@
                                     {{ number_format($professeur->montant_salaire ?? 0, 0, ',', ' ') }}
                                     <span class="font-size-base font-w400 text-muted">FCFA</span>
                                 </dt>
-                                <dd class="text-muted mb-0">{{ $estVacataire ? 'Taux horaire' : 'Montant mensuel' }}</dd>
+                                <dd class="text-muted mb-0">{{ $estVacataire ? 'Taux horaire' : 'Salaire brut mensuel' }}</dd>
                             </dl>
+                            @unless ($estVacataire)
+                                @include('comptabilite.salaires.partials.charges-famille', ['payee' => $professeur, 'editable' => false])
+                            @endunless
                         @endif
                     </div>
                 </div>
+
+                @if (!$estVacataire && $detailFiscal)
+                    @include('comptabilite.salaires.partials.detail-fiscal')
+                @endif
 
                 @if ($estVacataire)
                     <div class="block block-rounded">

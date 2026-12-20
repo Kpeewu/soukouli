@@ -21,12 +21,16 @@ class Professeur extends Model
         'sexe',
         'type',
         'montant_salaire',
+        'personnes_a_charge',
+        'marie',
         'user_id',
         'cycle_id'
     ];
 
     protected $casts = [
         'montant_salaire' => 'decimal:2',
+        'personnes_a_charge' => 'integer',
+        'marie' => 'boolean',
     ];
 
     // Le champ contact est juste un numéro de téléphone (string simple)

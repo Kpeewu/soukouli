@@ -27,6 +27,7 @@ class ProductionSeeder extends Seeder
             MatiereSeeder::class,
             PromotionSeeder::class,
             SettingsSeeder::class,
+            RegimeFiscalSeeder::class,
             AdminUserSeeder::class,
         ]);
     }

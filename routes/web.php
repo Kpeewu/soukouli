@@ -32,6 +32,7 @@ use App\Http\Controllers\ConfigurationFraisController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\PassageController;
 use App\Http\Controllers\RecuController;
+use App\Http\Controllers\RegimeFiscalController;
 use App\Http\Controllers\SalaireController;
 use App\Http\Controllers\EcheancierSalaireController;
 use App\Http\Controllers\PointageController;
@@ -225,6 +226,12 @@ Route::middleware(['auth', 'filter.cycle'])->group(function () {
         Route::resource('configurations-frais', ConfigurationFraisController::class);
         Route::post('configurations-frais/{config}/tranches', [ConfigurationFraisController::class, 'storeTranche'])
             ->name('configurations-frais.tranches.store');
+
+        Route::get('configurations-fiscales', [RegimeFiscalController::class, 'index'])->name('configurations-fiscales.index');
+        Route::post('configurations-fiscales/toggle-application', [RegimeFiscalController::class, 'toggleApplication'])->name('configurations-fiscales.toggle-application');
+        Route::get('configurations-fiscales/{regime}/edit', [RegimeFiscalController::class, 'edit'])->name('configurations-fiscales.edit');
+        Route::put('configurations-fiscales/{regime}', [RegimeFiscalController::class, 'update'])->name('configurations-fiscales.update');
+        Route::post('configurations-fiscales/{regime}/activer', [RegimeFiscalController::class, 'activer'])->name('configurations-fiscales.activer');
     });
 
     // Consultation de la comptabilite : accessible aux comptables (permission comptabilite.dashboard)
