@@ -4,7 +4,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">Session {{ $session->examenOfficiel->nom }} - {{ $session->anneeScolaire->annee }}</h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('sessions.index')" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        Session {{ $session->examenOfficiel->nom }} - {{ $session->anneeScolaire->annee }}
+                    </h1>
+                </div>
             </div>
         </div>
     </div>
@@ -82,7 +87,6 @@
                         <a href="{{ route('resultats.liste', $session) }}" class="btn btn-primary btn-block mb-2">
                             <i class="fa fa-poll"></i> Voir les resultats
                         </a>
-                        <x-back-button :fallback="route('sessions.index')" class="btn btn-secondary btn-block" />
                     </div>
                 </div>
             </div>

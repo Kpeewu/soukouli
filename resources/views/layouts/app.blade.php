@@ -48,7 +48,9 @@
     <script src="{{ asset('assets/js/oneui.core.min.js') }}"></script>
     <script src="{{ asset('assets/js/oneui.app.min.js') }}"></script>
     <script src="{{ asset('assets/js/pages/be_pages_dashboard.min.js') }}"></script>
-    <script src="{{ asset('assets/js/core/jquery.min.js') }}"></script>
+    {{-- jQuery 3.5.1 et Bootstrap sont déjà inclus dans oneui.core.min.js : ne pas recharger
+         core/jquery.min.js ici, cela remplacerait l'instance et effacerait les plugins Bootstrap
+         ($.fn.tab, $.fn.modal, $.fn.dropdown...). --}}
     <script src="{{ asset('assets/js/core/jquery-scrollLock.min.js') }}"></script>
     <script src="{{ asset('assets/js/core/jquery.appear.min.js') }}"></script>
     <script src="{{ asset('assets/js/plugins/datatables/jquery.dataTables.min.js') }}"></script>

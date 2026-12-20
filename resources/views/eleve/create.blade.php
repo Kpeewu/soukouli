@@ -25,9 +25,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    Inscription d'un nouvel élève
-                </h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('dashboard')" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        Inscription d'un nouvel élève
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item"><a class="link-fx" href="">Inscription</a></li>
@@ -88,7 +91,6 @@
             <div class="block-content px-5">
                 <div class="d-flex justify-content-between align-items-center">
                     <h3>Formulaire d'inscription</h3>
-                    <x-back-button :fallback="route('dashboard')" />
                 </div>
                 <p class="font-size-sm text-muted">
                     Inscrivez un nouvel élève dans votre établissement. Les champs marqués d'un <span
@@ -133,17 +135,18 @@
 
                                         <div class="row mx-0 px-0 align-items-center mb-4">
                                             <div class="eleve-avatar-frame">
-                                                <img id="imagePreview"
-                                                    src="{{ asset('assets/media/avatars/avatar1.jpg') }}"
-                                                    alt="Photo de l'élève" />
+                                                <img id="imagePreview" class="d-none" src="" alt="Photo de l'élève" />
+                                                <span id="avatarInitials" class="avatar-initials"
+                                                    style="width: 104px; height: 104px; font-size: 42px; background-color: #5179d6;"><i
+                                                        class="fa fa-user" aria-hidden="true"></i></span>
                                             </div>
                                             <div class="col pl-4">
                                                 <label for="eleve-profil">Photo passeport de l'élève</label>
                                                 <input type="file" name="profil" accept="image/*"
                                                     class="form-control form-control-file form-control-alt"
                                                     id="eleve-profil" onchange="previewImage(event)" />
-                                                <small class="form-text text-muted">Optionnelle. L'avatar par défaut
-                                                    sera utilisé si aucune photo n'est ajoutée.</small>
+                                                <small class="form-text text-muted">Optionnelle. Les initiales de l'élève
+                                                    seront affichées si aucune photo n'est ajoutée.</small>
                                             </div>
                                         </div>
 
@@ -584,67 +587,94 @@
 
             var reader = new FileReader();
             reader.onload = function() {
-                document.getElementById('imagePreview').src = reader.result;
+                var img = document.getElementById('imagePreview');
+                img.src = reader.result;
+                img.classList.remove('d-none');
+                document.getElementById('avatarInitials').classList.add('d-none');
             };
             reader.readAsDataURL(input.files[0]);
         }
 
-        jQuery(function($) {
-            var $form = $('#form-eleve');
-
-            // Révèle un champ invalide même s'il est masqué par select2, en ouvrant le
-            // widget et en le surlignant, puisque reportValidity() n'a aucun effet sur un
-            // <select> natif caché par le plugin.
-            function revealInvalidField($field) {
-                if ($field.hasClass('js-select2')) {
-                    $field.next('.select2-container').find('.select2-selection')
-                        .addClass('border-danger');
-                    $field.one('select2:select', function() {
-                        $field.next('.select2-container').find('.select2-selection')
-                            .removeClass('border-danger');
-                    });
-                    $field.select2('open');
-                } else {
-                    $field[0].reportValidity();
-                }
+        // Initiales affichées tant qu'aucune photo n'est choisie
+        function updateAvatarInitials() {
+            var el = document.getElementById('avatarInitials');
+            var nom = (document.getElementById('eleve-nom').value || '').trim();
+            var prenom = (document.getElementById('eleve-prenom').value || '').trim();
+            var initials = (nom.charAt(0) + prenom.charAt(0)).toUpperCase();
+            if (initials) {
+                el.textContent = initials;
+            } else {
+                el.innerHTML = '<i class="fa fa-user" aria-hidden="true"></i>';
             }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            ['eleve-nom', 'eleve-prenom'].forEach(function(id) {
+                document.getElementById(id).addEventListener('input', updateAvatarInitials);
+            });
+            updateAvatarInitials();
+        });
 
-            // Navigation Suivant/Précédent entre les étapes du formulaire, avec
-            // validation des champs de l'étape courante avant de passer à la suivante.
-            $('[data-step-target]').on('click', function() {
-                var $currentPane = $(this).closest('.tab-pane');
-                var $invalid = $currentPane.find(':invalid').first();
+        // Ce bloc est rendu avant le chargement de jQuery (voir layouts/app.blade.php) :
+        // sans ce report à DOMContentLoaded, l'appel à jQuery() levait une erreur et les
+        // boutons Précédent/Suivant n'étaient jamais branchés.
+        document.addEventListener('DOMContentLoaded', function() {
+            jQuery(function($) {
+                var $form = $('#form-eleve');
 
-                if ($invalid.length) {
-                    revealInvalidField($invalid);
-                    return;
+                // Révèle un champ invalide même s'il est masqué par select2, en ouvrant le
+                // widget et en le surlignant, puisque reportValidity() n'a aucun effet sur un
+                // <select> natif caché par le plugin.
+                function revealInvalidField($field) {
+                    if ($field.hasClass('js-select2')) {
+                        $field.next('.select2-container').find('.select2-selection')
+                            .addClass('border-danger');
+                        $field.one('select2:select', function() {
+                            $field.next('.select2-container').find('.select2-selection')
+                                .removeClass('border-danger');
+                        });
+                        $field.select2('open');
+                    } else {
+                        $field[0].reportValidity();
+                    }
                 }
 
-                var target = $(this).data('step-target');
-                $('.nav-tabs a[href="' + target + '"]').tab('show');
-            });
+                // Navigation Suivant/Précédent entre les étapes du formulaire, avec
+                // validation des champs de l'étape courante avant de passer à la suivante.
+                $('[data-step-target]').on('click', function() {
+                    var $currentPane = $(this).closest('.tab-pane');
+                    var $invalid = $currentPane.find(':invalid').first();
 
-            // Filet de sécurité si l'utilisateur saute directement à une étape via les
-            // onglets puis soumet le formulaire : on l'amène à l'étape du premier champ
-            // invalide au lieu de laisser la soumission échouer silencieusement.
-            $form.on('submit', function(e) {
-                var $invalid = $form.find(':invalid').first();
+                    if ($invalid.length) {
+                        revealInvalidField($invalid);
+                        return;
+                    }
 
-                if ($invalid.length) {
-                    e.preventDefault();
-                    var $pane = $invalid.closest('.tab-pane');
-                    $('.nav-tabs a[href="#' + $pane.attr('id') + '"]').tab('show');
-                    revealInvalidField($invalid);
-                }
-            });
+                    var target = $(this).data('step-target');
+                    $('.nav-tabs a[href="' + target + '"]')[0].click();
+                });
 
-            // Pré-remplit le bloc "Tuteur" avec les informations du père ou de la
-            // mère déjà saisies, pour éviter de retaper deux fois les mêmes infos
-            // lorsque le tuteur légal est l'un des parents.
-            $('[data-copy-from]').on('click', function() {
-                var source = $(this).data('copy-from');
-                ['nom', 'prenom', 'contact', 'adresse', 'profession', 'situation'].forEach(function(field) {
-                    $('#tuteur-' + field).val($('#' + source + '-' + field).val());
+                // Filet de sécurité si l'utilisateur saute directement à une étape via les
+                // onglets puis soumet le formulaire : on l'amène à l'étape du premier champ
+                // invalide au lieu de laisser la soumission échouer silencieusement.
+                $form.on('submit', function(e) {
+                    var $invalid = $form.find(':invalid').first();
+
+                    if ($invalid.length) {
+                        e.preventDefault();
+                        var $pane = $invalid.closest('.tab-pane');
+                        $('.nav-tabs a[href="#' + $pane.attr('id') + '"]')[0].click();
+                        revealInvalidField($invalid);
+                    }
+                });
+
+                // Pré-remplit le bloc "Tuteur" avec les informations du père ou de la
+                // mère déjà saisies, pour éviter de retaper deux fois les mêmes infos
+                // lorsque le tuteur légal est l'un des parents.
+                $('[data-copy-from]').on('click', function() {
+                    var source = $(this).data('copy-from');
+                    ['nom', 'prenom', 'contact', 'adresse', 'profession', 'situation'].forEach(function(field) {
+                        $('#tuteur-' + field).val($('#' + source + '-' + field).val());
+                    });
                 });
             });
         });

@@ -4,9 +4,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    Liste des elèves de la classe de {{ $classe->nom }}
-                </h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('classe.index', $classe)" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        Liste des elèves de la classe de {{ $classe->nom }}
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Classes</li>
@@ -59,7 +62,6 @@
             <div class="block-header">
                 <h3 class="block-title">Importer les élèves de la classe de {{ $classe->nom }}</h3>
                 <div>
-                    <x-back-button :fallback="route('classe.index', $classe)" class="btn btn-secondary mr-1" />
                     <a class="btn btn-secondary" href="{{ route('eleves.template') }}">Template</a>
                 </div>
             </div>

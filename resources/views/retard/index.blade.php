@@ -5,10 +5,13 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    Retards de {{ $assiduite->eleve->nom }} {{ $assiduite->eleve->prenom }} au cours du
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('assiduite.index', ['eleve' => $assiduite->eleve, 'classe' => $classe])" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        Retards de {{ $assiduite->eleve->nom }} {{ $assiduite->eleve->prenom }} au cours du
                     {{ substr($assiduite->trimestre->intitule, 0, 11) }}.
-                </h1>
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Assiduité</li>
@@ -65,7 +68,6 @@
             <div class="block-header">
                 <h3 class="block-title">Liste des retards de {{ $assiduite->eleve->nom }}
                     {{ $assiduite->eleve->prenom }}</h3>
-                <x-back-button :fallback="route('assiduite.index', ['eleve' => $assiduite->eleve, 'classe' => $classe])" class="btn btn-secondary mr-1" />
                 @if($canManage)
                     <a class="btn btn-success"
                         href="{{ route('retard.create', ['assiduite' => $assiduite, 'classe' => $classe]) }}">Ajouter

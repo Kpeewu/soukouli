@@ -53,16 +53,14 @@
             <div class="dropdown d-inline-block ml-2">
                 <button type="button" class="btn btn-sm btn-dual d-flex align-items-center"
                     id="page-header-user-dropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    <img class="rounded-circle" src="{{ asset('/assets/media/avatars/avatar10.jpg') }}"
-                        alt="Header Avatar" style="width: 21px;">
+                    <x-avatar :name="Auth::user()->nom . ' ' . Auth::user()->prenom" size="21" />
                     <span class="d-none d-sm-inline-block ml-2">{{ Auth::user()->nom }} {{ Auth::user()->prenom }}</span>
                     <i class="fa fa-fw fa-angle-down d-none d-sm-inline-block ml-1 mt-1"></i>
                 </button>
                 <div class="dropdown-menu dropdown-menu-md dropdown-menu-right p-0 border-0"
                     aria-labelledby="page-header-user-dropdown">
                     <div class="p-3 text-center bg-primary-dark rounded-top">
-                        <img class="img-avatar img-avatar48 img-avatar-thumb" src="{{ asset('/assets/media/avatars/avatar10.jpg') }}"
-                            alt="">
+                        <x-avatar :name="Auth::user()->nom . ' ' . Auth::user()->prenom" size="48" thumb />
                         <p class="mt-2 mb-0 text-white font-w500">{{ Auth::user()->nom }} {{ Auth::user()->prenom }}</p>
                         <p class="mb-0 text-white-50 font-size-sm">{{ Auth::user()->roleLabelAccorde() }}</p>
                     </div>

@@ -4,10 +4,13 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    Liste des évaluations en {{ $matiere->intitule }} de {{ $promotion->libelleComplet }} du
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('view_evaluation_matieres', $promotion)" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        Liste des évaluations en {{ $matiere->intitule }} de {{ $promotion->libelleComplet }} du
                     {{ substr($trimestre->intitule, 0, 11) }}.
-                </h1>
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Evaluation</li>
@@ -61,7 +64,6 @@
         <div class="block block-rounded">
             <div class="block-header">
                 <h3 class="block-title">Liste des evaluations de {{ $promotion->libelleComplet }} en {{ $matiere->intitule }}</h3>
-                <x-back-button :fallback="route('view_evaluation_matieres', $promotion)" />
             </div>
             <div class="block-content">
                 <p class="font-size-sm text-muted">

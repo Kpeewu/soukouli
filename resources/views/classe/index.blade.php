@@ -344,9 +344,8 @@
                                             </td>
                                         @endif
                                         <td class="text-center">
-                                            <img class="table-avatar"
-                                                @if (!empty($eleve->profil) && is_file($profil)) src="{{ asset('storage/' . $eleve->profil) }}" @else src="{{ asset('assets/media/avatars/avatar1.jpg') }}" @endif
-                                                alt="" />
+                                            <x-avatar :name="$eleve->nom . ' ' . $eleve->prenom"
+                                                :src="(!empty($eleve->profil) && is_file($profil)) ? asset('storage/' . $eleve->profil) : null" />
                                         </td>
                                         <td class="font-w600">{{ $eleve->nom }} {{ $eleve->prenom }}</td>
                                         <td class="text-center text-muted">{{ $eleve->date_naissance }}</td>

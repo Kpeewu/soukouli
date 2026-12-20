@@ -6,6 +6,6 @@
 @endphp
 <a href="{{ $target }}"
     data-back-fallback="{{ $fallback }}"
-    {{ $attributes->merge(['class' => 'js-back-button ' . $class]) }}>
+    {{ $attributes->merge(['class' => 'js-back-button text-nowrap flex-shrink-0 ' . $class]) }}>
     <i class="fa fa-angle-left mr-1" aria-hidden="true"></i>{{ $label }}
 </a>

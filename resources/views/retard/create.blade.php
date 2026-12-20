@@ -4,9 +4,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    Ajouter un nouveau retard pour {{ $assiduite->eleve->nom }} {{ $assiduite->eleve->prenom }}.
-                </h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('retard.index', ['assiduite' => $assiduite, 'classe' => $classe])" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        Ajouter un nouveau retard pour {{ $assiduite->eleve->nom }} {{ $assiduite->eleve->prenom }}.
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Assiduité</li>
@@ -63,7 +66,6 @@
                 <div class="d-flex mx-0 px-0 mb-5 justify-content-between align-items-center">
                     <h3 class="m-0">Ajouter un retard</h3>
 
-                    <x-back-button :fallback="route('retard.index', ['assiduite' => $assiduite, 'classe' => $classe])" class="btn btn-secondary mr-1" />
                 </div>
 
                 <div class="col-12 py-3">

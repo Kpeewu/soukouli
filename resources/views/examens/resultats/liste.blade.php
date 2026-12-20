@@ -4,9 +4,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    Resultats {{ $session->examenOfficiel->nom ?? 'Examen' }} - {{ $session->anneeScolaire->annee ?? '' }}
-                </h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('sessions.show', $session)" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        Resultats {{ $session->examenOfficiel->nom ?? 'Examen' }} - {{ $session->anneeScolaire->annee ?? '' }}
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Examens</li>
@@ -66,7 +69,6 @@
                             <i class="fa fa-edit mr-1"></i> Modifier
                         </a>
                     @endunless
-                    <x-back-button :fallback="route('sessions.show', $session)" class="btn btn-info" />
                 </div>
             </div>
 

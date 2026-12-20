@@ -5,7 +5,7 @@
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
                 <h1 class="flex-sm-fill h3 my-2 d-flex align-items-center">
-                    <x-back-button :fallback="route('professeur.index')" class="btn btn-sm btn-alt-secondary mr-3" />
+                    <x-back-button :fallback="route('professeur.index')" class="btn btn-sm btn-secondary mr-3" />
                     Disponibilités — {{ $professeur->nom }} {{ $professeur->prenom }}
                 </h1>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">

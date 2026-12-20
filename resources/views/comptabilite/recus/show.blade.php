@@ -4,9 +4,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    <i class="fa fa-receipt mr-2"></i>Recu {{ $recu->numero }}
-                </h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('recus.index')" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        <i class="fa fa-receipt mr-2"></i>Recu {{ $recu->numero }}
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Comptabilite</li>
@@ -94,8 +97,7 @@
 
                         <hr>
 
-                        <div class="d-flex justify-content-between">
-                            <x-back-button :fallback="route('recus.index')" />
+                        <div class="d-flex justify-content-end">
                             @if(!$recu->annule)
                                 <a href="{{ route('recus.pdf', $recu) }}" class="btn btn-primary" target="_blank">
                                     <i class="fa fa-file-pdf mr-2"></i>Telecharger PDF

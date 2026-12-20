@@ -53,3 +53,19 @@
     border-radius: 50%;
     object-fit: cover;
 }
+
+/* Avatar par défaut : initiales sur fond coloré */
+.avatar-initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    user-select: none;
+    vertical-align: middle;
+}

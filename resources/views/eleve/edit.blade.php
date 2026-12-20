@@ -34,9 +34,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    Modifier les information de l'élève
-                </h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('classe.index', $classe)" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        Modifier les informations de l'élève
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">{{ $classe->promotion->libelleComplet }}</li>
@@ -85,11 +88,7 @@
 
         <div class="block block-rounded">
             <div class="block-content px-5">
-                <div class="d-flex mx-0 px-0 justify-content-between align-items-center mb-5">
-                    <h3 class="m-0">Informations de {{ $eleve->nom }} {{ $eleve->prenom }}</h3>
-
-                    <x-back-button :fallback="route('classe.index', $classe)" />
-                </div>
+                <h3 class="mb-5">Informations de {{ $eleve->nom }} {{ $eleve->prenom }}</h3>
 
                 <p class="font-size-sm text-muted">
                     Modifiez les informations de {{ $eleve->nom }} {{ $eleve->prenom }}.
@@ -133,9 +132,12 @@
 
                                         <div class="row mx-0 px-0 align-items-center mb-4">
                                             <div class="eleve-avatar-frame">
-                                                <img id="imagePreview"
-                                                    src="{{ $hasProfil ? asset('storage/' . $eleve->profil) : asset('assets/media/avatars/avatar1.jpg') }}"
+                                                <img id="imagePreview" @class(['d-none' => !$hasProfil])
+                                                    src="{{ $hasProfil ? asset('storage/' . $eleve->profil) : '' }}"
                                                     alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}" />
+                                                @unless ($hasProfil)
+                                                    <x-avatar id="avatarInitials" :name="$eleve->nom . ' ' . $eleve->prenom" size="104" />
+                                                @endunless
                                             </div>
                                             <div class="col pl-4">
                                                 <label for="eleve-profil">Photo passeport de l'élève</label>
@@ -606,34 +608,43 @@
             photo_change.value = 1;
             var reader = new FileReader();
             reader.onload = function() {
-                document.getElementById('imagePreview').src = reader.result;
+                var img = document.getElementById('imagePreview');
+                img.src = reader.result;
+                img.classList.remove('d-none');
+                var initials = document.getElementById('avatarInitials');
+                if (initials) initials.classList.add('d-none');
             };
             reader.readAsDataURL(input.files[0]);
         }
 
-        jQuery(function($) {
-            // Navigation Suivant/Précédent entre les étapes du formulaire, avec
-            // validation des champs de l'étape courante avant de passer à la suivante.
-            $('[data-step-target]').on('click', function() {
-                var $currentPane = $(this).closest('.tab-pane');
-                var $invalid = $currentPane.find(':invalid').first();
+        // Ce bloc est rendu avant le chargement de jQuery (voir layouts/app.blade.php) :
+        // sans ce report à DOMContentLoaded, l'appel à jQuery() levait une erreur et les
+        // boutons Précédent/Suivant n'étaient jamais branchés.
+        document.addEventListener('DOMContentLoaded', function() {
+            jQuery(function($) {
+                // Navigation Suivant/Précédent entre les étapes du formulaire, avec
+                // validation des champs de l'étape courante avant de passer à la suivante.
+                $('[data-step-target]').on('click', function() {
+                    var $currentPane = $(this).closest('.tab-pane');
+                    var $invalid = $currentPane.find(':invalid').first();
 
-                if ($invalid.length) {
-                    $invalid[0].reportValidity();
-                    return;
-                }
+                    if ($invalid.length) {
+                        $invalid[0].reportValidity();
+                        return;
+                    }
 
-                var target = $(this).data('step-target');
-                $('.nav-tabs a[href="' + target + '"]').tab('show');
-            });
+                    var target = $(this).data('step-target');
+                    $('.nav-tabs a[href="' + target + '"]')[0].click();
+                });
 
-            // Pré-remplit le bloc "Tuteur" avec les informations du père ou de la
-            // mère déjà saisies, pour éviter de retaper deux fois les mêmes infos
-            // lorsque le tuteur légal est l'un des parents.
-            $('[data-copy-from]').on('click', function() {
-                var source = $(this).data('copy-from');
-                ['nom', 'prenom', 'contact', 'adresse', 'profession', 'situation'].forEach(function(field) {
-                    $('#tuteur-' + field).val($('#' + source + '-' + field).val());
+                // Pré-remplit le bloc "Tuteur" avec les informations du père ou de la
+                // mère déjà saisies, pour éviter de retaper deux fois les mêmes infos
+                // lorsque le tuteur légal est l'un des parents.
+                $('[data-copy-from]').on('click', function() {
+                    var source = $(this).data('copy-from');
+                    ['nom', 'prenom', 'contact', 'adresse', 'profession', 'situation'].forEach(function(field) {
+                        $('#tuteur-' + field).val($('#' + source + '-' + field).val());
+                    });
                 });
             });
         });

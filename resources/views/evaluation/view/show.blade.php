@@ -4,9 +4,16 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    Liste des notes: {{ $evaluation->intitule }}
-                </h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    @if ($evaluation->type === 'devoir' || $evaluation->type === 'composition')
+                        <x-back-button :fallback="route('evaluation.index', ['promotion' => $promotion, 'matiere' => $evaluation->cours->matiere, 'trimestre' => $trimestre])" class="btn btn-sm btn-secondary mr-3" />
+                    @else
+                        <x-back-button :fallback="route('interrogation.index', ['classe' => $evaluation->cours->classe, 'cours' => $evaluation->cours, 'trimestre' => $trimestre])" class="btn btn-sm btn-secondary mr-3" />
+                    @endif
+                    <h1 class="h3 my-2 mb-0">
+                        Liste des notes: {{ $evaluation->intitule }}
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">Evaluation</li>
@@ -103,11 +110,6 @@
                 @csrf
                 <div class="d-flex mx-0 mb-5 px-0 justify-content-between align-items-center">
                     <h3>Notes de la classe de {{ $evaluation->cours->classe->nom }}</h3>
-                    @if ($evaluation->type === 'devoir' || $evaluation->type === 'composition')
-                        <x-back-button :fallback="route('evaluation.index', ['promotion' => $promotion, 'matiere' => $evaluation->cours->matiere, 'trimestre' => $trimestre])" />
-                    @else
-                        <x-back-button :fallback="route('interrogation.index', ['classe' => $evaluation->cours->classe, 'cours' => $evaluation->cours, 'trimestre' => $trimestre])" />
-                    @endif
                 </div>
 
                 <div class="col-12 py-3">

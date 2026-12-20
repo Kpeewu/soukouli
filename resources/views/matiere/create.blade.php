@@ -4,9 +4,12 @@
     <div class="bg-body-light">
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-                <h1 class="flex-sm-fill h3 my-2">
-                    Ajouter une matière
-                </h1>
+                <div class="d-flex align-items-center flex-sm-fill">
+                    <x-back-button :fallback="route('matiere.index')" class="btn btn-sm btn-secondary mr-3" />
+                    <h1 class="h3 my-2 mb-0">
+                        Ajouter une matière
+                    </h1>
+                </div>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
                         <li class="breadcrumb-item">{{ $annee }}</li>
@@ -61,7 +64,6 @@
                 <p class="font-size-sm text-muted">
                     Ajoutez une nouvelle matière enseignée dans votre établissement.
                 </p>
-                <x-back-button :fallback="route('matiere.index')" />
                 <form action="{{ route('matiere.store') }}" method="post">
                     @csrf
                     <div class="col-12 py-3">
