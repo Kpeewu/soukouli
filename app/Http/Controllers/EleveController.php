@@ -147,8 +147,9 @@ class EleveController extends Controller
 
     public function edit(Eleve $eleve, Classe $classe)
     {
-        if (!Auth::user()->getSecretaireCycle() || !$this->canAccessEleve($eleve)) {
-            abort(403, 'Seuls les secrétaires de cycle peuvent modifier les informations d\'un élève.');
+        // Secrétaire de cycle (élèves de son cycle) ou secrétaire général (tous les cycles)
+        if (!Auth::user()->isSecretaire() || !$this->canAccessEleve($eleve)) {
+            abort(403, 'Seuls les secrétaires peuvent modifier les informations d\'un élève de leur cycle.');
         }
 
         $classeActuelle = $eleve->getClasseActuelle() ?? $classe;
@@ -169,8 +170,9 @@ class EleveController extends Controller
 
     public function update(Request $request, Eleve $eleve)
     {
-        if (!Auth::user()->getSecretaireCycle() || !$this->canAccessEleve($eleve)) {
-            abort(403, 'Seuls les secrétaires de cycle peuvent modifier les informations d\'un élève.');
+        // Secrétaire de cycle (élèves de son cycle) ou secrétaire général (tous les cycles)
+        if (!Auth::user()->isSecretaire() || !$this->canAccessEleve($eleve)) {
+            abort(403, 'Seuls les secrétaires peuvent modifier les informations d\'un élève de leur cycle.');
         }
 
         $url = url()->previous();

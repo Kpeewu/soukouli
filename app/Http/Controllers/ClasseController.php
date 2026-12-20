@@ -97,7 +97,7 @@ class ClasseController extends Controller
             'isProfesseur' => $user->isProfesseur(),
             'canValidatePassage' => $user->isDirecteur() && !$user->hasRole('directeur_general') && $this->canAccessClasse($classe),
             'canDeleteEleve' => $user->getSecretaireCycle() && $this->canAccessClasse($classe),
-            'canEditEleve' => $user->getSecretaireCycle() && $this->canAccessClasse($classe),
+            'canEditEleve' => $user->isSecretaire() && $this->canAccessClasse($classe),
             'canGenerateBulletin' => $user->isSecretaire() && $this->canAccessClasse($classe),
             'canGenerateCartes' => $user->isSecretaire() && $this->canAccessClasse($classe),
             'canGenerateAttestation' => ($user->isDirecteur() || $user->isSecretaire()) && $this->canAccessClasse($classe),
