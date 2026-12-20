@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ProfesseurController extends Controller
@@ -126,7 +127,7 @@ class ProfesseurController extends Controller
         ]);
 
         // Generer un username unique pour le compte utilisateur
-        $baseUsername = Str::lower(substr($request->prenom, 0, 1) . $request->nom);
+        $baseUsername = Str::lower(mb_substr($request->prenom, 0, 1) . $request->nom);
         $baseUsername = Str::ascii($baseUsername); // Supprimer les accents
         $baseUsername = preg_replace('/[^a-z0-9]/', '', $baseUsername); // Garder seulement lettres et chiffres
         $username = $baseUsername;
@@ -136,33 +137,68 @@ class ProfesseurController extends Controller
             $counter++;
         }
 
-        // Creer le compte utilisateur avec mot de passe par defaut "professeur"
-        $user = User::create([
-            'username' => $username,
-            'password' => 'professeur', // Le cast 'hashed' s'occupe du hashage
-        ]);
-        $user->assignRole('professeur');
+        // Mot de passe propre a chaque enseignant, affiche une seule fois apres le recrutement
+        $motDePasse = $this->genererMotDePasse();
 
         // Assigner automatiquement le cycle si c'est un directeur
         $userCycle = $this->getUserCycle();
         $cycleId = $userCycle ? $userCycle->id : $request->cycle_id;
 
-        $professeur = Professeur::create([
-            'nom' => $request->nom,
-            'prenom' => $request->prenom,
-            'contact' => $request->contact,
-            'sexe' => $request->sexe,
-            'matricule' => $request->matricule ?: null,
-            'date_embauche' => $request->date_embauche ?: null,
-            'user_id' => $user->id,
-            'cycle_id' => $cycleId,
-        ]);
+        $professeur = DB::transaction(function () use ($request, $username, $motDePasse, $cycleId) {
+            $user = User::create([
+                'username' => $username,
+                'password' => $motDePasse, // Le cast 'hashed' s'occupe du hashage
+                'nom' => $request->nom,
+                'prenom' => $request->prenom,
+                'telephone' => $request->contact,
+            ]);
+            $user->assignRole('professeur');
 
-        if ($request->filled('classe_ids')) {
-            Classe::whereIn('id', $request->classe_ids)->update(['professeur_id' => $professeur->id]);
+            $professeur = Professeur::create([
+                'nom' => $request->nom,
+                'prenom' => $request->prenom,
+                'contact' => $request->contact,
+                'sexe' => $request->sexe,
+                'matricule' => $request->matricule ?: null,
+                'date_embauche' => $request->date_embauche ?: null,
+                'user_id' => $user->id,
+                'cycle_id' => $cycleId,
+            ]);
+
+            if ($request->filled('classe_ids')) {
+                Classe::whereIn('id', $request->classe_ids)->update(['professeur_id' => $professeur->id]);
+            }
+
+            return $professeur;
+        });
+
+        return redirect()->to(route('professeur.index'))
+            ->with('notification', [
+                'type' => 'success',
+                'message' => "Enseignant {$professeur->prenom} {$professeur->nom} recruté. Son compte utilisateur a été créé.",
+            ])
+            ->with('identifiantsCompte', [
+                'nom' => $professeur->prenom . ' ' . $professeur->nom,
+                'username' => $username,
+                'password' => $motDePasse,
+                'note' => "Notez ce mot de passe et transmettez-le à l'enseignant : il ne sera plus affiché. Il pourra le changer depuis son profil.",
+            ]);
+    }
+
+    /**
+     * Mot de passe aleatoire lisible (sans caracteres ambigus comme 0/O, 1/l/I).
+     */
+    private function genererMotDePasse(int $longueur = 8): string
+    {
+        $alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        $max = strlen($alphabet) - 1;
+
+        $motDePasse = '';
+        for ($i = 0; $i < $longueur; $i++) {
+            $motDePasse .= $alphabet[random_int(0, $max)];
         }
 
-        return redirect()->to(route('professeur.index'))->with('notification', ['type' =>  'success', 'message' =>  "Enseignant recruté avec compte utilisateur (username: $username)"]);
+        return $motDePasse;
     }
 
     public function edit(Professeur $professeur)
@@ -202,6 +238,13 @@ class ProfesseurController extends Controller
                 'date_embauche' => $request->date_embauche ?: null,
             ]
         ));
+
+        // Garde le compte utilisateur aligné sur la fiche enseignant
+        $professeur->user?->update([
+            'nom' => $professeur->nom,
+            'prenom' => $professeur->prenom,
+            'telephone' => $professeur->contact,
+        ]);
 
         $classeIds = $request->input('classe_ids', []);
 

@@ -146,10 +146,17 @@ class EleveController extends Controller
 
         DB::commit();
 
-        return redirect()->route('classe.index', $classe)->with('notification', [
-            'type' => 'success',
-            'message' => "Nouvel élève inscrit. Compte élève : identifiant « {$user->username} », mot de passe « " . EleveCompteService::MOT_DE_PASSE_PAR_DEFAUT . ' »',
-        ]);
+        return redirect()->route('classe.index', $classe)
+            ->with('notification', [
+                'type' => 'success',
+                'message' => "Élève {$eleve->prenom} {$eleve->nom} inscrit. Son compte utilisateur a été créé.",
+            ])
+            ->with('identifiantsCompte', [
+                'nom' => $eleve->prenom . ' ' . $eleve->nom,
+                'username' => $user->username,
+                'password' => EleveCompteService::MOT_DE_PASSE_PAR_DEFAUT,
+                'note' => "Mot de passe par défaut : transmettez ces identifiants à l'élève, qui pourra changer son mot de passe depuis son profil.",
+            ]);
     }
 
     public function edit(Eleve $eleve, Classe $classe)

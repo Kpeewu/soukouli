@@ -23,6 +23,8 @@
 
         <!---- Copiez collez (il s'agit des alertes pour le retour d'actions)----->
 
+        <x-identifiants-compte />
+
         @if ($notification = Session::get('notification'))
             @if ($notification['type'] === 'success')
                 <div class="alert alert-success alert-dismissable" role="alert">
