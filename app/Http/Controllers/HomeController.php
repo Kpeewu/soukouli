@@ -6,16 +6,21 @@ use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\Cours;
 use App\Models\Cycle;
+use App\Models\DevoirMaison;
+use App\Models\DisponibiliteProfesseur;
 use App\Models\Eleve;
 use App\Models\Paiement;
 use App\Models\Professeur;
 use App\Models\Promotion;
+use App\Models\SeanceEmploiDuTemps;
 use App\Models\User;
 use App\Services\ComptabiliteService;
 use App\Services\SalaireService;
 use App\Support\RolePermissions;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
@@ -262,6 +267,76 @@ class HomeController extends Controller
             'totalEleves' => $totalEleves,
             'classes' => $classes,
             'coursParMatiere' => $coursParMatiere,
+        ] + $this->getPlanningSemaineProfesseur($cours);
+    }
+
+    /**
+     * Planning de la semaine d'un enseignant (lundi -> samedi) a partir de ses seances
+     * d'emploi du temps, avec les devoirs de maison a rendre chaque jour.
+     * Le dimanche, on affiche la semaine qui commence le lendemain.
+     */
+    private function getPlanningSemaineProfesseur(Collection $cours): array
+    {
+        $maintenant = now();
+        $lundi = $maintenant->isSunday()
+            ? today()->addDay()
+            : today()->startOfWeek(Carbon::MONDAY);
+        $samedi = $lundi->copy()->addDays(count(DisponibiliteProfesseur::JOURS) - 1);
+
+        $coursIds = $cours->pluck('id');
+
+        $seancesParJour = SeanceEmploiDuTemps::with('cours.classe', 'cours.matiere')
+            ->whereIn('cours_id', $coursIds)
+            ->get()
+            ->sortBy('heure_debut')
+            ->groupBy('jour');
+
+        $devoirsParDate = DevoirMaison::with('cours.classe', 'cours.matiere')
+            ->whereIn('cours_id', $coursIds)
+            ->entre($lundi, $samedi)
+            ->orderBy('date_limite')
+            ->get()
+            ->groupBy(fn ($d) => $d->date_limite->toDateString());
+
+        $minutesSemaine = 0;
+        $prochaineMarquee = false;
+
+        $planning = collect(DisponibiliteProfesseur::JOURS)->map(function ($jour, $i) use ($lundi, $maintenant, $seancesParJour, $devoirsParDate, &$minutesSemaine, &$prochaineMarquee) {
+            $date = $lundi->copy()->addDays($i);
+
+            $seances = $seancesParJour->get($jour, collect())->values()->map(function ($seance) use ($date, $maintenant, &$minutesSemaine, &$prochaineMarquee) {
+                $debut = $date->copy()->setTimeFromTimeString($seance->heure_debut);
+                $fin = $date->copy()->setTimeFromTimeString($seance->heure_fin);
+                $minutesSemaine += $debut->diffInMinutes($fin);
+
+                $statut = match (true) {
+                    $fin->lte($maintenant) => 'passee',
+                    $debut->lte($maintenant) => 'en_cours',
+                    default => 'a_venir',
+                };
+                // La premiere seance a venir de la semaine est signalee comme "prochaine"
+                if ($statut === 'a_venir' && !$prochaineMarquee) {
+                    $prochaineMarquee = true;
+                    $statut = 'prochaine';
+                }
+
+                return ['seance' => $seance, 'statut' => $statut];
+            });
+
+            return [
+                'jour' => $jour,
+                'date' => $date,
+                'seances' => $seances,
+                'devoirs' => $devoirsParDate->get($date->toDateString(), collect()),
+            ];
+        });
+
+        return [
+            'planningSemaine' => $planning,
+            'planningDebut' => $lundi,
+            'planningFin' => $samedi,
+            'planningHeures' => round($minutesSemaine / 60, 1),
+            'planningNbSeances' => $planning->sum(fn ($j) => $j['seances']->count()),
         ];
     }
 

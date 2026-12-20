@@ -479,6 +479,8 @@
                     </div>
                 </div>
 
+                @include('emploi_du_temps._planning_semaine')
+
                 {{-- Liste des cours --}}
                 <div class="block block-rounded">
                     <div class="block-header block-header-default">
