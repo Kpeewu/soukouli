@@ -52,4 +52,9 @@ class Cours extends Model
     {
         return $this->hasMany(SeanceEmploiDuTemps::class);
     }
+
+    public function devoirsMaison()
+    {
+        return $this->hasMany(DevoirMaison::class);
+    }
 }

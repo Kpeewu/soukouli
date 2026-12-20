@@ -88,6 +88,20 @@
                         </li>
                     @endif
 
+                    <li class="nav-main-heading">Devoirs de maison</li>
+                    <li class="nav-main-item">
+                        <a class="nav-main-link {{ request()->routeIs('devoir_maison.create') ? 'active' : '' }}" href="{{ route('devoir_maison.create') }}">
+                            <i class="nav-main-link-icon fa fa-plus-circle"></i>
+                            <span class="nav-main-link-name">Nouveau devoir de maison</span>
+                        </a>
+                    </li>
+                    <li class="nav-main-item">
+                        <a class="nav-main-link {{ request()->routeIs('devoir_maison.index', 'devoir_maison.edit') ? 'active' : '' }}" href="{{ route('devoir_maison.index') }}">
+                            <i class="nav-main-link-icon fa fa-book-open"></i>
+                            <span class="nav-main-link-name">Mes devoirs de maison</span>
+                        </a>
+                    </li>
+
                     <li class="nav-main-heading">Saisie des Notes</li>
 
                     <li class="nav-main-item">
@@ -130,6 +144,13 @@
                         <a class="nav-main-link {{ request()->routeIs('espace-eleve.notes') ? 'active' : '' }}" href="{{ route('espace-eleve.notes') }}">
                             <i class="nav-main-link-icon si si-note"></i>
                             <span class="nav-main-link-name">Mes notes</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-main-item">
+                        <a class="nav-main-link {{ request()->routeIs('espace-eleve.devoirs-maison') ? 'active' : '' }}" href="{{ route('espace-eleve.devoirs-maison') }}">
+                            <i class="nav-main-link-icon fa fa-book-open"></i>
+                            <span class="nav-main-link-name">Mes devoirs de maison</span>
                         </a>
                     </li>
 

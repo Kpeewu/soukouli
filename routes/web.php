@@ -10,6 +10,7 @@ use App\Http\Controllers\CycleController;
 use App\Http\Controllers\EleveController;
 use App\Http\Controllers\EmploiDuTempsController;
 use App\Http\Controllers\EspaceEleveController;
+use App\Http\Controllers\DevoirMaisonController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\GrilleHoraireNiveauController;
 use App\Http\Controllers\HomeController;
@@ -92,6 +93,20 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
         Route::get('/emploi-du-temps', 'emploiDuTemps')->name('emploi-du-temps');
         Route::get('/mes-notes', 'notes')->name('notes');
         Route::get('/bulletin/{trimestre}', 'bulletin')->name('bulletin');
+        Route::get('/devoirs-maison', 'devoirsMaison')->name('devoirs-maison');
+    });
+    Route::get('/espace-eleve/devoirs-maison/{devoirMaison}/fichier', [DevoirMaisonController::class, 'fichier'])
+        ->name('espace-eleve.devoir-fichier');
+
+    // Devoirs de maison (enseignant, ou secretaire du cycle)
+    Route::controller(DevoirMaisonController::class)->middleware('deny.admin')->prefix('devoirs-maison')->name('devoir_maison.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nouveau', 'create')->name('create');
+        Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+        Route::get('/{devoirMaison}/modifier', 'edit')->name('edit');
+        Route::put('/{devoirMaison}', 'update')->name('update');
+        Route::delete('/{devoirMaison}', 'destroy')->name('destroy');
+        Route::get('/{devoirMaison}/fichier', 'fichier')->name('fichier');
     });
 
     // Profil de l'utilisateur connecte

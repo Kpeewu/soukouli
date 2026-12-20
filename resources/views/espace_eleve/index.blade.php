@@ -112,6 +112,31 @@
             </div>
         </div>
 
+        {{-- Devoirs de maison à rendre cette semaine --}}
+        <div class="block block-rounded" id="devoirs-semaine">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">
+                    <i class="fa fa-book-open mr-1 text-primary"></i> Devoirs à rendre cette semaine
+                    <small class="text-muted ml-1">jusqu'au {{ $finSemaine->translatedFormat('l d F') }}</small>
+                </h3>
+                @if ($devoirsSemaine->isNotEmpty())
+                    <div class="block-options">
+                        <span class="badge badge-pill badge-primary">{{ $devoirsSemaine->count() }}</span>
+                    </div>
+                @endif
+            </div>
+            <div class="block-content pb-3">
+                @forelse ($devoirsSemaine as $devoir)
+                    @include('espace_eleve._devoir_maison', ['devoir' => $devoir])
+                @empty
+                    <p class="text-muted mb-0"><i class="fa fa-check mr-1 text-success"></i> Aucun devoir à rendre cette semaine.</p>
+                @endforelse
+                <a href="{{ route('espace-eleve.devoirs-maison') }}" class="btn btn-sm btn-alt-primary mt-3">
+                    <i class="fa fa-list mr-1"></i> Tous mes devoirs de maison
+                </a>
+            </div>
+        </div>
+
         {{-- Bulletins --}}
         <div class="block block-rounded" id="mes-bulletins">
             <div class="block-header block-header-default">

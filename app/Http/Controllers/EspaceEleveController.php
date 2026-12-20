@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Classe;
+use App\Models\DevoirMaison;
 use App\Models\DisponibiliteProfesseur;
 use App\Models\Eleve;
 use App\Models\Note;
@@ -38,9 +39,23 @@ class EspaceEleveController extends Controller
         return $classe?->promotion?->trimestres->sortBy('id')->values() ?? collect();
     }
 
+    /** Devoirs de maison des cours de la classe (requête vide sans classe). */
+    private function devoirsMaisonQuery(?Classe $classe)
+    {
+        return DevoirMaison::with('cours.matiere', 'cours.professeur')
+            ->whereHas('cours', fn ($q) => $q->where('classe_id', $classe?->id ?? 0))
+            ->orderBy('date_limite')
+            ->orderBy('id');
+    }
+
     public function index(EmploiDuTempsLectureService $lecture)
     {
         [$eleve, $classe] = $this->eleveConnecte();
+
+        // Semaine en cours jusqu'au dimanche ; le week-end, on regarde la semaine suivante.
+        $debutSemaine = today();
+        $finSemaine = $debutSemaine->isWeekend() ? $debutSemaine->copy()->addDays(7) : $debutSemaine->copy()->endOfWeek();
+        $devoirsSemaine = $this->devoirsMaisonQuery($classe)->entre($debutSemaine, $finSemaine)->get();
 
         $prochaine = $classe ? $lecture->prochaineSeance($classe) : null;
         $soldeRestant = $classe ? max(0, $eleve->getSoldeRestant()) : 0;
@@ -54,6 +69,26 @@ class EspaceEleveController extends Controller
             'totalPaye' => $classe ? $eleve->getTotalPaye() : 0,
             'soldeRestant' => $soldeRestant,
             'bulletinsDisponibles' => $soldeRestant <= 0,
+            'devoirsSemaine' => $devoirsSemaine,
+            'finSemaine' => $finSemaine,
+        ]);
+    }
+
+    public function devoirsMaison()
+    {
+        [$eleve, $classe] = $this->eleveConnecte();
+
+        $devoirs = $this->devoirsMaisonQuery($classe)
+            ->whereDate('date_limite', '>=', today()->subDays(30))
+            ->get();
+
+        [$aVenir, $passes] = $devoirs->partition(fn ($d) => $d->date_limite->gte(today()));
+
+        return view('espace_eleve.devoirs_maison', [
+            'eleve' => $eleve,
+            'classe' => $classe,
+            'aVenirParDate' => $aVenir->groupBy(fn ($d) => $d->date_limite->toDateString()),
+            'passes' => $passes->sortByDesc('date_limite')->values(),
         ]);
     }
 
