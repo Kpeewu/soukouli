@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Setting;
+use App\Services\Notifications\Notifiers\AssiduiteNotifier;
 use App\Services\SettingsService;
 use Illuminate\Http\Request;
 
@@ -55,6 +56,7 @@ class SettingsController extends Controller
             'login_background' => 'nullable|image|mimes:png,jpg,jpeg|max:4096',
             'dg_signature' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
             'school_cachet' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            'notif_seuil_absences_heures' => 'nullable|integer|min:0|max:500',
         ]);
 
         // Mettre a jour les parametres textuels
@@ -81,6 +83,16 @@ class SettingsController extends Controller
 
                 Setting::set($key, $request->input($key), $type, $group);
             }
+        }
+
+        // Seuil d'alerte d'absences des notifications (cas C4)
+        if ($request->filled('notif_seuil_absences_heures')) {
+            Setting::set(
+                AssiduiteNotifier::SETTING_SEUIL_ABSENCES,
+                (string) (int) $request->input('notif_seuil_absences_heures'),
+                'integer',
+                'notifications'
+            );
         }
 
         // Gerer l'upload du logo

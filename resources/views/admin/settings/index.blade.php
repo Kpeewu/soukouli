@@ -49,6 +49,11 @@
                         </a>
                     </li>
                 @endif
+                <li class="nav-item">
+                    <a class="nav-link" href="#tab-notifications" data-toggle="tab" role="tab">
+                        <i class="fa fa-bell mr-1"></i> Notifications
+                    </a>
+                </li>
             </ul>
 
             <div class="tab-content">
@@ -415,6 +420,42 @@
                         </div>
                     </div>
                 @endif
+
+                {{-- Notifications automatiques --}}
+                <div class="tab-pane" id="tab-notifications" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="block block-rounded">
+                                <div class="block-header block-header-default">
+                                    <h3 class="block-title">
+                                        <i class="fa fa-user-clock mr-2"></i>Assiduité
+                                    </h3>
+                                </div>
+                                <div class="block-content pb-3">
+                                    <div class="form-group">
+                                        <label for="notif_seuil_absences_heures">Seuil d'alerte d'absences (heures par année)</label>
+                                        <div class="input-group" style="max-width: 220px;">
+                                            <input type="number" min="0" max="500" step="1"
+                                                   class="form-control @error('notif_seuil_absences_heures') is-invalid @enderror"
+                                                   id="notif_seuil_absences_heures" name="notif_seuil_absences_heures"
+                                                   value="{{ old('notif_seuil_absences_heures', $settings['notif_seuil_absences_heures'] ?? \App\Services\Notifications\Notifiers\AssiduiteNotifier::SEUIL_ABSENCES_DEFAUT) }}">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">h</span>
+                                            </div>
+                                        </div>
+                                        @error('notif_seuil_absences_heures')
+                                            <div class="text-danger font-size-sm mt-1">{{ $message }}</div>
+                                        @enderror
+                                        <small class="form-text text-muted">
+                                            Au-delà de ce cumul d'heures d'absence sur l'année, l'élève, les surveillants et la
+                                            direction du cycle sont prévenus (une seule fois par année). 0 = alerte désactivée.
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {{-- Boutons d'action --}}

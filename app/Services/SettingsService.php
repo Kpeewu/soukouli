@@ -244,6 +244,7 @@ class SettingsService
             'system_name' => ['value' => 'Soukouli', 'type' => 'string', 'group' => 'general'],
             'system_version' => ['value' => '1.2.0-alpha', 'type' => 'string', 'group' => 'general'],
             'regime_fiscal_applique' => ['value' => true, 'type' => 'boolean', 'group' => 'fiscal'],
+            'notif_seuil_absences_heures' => ['value' => '10', 'type' => 'integer', 'group' => 'notifications'],
         ];
     }
 
