@@ -258,6 +258,113 @@ class EleveController extends Controller
         return redirect()->to($url)->with('notification', ['type' => 'success', 'message' => 'Elève supprimé']);
     }
 
+    /**
+     * Directeur ou secrétaire ayant accès à la classe.
+     */
+    private function authorizeChangementClasse(Classe $classe): void
+    {
+        $user = Auth::user();
+        if (!$user->isDirecteur() && !$user->isSecretaire()) {
+            abort(403, 'Seuls le directeur et le secrétaire peuvent changer des élèves de classe ou de série.');
+        }
+        $this->authorizeAccessClasse($classe);
+    }
+
+    /**
+     * Élèves sélectionnés (ids séparés par des virgules) dont la classe actuelle
+     * est bien la classe source.
+     */
+    private function elevesSelectionnes(string $ids, Classe $classe)
+    {
+        $ids = array_filter(array_map('intval', explode(',', $ids)));
+
+        return Eleve::whereIn('id', $ids)->get()
+            ->filter(fn (Eleve $eleve) => optional($eleve->getClasseActuelle())->id === $classe->id);
+    }
+
+    public function changerClasseMultiple(Request $request, Classe $classe)
+    {
+        $this->authorizeChangementClasse($classe);
+
+        $request->validate([
+            'eleves' => 'required|string',
+            'classe_cible_id' => 'required|integer|exists:classes,id',
+        ]);
+
+        $classeCible = Classe::findOrFail($request->classe_cible_id);
+        $this->authorizeAccessClasse($classeCible);
+
+        if ($classeCible->promotion_id !== $classe->promotion_id || $classeCible->id === $classe->id) {
+            return back()->with('notification', ['type' => 'danger', 'message' => 'La classe de destination doit être une autre classe du même niveau et de la même série.']);
+        }
+
+        $eleves = $this->elevesSelectionnes($request->eleves, $classe);
+        if ($eleves->isEmpty()) {
+            return back()->with('notification', ['type' => 'warning', 'message' => 'Aucun élève valide sélectionné.']);
+        }
+
+        $notesReportees = 0;
+        DB::transaction(function () use ($eleves, $classe, $classeCible, &$notesReportees) {
+            foreach ($eleves as $eleve) {
+                $resultat = $this->transfertService->changerClasse($eleve, $classe, $classeCible);
+                $notesReportees += $resultat['notes_reportees'];
+            }
+        });
+
+        return redirect()->route('classe.index', $classe)->with('notification', [
+            'type' => 'success',
+            'message' => $eleves->count() . ' élève(s) transféré(s) en ' . $classeCible->nom
+                . ' (' . $notesReportees . ' note(s) de devoir/composition reportée(s))',
+        ]);
+    }
+
+    public function changerSerieMultiple(Request $request, Classe $classe)
+    {
+        $this->authorizeChangementClasse($classe);
+
+        $request->validate([
+            'eleves' => 'required|string',
+            'classe_cible_id' => 'required|integer|exists:classes,id',
+            'notes' => 'required|in:migrer,abandonner',
+        ]);
+
+        $classeCible = Classe::with('promotion')->findOrFail($request->classe_cible_id);
+        $this->authorizeAccessClasse($classeCible);
+
+        $eleves = $this->elevesSelectionnes($request->eleves, $classe);
+        if ($eleves->isEmpty()) {
+            return back()->with('notification', ['type' => 'warning', 'message' => 'Aucun élève valide sélectionné.']);
+        }
+
+        $migrerNotes = $request->notes === 'migrer';
+        $notesReportees = 0;
+        $notesIgnorees = 0;
+
+        try {
+            DB::transaction(function () use ($eleves, $classe, $classeCible, $migrerNotes, &$notesReportees, &$notesIgnorees) {
+                foreach ($eleves as $eleve) {
+                    $resultat = $this->transfertService->changerSerie($eleve, $classe, $classeCible, $migrerNotes);
+                    $notesReportees += $resultat['notes_reportees'];
+                    $notesIgnorees += $resultat['notes_ignorees'];
+                }
+            });
+        } catch (InvalidArgumentException $e) {
+            return back()->with('notification', ['type' => 'danger', 'message' => $e->getMessage()]);
+        }
+
+        $message = $eleves->count() . ' élève(s) transféré(s) en ' . $classeCible->nom . '. ';
+        if ($migrerNotes) {
+            $message .= $notesReportees . ' note(s) migrée(s)';
+            if ($notesIgnorees > 0) {
+                $message .= ', ' . $notesIgnorees . ' note(s) non migrée(s) (matières absentes de la nouvelle série)';
+            }
+        } else {
+            $message .= 'Les notes de l\'ancienne série n\'ont pas été migrées.';
+        }
+
+        return redirect()->route('classe.index', $classe)->with('notification', ['type' => 'success', 'message' => $message]);
+    }
+
     public function passageAnneeSup(Request $request, Classe $classe)
     {
         $user = $request->user();

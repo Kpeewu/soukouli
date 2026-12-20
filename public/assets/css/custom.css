@@ -13,3 +13,43 @@
     gap: .4rem;
 }
 
+
+/* ------------------------------------------------------------------
+ * Tableaux : style sobre et épuré
+ * .table-app       : tableaux de liste (sans bordures verticales ni rayures)
+ * .table-app-grid  : grilles / saisies (bordures conservées, en-tête discret)
+ * ------------------------------------------------------------------ */
+
+.table-app thead th,
+.table-app-grid thead th {
+    font-size: .75rem;
+    letter-spacing: .05em;
+    color: #6c757d;
+    vertical-align: middle;
+}
+
+.table-app thead th {
+    border-top: 0;
+}
+
+.table-app td {
+    padding-top: .5rem;
+    padding-bottom: .5rem;
+}
+
+.table-app input[type="checkbox"]:not(.custom-control-input),
+.table-app-grid input[type="checkbox"]:not(.custom-control-input) {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    vertical-align: middle;
+    cursor: pointer;
+    accent-color: #5179d6;
+}
+
+.table-app .table-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+}

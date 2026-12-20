@@ -63,6 +63,33 @@ class ClasseController extends Controller
 
         $eleves = $classe->eleves;
 
+        $canChangerClasse = !$user->isProfesseur()
+            && ($user->isDirecteur() || $user->isSecretaire())
+            && $this->canAccessClasse($classe);
+
+        $classesMemePromotion = collect();
+        $classesAutresSeries = collect();
+
+        if ($canChangerClasse) {
+            $promotion = $classe->promotion;
+
+            $classesMemePromotion = Classe::where('promotion_id', $promotion->id)
+                ->where('id', '!=', $classe->id)
+                ->orderBy('nom')
+                ->get();
+
+            // Autres series du meme niveau (meme annee, meme cycle), groupees par libelle
+            $classesAutresSeries = Promotion::with(['specialisation', 'classes' => fn ($q) => $q->orderBy('nom')])
+                ->where('annee_scolaire_id', $promotion->annee_scolaire_id)
+                ->where('cycle_id', $promotion->cycle_id)
+                ->where('nom', $promotion->nom)
+                ->where('id', '!=', $promotion->id)
+                ->get()
+                ->filter(fn ($p) => $p->classes->isNotEmpty())
+                ->sortBy('libelleComplet')
+                ->mapWithKeys(fn ($p) => [$p->libelleComplet => $p->classes]);
+        }
+
         $data = [
             'classe' => $classe,
             'eleves' => $eleves->sortBy('nom'),
@@ -74,6 +101,9 @@ class ClasseController extends Controller
             'canGenerateBulletin' => $user->isSecretaire() && $this->canAccessClasse($classe),
             'canGenerateCartes' => $user->isSecretaire() && $this->canAccessClasse($classe),
             'canGenerateAttestation' => ($user->isDirecteur() || $user->isSecretaire()) && $this->canAccessClasse($classe),
+            'canChangerClasse' => $canChangerClasse,
+            'classesMemePromotion' => $classesMemePromotion,
+            'classesAutresSeries' => $classesAutresSeries,
         ];
 
         return view('classe.index', $data);

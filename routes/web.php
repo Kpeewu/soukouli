@@ -354,6 +354,8 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
             Route::get('/modifier-informations/{eleve}/classe/{classe}', 'edit')->name('eleve.edit');
             Route::post('/modifier-informations/{eleve}', 'update')->name('eleve.update');
             Route::post('/passage-année-supérieure/{classe}', 'passageAnneeSup')->name('eleve.passage');
+            Route::post('/changer-de-classe/{classe}', 'changerClasseMultiple')->name('eleves.changerClasse');
+            Route::post('/changer-de-serie/{classe}', 'changerSerieMultiple')->name('eleves.changerSerie');
             Route::get('/details/{eleve}', 'show')->name('eleve.show');
             Route::delete('/supprimer/{eleve}', 'destroy')->name('eleve.destroy');
             Route::get('/export-eleves/classe/{classe}', 'export')->name('eleves.export');

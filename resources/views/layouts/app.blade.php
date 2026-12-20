@@ -24,6 +24,7 @@
 
     <link rel="stylesheet" href="{{ asset('assets/js/plugins/toastr/toastr.min.css') }}">
     <link rel="stylesheet" id="css-main" href="{{ asset('assets/css/oneui.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}?v={{ filemtime(public_path('assets/css/custom.css')) }}">
     <link rel="stylesheet"
         href="{{ asset('assets/js/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css') }}">
     <link rel="stylesheet"
@@ -108,53 +109,52 @@
         })
 
 
-        let listeEleves = document.querySelector('#listeEleves')
-        let passageBouton = document.querySelector('#passage-button')
+        // Sélection d'élèves dans la liste d'une classe (passage, changement de classe / de série).
+        // Les ids sont conservés dans un Set pour survivre à la pagination DataTables.
+        const elevesSelectionnes = new Set()
 
-        $('#classe-list').on('change', '#passage', function() {
-            if (this.checked === true) {
+        function majSelectionEleves() {
+            const valeur = Array.from(elevesSelectionnes).join(',')
+            document.querySelectorAll('.eleves-selection').forEach(input => input.value = valeur)
+            document.querySelectorAll('.nb-eleves-selection').forEach(el => el.textContent = elevesSelectionnes.size)
+            document.querySelectorAll('.selection-requise').forEach(btn => btn.disabled = elevesSelectionnes.size === 0)
+        }
 
-
-
-                // récuprération de l'ensemble des id 
-                var currentValue = listeEleves.value
-                // si il n'y a aucun id alors on crée un tableau vide sinon 
-                // on crée un nouveau tbleau en séparant chaque id en utilisant les virgules
-                var valueArray = currentValue ? currentValue.split(',') : []
-                // puis on ajoute la valeur du checkbox au tableau
-                valueArray.push(this.value)
-                // ensuite on converti le tableau en chaine en mettant entre chacun 
-                // de ses éléments une virgule
-                var updatedValue = valueArray.join(',')
-                // puis on passe la nouvelle valeur à l'input
-                listeEleves.value = updatedValue
-
-                if (valueArray.length > 0) {
-                    passageBouton.disabled = false
-                }
-
+        $('#classe-list').on('change', '.eleve-select', function() {
+            if (this.checked) {
+                elevesSelectionnes.add(this.value)
             } else {
-                // si il est déselectionné
-
-                // on récupère la valeur actuelle de l'input
-                var currentValue = listeEleves.value
-                // on convertit la chaine en tableau en séparant via les virgules
-                var valueArray = currentValue.split(',')
-                // puis on récupère l'index de la valeur dans le tableau
-                index = valueArray.indexOf(this.value)
-                // ensuite on supprime l'id positionné à l'index défini
-                valueArray.splice(index, 1)
-                // on reconvertit le tableau en chaine en mettant entre chaque id un virgule
-                var updatedValue = valueArray.join(',')
-                // puis on passe la nouvelle valeur à l'input
-                listeEleves.value = updatedValue
-
-                if (valueArray.length === 0) {
-                    passageBouton.disabled = true
-                }
+                elevesSelectionnes.delete(this.value)
             }
+            majSelectionEleves()
+        })
 
-        });
+        $('#classe-list').on('change', '#eleve-select-all', function() {
+            const coche = this.checked
+            const table = $.fn.dataTable && $.fn.dataTable.isDataTable('#classe-list') ? $('#classe-list').DataTable() : null
+            const cases = table ? table.$('.eleve-select') : $('#classe-list .eleve-select')
+            cases.each(function() {
+                this.checked = coche
+                if (coche) {
+                    elevesSelectionnes.add(this.value)
+                } else {
+                    elevesSelectionnes.delete(this.value)
+                }
+            })
+            majSelectionEleves()
+        })
+
+        // Changement de série : avertissement si les notes sont abandonnées
+        $('#changerSerieForm input[name="notes"]').on('change', function() {
+            $('#alerteAbandonNotes').toggleClass('d-none', this.value !== 'abandonner')
+        })
+
+        $('#changerSerieForm').on('submit', function(e) {
+            if ($(this).find('input[name="notes"]:checked').val() === 'abandonner'
+                && !confirm("Les élèves sélectionnés n'auront aucune note dans les trimestres déjà effectués dans leur nouvelle série. Confirmer le changement de série sans migrer les notes ?")) {
+                e.preventDefault()
+            }
+        })
     </script>
 
 

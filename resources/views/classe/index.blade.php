@@ -65,18 +65,134 @@
                 @if($canValidatePassage)
                     <form action="{{ route('eleve.passage', $classe) }}" method="post">
                         @csrf
-                        <input type="text" id="listeEleves" name="eleves" hidden />
-                        <button id="passage-button" class="btn btn-secondary mr-1" disabled>
+                        <input type="text" id="listeEleves" class="eleves-selection" name="eleves" hidden />
+                        <button id="passage-button" class="btn btn-sm btn-alt-secondary text-nowrap mr-1 selection-requise" disabled>
                             Valider le passage
                         </button>
                     </form>
                 @endif
 
+                @if($canChangerClasse && $classesMemePromotion->isNotEmpty())
+                    <button type="button" class="btn btn-sm btn-alt-primary text-nowrap mr-1 selection-requise" data-toggle="modal"
+                        data-target="#changerClasseModal" disabled>
+                        <i class="fa fa-exchange-alt mr-1"></i> Changer de classe
+                    </button>
+
+                    <div class="modal fade" id="changerClasseModal" tabindex="-1" role="dialog"
+                        aria-labelledby="changerClasseModalLabel">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <form action="{{ route('eleves.changerClasse', $classe) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" class="eleves-selection" name="eleves" />
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="changerClasseModalLabel">Changer de classe</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong class="nb-eleves-selection">0</strong> élève(s) sélectionné(s).</p>
+                                        <div class="form-group">
+                                            <label for="classeCibleClasse">Nouvelle classe</label>
+                                            <select class="form-control" id="classeCibleClasse" name="classe_cible_id" required>
+                                                <option value="" disabled selected>Choisir une classe</option>
+                                                @foreach ($classesMemePromotion as $classeCible)
+                                                    <option value="{{ $classeCible->id }}">{{ $classeCible->nom }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <p class="text-muted font-size-sm mb-0">
+                                            Les notes de devoir et de composition sont reportées dans la nouvelle classe.
+                                        </p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                                        <button type="submit" class="btn btn-primary">Valider</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                @if($canChangerClasse && $classesAutresSeries->isNotEmpty())
+                    <button type="button" class="btn btn-sm btn-alt-primary text-nowrap mr-1 selection-requise" data-toggle="modal"
+                        data-target="#changerSerieModal" disabled>
+                        <i class="fa fa-code-branch mr-1"></i> Changer de série
+                    </button>
+
+                    <div class="modal fade" id="changerSerieModal" tabindex="-1" role="dialog"
+                        aria-labelledby="changerSerieModalLabel">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <form action="{{ route('eleves.changerSerie', $classe) }}" method="POST"
+                                    id="changerSerieForm">
+                                    @csrf
+                                    <input type="hidden" class="eleves-selection" name="eleves" />
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="changerSerieModalLabel">Changer de série</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong class="nb-eleves-selection">0</strong> élève(s) sélectionné(s).</p>
+                                        <div class="form-group">
+                                            <label for="classeCibleSerie">Nouvelle classe</label>
+                                            <select class="form-control" id="classeCibleSerie" name="classe_cible_id" required>
+                                                <option value="" disabled selected>Choisir une classe</option>
+                                                @foreach ($classesAutresSeries as $serie => $classesSerie)
+                                                    <optgroup label="{{ $serie }}">
+                                                        @foreach ($classesSerie as $classeCible)
+                                                            <option value="{{ $classeCible->id }}">{{ $classeCible->nom }}</option>
+                                                        @endforeach
+                                                    </optgroup>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        <label>Notes déjà obtenues</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="notes" id="notesMigrer"
+                                                value="migrer" required>
+                                            <label class="form-check-label" for="notesMigrer">
+                                                Migrer les notes vers la nouvelle série
+                                            </label>
+                                            <small class="form-text text-muted">
+                                                Les notes des matières absentes de la nouvelle série ne pourront pas être migrées.
+                                            </small>
+                                        </div>
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input" type="radio" name="notes" id="notesAbandonner"
+                                                value="abandonner" required>
+                                            <label class="form-check-label" for="notesAbandonner">
+                                                Abandonner les notes
+                                            </label>
+                                        </div>
+
+                                        <div class="alert alert-danger mt-3 mb-0 d-none" id="alerteAbandonNotes">
+                                            <i class="fa fa-exclamation-triangle mr-1"></i>
+                                            Les élèves sélectionnés n'auront <strong>aucune note</strong> dans les
+                                            trimestres déjà effectués dans leur nouvelle série. Leurs notes restent
+                                            consultables dans l'ancienne série mais ne compteront plus dans leurs moyennes.
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                                        <button type="submit" class="btn btn-warning">Valider</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
 
                 @unless($isProfesseur)
-                    <button type="button" class="btn btn-success mr-1" data-toggle="modal"
+                    <button type="button" class="btn btn-sm btn-alt-secondary text-nowrap mr-1" data-toggle="modal"
                         data-target="#exportFormatModal">
-                        <i class="fa fa-file-excel mr-1"></i> Exporter élèves
+                        <i class="fa fa-file-export mr-1"></i> Exporter
                     </button>
 
                     <div class="modal fade" id="exportFormatModal" tabindex="-1" role="dialog"
@@ -128,9 +244,9 @@
 
 
                 <div class="dropdown">
-                    <button type="button" class="btn btn-success dropdown-toggle" id="dropdown-default-primary"
+                    <button type="button" class="btn btn-sm btn-alt-secondary text-nowrap dropdown-toggle" id="dropdown-default-primary"
                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="si si-printer"></i> Imprimer
+                        <i class="si si-printer mr-1"></i> Imprimer
                     </button>
                     <div class="dropdown-menu font-size-sm" aria-labelledby="dropdown-default-primary">
 
@@ -189,21 +305,24 @@
             <div class="block-content">
                 <div class="table-responsive">
                     <table id="classe-list"
-                        class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                        class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
-                                <th style="width: 80px;">N°</th>
-                                @if($canValidatePassage)
-                                    <th></th>
+                                <th class="text-center" style="width: 60px;">N°</th>
+                                @if($canValidatePassage || $canChangerClasse)
+                                    <th class="text-center" style="width: 40px;" data-orderable="false">
+                                        <input type="checkbox" id="eleve-select-all"
+                                            title="Tout sélectionner" onclick="event.stopPropagation()">
+                                    </th>
                                 @endif
-                                <th class="text-center" style="width: 150px;">Photo</th>
-                                <th class="text-center">Nom Prénom</th>
-                                <th class="text-center" style="width: 200px;">Date Naissance</th>
+                                <th class="text-center" style="width: 70px;" data-orderable="false">Photo</th>
+                                <th>Nom Prénom</th>
+                                <th class="text-center" style="width: 180px;">Date de naissance</th>
                                 @unless($isProfesseur)
-                                    <th class="text-center" style="width: 150px;" class="text-center">Actions</th>
+                                    <th class="text-center" style="width: 90px;" data-orderable="false">Actions</th>
                                 @endunless
                                 @if($canDeleteEleve)
-                                    <th class="text-center" style="width: 50px;">Suppression</th>
+                                    <th class="text-center" style="width: 90px;" data-orderable="false">Supprimer</th>
                                 @endif
                             </tr>
                         </thead>
@@ -217,33 +336,26 @@
                                         $profil = public_path('/storage/' . $eleve->profil);
                                     @endphp
                                     <tr>
-                                        <td class="text-center text-primary" style="font-weight: 700;">
-                                            {{ $i++ }}
-                                        </td>
-                                        @if($canValidatePassage)
+                                        <td class="text-center text-muted">{{ $i++ }}</td>
+                                        @if($canValidatePassage || $canChangerClasse)
                                             <td class="text-center">
-                                                <input type="checkbox" class="form-control form-control-alt form-control-sm"
-                                                    name="" id="passage" value="{{ $eleve->id }}">
+                                                <input type="checkbox" class="eleve-select"
+                                                    value="{{ $eleve->id }}">
                                             </td>
                                         @endif
-                                        <td class="text-center d-flex justify-content-center">
-                                            <div
-                                                style="height: 70px; width: 70px; border-radius: 100px; overflow: hidden;">
-                                                <img style="width: 100%;"
-                                                    @if (!empty($eleve->profil) && is_file($profil)) src="{{ asset('storage/' . $eleve->profil) }}" @else src="{{ asset('assets/media/avatars/avatar1.jpg') }}" @endif
-                                                    alt="" />
-                                            </div>
+                                        <td class="text-center">
+                                            <img class="table-avatar"
+                                                @if (!empty($eleve->profil) && is_file($profil)) src="{{ asset('storage/' . $eleve->profil) }}" @else src="{{ asset('assets/media/avatars/avatar1.jpg') }}" @endif
+                                                alt="" />
                                         </td>
-                                        <td class="text-center text-primary fw-bolder" style="font-weight: 700">
-                                            {{ $eleve->nom }}
-                                            {{ $eleve->prenom }}</td>
-                                        <td class="text-center">{{ $eleve->date_naissance }}</td>
+                                        <td class="font-w600">{{ $eleve->nom }} {{ $eleve->prenom }}</td>
+                                        <td class="text-center text-muted">{{ $eleve->date_naissance }}</td>
 
 
                                         @unless($isProfesseur)
                                             <td class="text-center">
                                                 <div class="dropdown">
-                                                    <button type="button" class="btn btn-secondary dropdown-toggle"
+                                                    <button type="button" class="btn btn-sm btn-alt-secondary dropdown-toggle"
                                                         id="dropdown-default-primary" data-toggle="dropdown"
                                                         aria-haspopup="true" aria-expanded="false">
                                                         <i class="fa fa-bars"></i>
@@ -322,7 +434,7 @@
 
                                         @if($canDeleteEleve)
                                             <td class="text-center">
-                                                <x-action-button :action="route('eleve.destroy', $eleve)"
+                                                <x-action-button :action="route('eleve.destroy', $eleve)" 
                                                     confirm="Voulez vous supprimer l'élève ?" />
                                             </td>
                                         @endif
