@@ -36,10 +36,10 @@ class CronScheduleController extends Controller
     {
         $validated = $request->validate([
             'enabled' => 'nullable|boolean',
-            'month' => 'required|integer|between:1,12',
+            'month' => 'nullable|integer|between:1,12',
         ]);
 
-        $this->cronScheduleService->updateConfig($key, (bool) ($validated['enabled'] ?? false), (int) $validated['month']);
+        $this->cronScheduleService->updateConfig($key, (bool) ($validated['enabled'] ?? false), isset($validated['month']) ? (int) $validated['month'] : null);
 
         return redirect()->route('crons.index')
             ->with('notification', ['type' => 'success', 'message' => 'Configuration mise a jour avec succes.']);

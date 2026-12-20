@@ -64,6 +64,17 @@
         <div class="block block-rounded">
             <div class="block-header">
                 <h3 class="block-title">Liste des evaluations de {{ $promotion->libelleComplet }} en {{ $matiere->intitule }}</h3>
+                @if (auth()->user()->getSecretaireCycle())
+                    <div class="block-options">
+                        <form action="{{ route('evaluation.relancer-retards') }}" method="POST" class="d-inline"
+                            onsubmit="return confirm('Relancer tous les professeurs du cycle ayant des notes à renseigner sur des évaluations passées ?')">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-alt-warning">
+                                <i class="fa fa-bullhorn mr-1"></i> Relancer tous les professeurs en retard
+                            </button>
+                        </form>
+                    </div>
+                @endif
             </div>
             <div class="block-content">
                 <p class="font-size-sm text-muted">
@@ -79,6 +90,9 @@
                                 <th class="text-center" style="width: 200px;">Date de l'examen</th>
                                 <th class="text-center" style="width: 175px;">Classe</th>
                                 <th class="text-center">Voir détails</th>
+                                @if(auth()->user()->getSecretaireCycle())
+                                    <th class="text-center" data-orderable="false">Notes à renseigner</th>
+                                @endif
                                 @if(auth()->user()->getSecretaireCycle())
                                     <th class="text-center" style="width: 50px;" data-orderable="false">Suppression</th>
                                 @endif
@@ -97,6 +111,22 @@
                                                 href="{{ route('evaluation.show', ['evaluation' => $evaluation, 'trimestre' => $trimestre, 'promotion' => $promotion]) }}"><i
                                                     class="si si-eye"></i> Détails</a>
                                         </td>
+                                        @if(auth()->user()->getSecretaireCycle())
+                                            @php($manquantes = $evaluation->notes->where('valeur', 0)->count())
+                                            <td class="text-center">
+                                                @if ($manquantes > 0)
+                                                    <span class="badge badge-warning mr-1">{{ $manquantes }} manquante(s)</span>
+                                                    <form action="{{ route('evaluation.relancer', $evaluation) }}" method="POST" class="d-inline">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-sm btn-alt-warning" title="Relancer le professeur">
+                                                            <i class="fa fa-bullhorn"></i> Relancer
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <span class="badge badge-success">Complètes</span>
+                                                @endif
+                                            </td>
+                                        @endif
                                         @if(auth()->user()->canDeleteEvaluation($evaluation))
                                             <td class="text-center">
                                                 <x-action-button :action="route('evaluation.destroy', $evaluation)"
@@ -109,7 +139,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td class="text-center h4 p-3" colspan="6">Pas d'évaluations existantes !</td>
+                                    <td class="text-center h4 p-3" colspan="7">Pas d'évaluations existantes !</td>
                                 </tr>
                             @endif
                         </tbody>

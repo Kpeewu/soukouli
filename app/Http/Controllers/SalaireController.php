@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\SalaireNotifier;
 use App\Models\Cycle;
 use App\Models\HistoriqueSalaire;
 use App\Models\Professeur;
@@ -136,10 +137,16 @@ class SalaireController extends Controller
             ]);
         }
 
+        $ancienMontant = $professeur->montant_salaire;
+
         $professeur->update(array_merge($validated, [
             'personnes_a_charge' => (int) ($validated['personnes_a_charge'] ?? 0),
             'marie' => $request->boolean('marie'),
         ]));
+
+        if ($typeChange || $montantChange) {
+            app(SalaireNotifier::class)->remunerationModifiee($professeur, $ancienMontant, $validated['montant_salaire'] ?? null, $typeChange ? $validated['type'] : null);
+        }
 
         return redirect()->route('salaires.show', $professeur)
             ->with('notification', ['type' => 'success', 'message' => 'Salaire mis à jour']);
@@ -181,10 +188,16 @@ class SalaireController extends Controller
             ]);
         }
 
+        $ancienMontant = $user->montant_salaire;
+
         $user->update(array_merge($validated, [
             'personnes_a_charge' => (int) ($validated['personnes_a_charge'] ?? 0),
             'marie' => $request->boolean('marie'),
         ]));
+
+        if ($montantChange) {
+            app(SalaireNotifier::class)->remunerationModifiee($user, $ancienMontant, $validated['montant_salaire'] ?? null);
+        }
 
         return redirect()->route('salaires.staff.show', $user)
             ->with('notification', ['type' => 'success', 'message' => 'Salaire mis à jour']);

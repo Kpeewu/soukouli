@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\FraisNotifier;
 use App\Models\AnneeScolaire;
 use App\Models\ConfigurationFrais;
 use App\Models\Eleve;
@@ -112,6 +113,8 @@ class PaiementController extends Controller
             'annee_scolaire_id' => $anneeCourante->id,
             'motif' => $config->typeFrais->nom,
         ], auth()->user());
+
+        app(FraisNotifier::class)->paiement($paiement);
 
         return redirect()->route('comptabilite.eleve.fiche', $eleve)
             ->with('notification', [

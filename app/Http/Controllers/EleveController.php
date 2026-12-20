@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\AnneeNotifier;
 use App\Exports\ElevesExport;
 use App\Imports\ElevesImport;
 use App\Models\AnneeScolaire;
@@ -456,6 +457,7 @@ class EleveController extends Controller
 
         $classeSuivante = $promotionSuivante->classes->first();
         $elevesTraites = 0;
+        $elevesPasses = [];
 
         foreach ($eleves_id as $id) {
             $eleve = Eleve::find($id);
@@ -485,7 +487,10 @@ class EleveController extends Controller
             }
 
             $elevesTraites++;
+            $elevesPasses[] = $eleve;
         }
+
+        app(AnneeNotifier::class)->passageManuel($elevesPasses, $niveauSuivant, $nextYear);
 
         if ($elevesTraites === 0) {
             return redirect()->to($url)->with('notification', [

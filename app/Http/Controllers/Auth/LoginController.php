@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
+use Illuminate\Http\Request;
+use App\Services\Notifications\Notifiers\CompteNotifier;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
@@ -47,5 +49,13 @@ class LoginController extends Controller
     public function username()
     {
         return 'username';
+    }
+
+    /**
+     * Après connexion : rappel si l'utilisateur garde le mot de passe par défaut (I4).
+     */
+    protected function authenticated(Request $request, $user)
+    {
+        app(CompteNotifier::class)->verifierMotDePasseParDefaut($user, (string) $request->input('password'));
     }
 }

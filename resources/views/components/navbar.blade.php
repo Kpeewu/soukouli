@@ -86,92 +86,34 @@
             <!-- END User Dropdown -->
 
             <!-- Notifications Dropdown -->
-            {{-- <div class="dropdown d-inline-block ml-2">
-                <button type="button" class="btn btn-sm btn-dual" id="page-header-notifications-dropdown"
-                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            @php($nbNotificationsNonLues = Auth::user()->unreadNotifications()->count())
+            <div class="dropdown d-inline-block ml-2" id="cloche-notifications"
+                data-url-recentes="{{ route('notifications.recentes') }}"
+                data-url-tout-lire="{{ route('notifications.tout-lire') }}">
+                <button type="button" class="btn btn-sm btn-dual position-relative" id="page-header-notifications-dropdown"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Notifications">
                     <i class="fa fa-fw fa-bell"></i>
-                    <span class="text-primary">•</span>
+                    <span class="badge badge-pill badge-danger position-absolute" id="cloche-notifications-badge"
+                        style="top:-2px; right:-4px; font-size:.65rem;{{ $nbNotificationsNonLues ? '' : ' display:none;' }}">{{ $nbNotificationsNonLues > 99 ? '99+' : $nbNotificationsNonLues }}</span>
                 </button>
                 <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right p-0 border-0 font-size-sm"
-                    aria-labelledby="page-header-notifications-dropdown">
-                    <div class="p-2 bg-primary-dark text-center rounded-top">
-                        <h5 class="dropdown-header text-uppercase text-white">Notifications</h5>
+                    aria-labelledby="page-header-notifications-dropdown" style="min-width: 340px;">
+                    <div class="p-2 bg-primary-dark rounded-top d-flex align-items-center justify-content-between">
+                        <h5 class="dropdown-header text-uppercase text-white p-1 mb-0">Notifications</h5>
+                        <button type="button" class="btn btn-sm btn-link text-white-75 p-1" id="cloche-notifications-tout-lire">
+                            Tout marquer comme lu
+                        </button>
                     </div>
-                    <ul class="nav-items mb-0">
-                        <li>
-                            <a class="text-dark media py-2" href="javascript:void(0)">
-                                <div class="mr-2 ml-3">
-                                    <i class="fa fa-fw fa-check-circle text-success"></i>
-                                </div>
-                                <div class="media-body pr-2">
-                                    <div class="font-w600">You have a new follower</div>
-                                    <span class="font-w500 text-muted">15 min ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="text-dark media py-2" href="javascript:void(0)">
-                                <div class="mr-2 ml-3">
-                                    <i class="fa fa-fw fa-plus-circle text-primary"></i>
-                                </div>
-                                <div class="media-body pr-2">
-                                    <div class="font-w600">1 new sale, keep it up</div>
-                                    <span class="font-w500 text-muted">22 min ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="text-dark media py-2" href="javascript:void(0)">
-                                <div class="mr-2 ml-3">
-                                    <i class="fa fa-fw fa-times-circle text-danger"></i>
-                                </div>
-                                <div class="media-body pr-2">
-                                    <div class="font-w600">Update failed, restart server</div>
-                                    <span class="font-w500 text-muted">26 min ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="text-dark media py-2" href="javascript:void(0)">
-                                <div class="mr-2 ml-3">
-                                    <i class="fa fa-fw fa-plus-circle text-primary"></i>
-                                </div>
-                                <div class="media-body pr-2">
-                                    <div class="font-w600">2 new sales, keep it up</div>
-                                    <span class="font-w500 text-muted">33 min ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="text-dark media py-2" href="javascript:void(0)">
-                                <div class="mr-2 ml-3">
-                                    <i class="fa fa-fw fa-user-plus text-success"></i>
-                                </div>
-                                <div class="media-body pr-2">
-                                    <div class="font-w600">You have a new subscriber</div>
-                                    <span class="font-w500 text-muted">41 min ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="text-dark media py-2" href="javascript:void(0)">
-                                <div class="mr-2 ml-3">
-                                    <i class="fa fa-fw fa-check-circle text-success"></i>
-                                </div>
-                                <div class="media-body pr-2">
-                                    <div class="font-w600">You have a new follower</div>
-                                    <span class="font-w500 text-muted">42 min ago</span>
-                                </div>
-                            </a>
-                        </li>
+                    <ul class="nav-items mb-0" id="cloche-notifications-liste" style="max-height: 360px; overflow-y: auto;">
+                        <li class="text-center text-muted py-3">Chargement…</li>
                     </ul>
                     <div class="p-2 border-top">
-                        <a class="btn btn-sm btn-light btn-block text-center" href="javascript:void(0)">
-                            <i class="fa fa-fw fa-arrow-down mr-1"></i> Load More..
+                        <a class="btn btn-sm btn-light btn-block text-center" href="{{ route('notifications.index') }}">
+                            <i class="fa fa-fw fa-list mr-1"></i> Voir toutes les notifications
                         </a>
                     </div>
                 </div>
-            </div> --}}
+            </div>
             <!-- END Notifications Dropdown -->
         </div>
         <!-- END Right Section -->

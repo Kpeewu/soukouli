@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\ExamenNotifier;
 use App\Models\InscriptionExamen;
 use App\Models\SessionExamen;
 use App\Models\Eleve;
@@ -89,6 +90,7 @@ class InscriptionExamenController extends Controller
         $numeroSerie = $request->numero_serie ?? '001';
 
         $count = 0;
+        $inscrits = [];
         foreach ($request->eleves as $eleveId) {
             // Verifier que l'eleve n'est pas deja inscrit
             $existingInscription = InscriptionExamen::where('session_examen_id', $session->id)
@@ -108,8 +110,11 @@ class InscriptionExamenController extends Controller
                 ]);
 
                 $count++;
+                $inscrits[] = (int) $eleveId;
             }
         }
+
+        app(ExamenNotifier::class)->inscriptions($session, $inscrits);
 
         return redirect()->route('sessions.show', $session)
             ->with('notification', ['type' => 'success', 'message' => $count . ' eleve(s) inscrit(s) avec succes']);
@@ -172,10 +177,13 @@ class InscriptionExamenController extends Controller
             'resultats' => 'required|array',
         ]);
 
+        $statutsAvant = [];
+
         foreach ($request->resultats as $inscriptionId => $resultat) {
             $inscription = InscriptionExamen::find($inscriptionId);
 
             if ($inscription && $inscription->session_examen_id === $session->id) {
+                $statutsAvant[$inscription->id] = $inscription->statut;
                 $moyenne = $resultat['moyenne'] ?? null;
                 $statut = $resultat['statut'] ?? 'inscrit';
                 $mention = $resultat['mention'] ?? null;
@@ -187,6 +195,8 @@ class InscriptionExamenController extends Controller
                 ]);
             }
         }
+
+        app(ExamenNotifier::class)->resultats($session, $statutsAvant);
 
         return redirect()->route('resultats.liste', $session)
             ->with('notification', ['type' => 'success', 'message' => 'Resultats enregistres avec succes']);

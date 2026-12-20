@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Notifications\Notifiers\AnneeNotifier;
 use App\Services\AnneeScolaireGenerationService;
 use Illuminate\Console\Command;
 use RuntimeException;
@@ -42,6 +43,8 @@ class NouvelleAnneeScolaire extends Command
             }
             return;
         }
+
+        app(AnneeNotifier::class)->anneeGeneree($stats['nouvelle_annee'], true);
 
         $this->info('Creation de la nouvelle annee scolaire...');
         $this->line("  -> {$stats['nb_configurations_frais']} configurations de frais copiees");

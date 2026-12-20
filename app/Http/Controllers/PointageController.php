@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\AssiduiteNotifier;
 use App\Models\Cycle;
 use App\Models\Pointage;
 use App\Models\Professeur;
@@ -138,6 +139,10 @@ class PointageController extends Controller
             $autoValider
         );
 
+        if (!$autoValider) {
+            app(AssiduiteNotifier::class)->pointagesEnAttente($professeur, $count, $lundi);
+        }
+
         $message = $autoValider
             ? "$count pointage(s) enregistré(s) et validé(s)."
             : "$count pointage(s) enregistré(s), en attente de validation.";
@@ -172,6 +177,8 @@ class PointageController extends Controller
             ->all();
 
         $count = $this->pointageService->validerPointages($ids, $user);
+
+        app(AssiduiteNotifier::class)->pointagesValides($professeur, $count);
 
         return redirect()->back()
             ->with('notification', ['type' => 'success', 'message' => "$count pointage(s) validé(s)."]);

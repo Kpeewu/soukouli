@@ -41,6 +41,9 @@
                 if (! $task['enabled']) {
                     $statusText = "Désactivé — ne s'exécutera pas automatiquement.";
                     $statusBadge = 'secondary';
+                } elseif ($task['month'] === null) {
+                    $statusText = 'Actif — ' . lcfirst($task['frequence'] ?? "s'exécute automatiquement selon sa fréquence") . '.';
+                    $statusBadge = 'success';
                 } elseif ($task['month'] === $currentMonth) {
                     $statusText = 'Actif ce mois-ci — s\'exécute automatiquement selon sa fréquence.';
                     $statusBadge = 'success';
@@ -67,19 +70,23 @@
                                    name="enabled" value="1" @checked($task['enabled'])>
                             <label class="custom-control-label" for="enabled-{{ $task['key'] }}">Activé</label>
                         </div>
-                        <label for="month-{{ $task['key'] }}" class="mr-2">Mois de déclenchement</label>
-                        <select name="month" id="month-{{ $task['key'] }}" class="form-control mr-3">
-                            @foreach ($monthNames as $num => $name)
-                                <option value="{{ $num }}" @selected($task['month'] === $num)>{{ $name }}</option>
-                            @endforeach
-                        </select>
+                        @if ($task['month'] !== null)
+                            <label for="month-{{ $task['key'] }}" class="mr-2">Mois de déclenchement</label>
+                            <select name="month" id="month-{{ $task['key'] }}" class="form-control mr-3">
+                                @foreach ($monthNames as $num => $name)
+                                    <option value="{{ $num }}" @selected($task['month'] === $num)>{{ $name }}</option>
+                                @endforeach
+                            </select>
+                        @endif
                         <button type="submit" class="btn btn-primary">
                             <i class="fa fa-save mr-1"></i>Enregistrer
                         </button>
                     </form>
 
                     <div class="mb-3">
-                        @if ($task['manual_method'] === 'post')
+                        @if (! $task['manual_route'])
+                            <span class="text-muted font-size-sm"><i class="fa fa-terminal mr-1"></i>Exécution manuelle : <code>php artisan {{ $task['command'] }}</code></span>
+                        @elseif ($task['manual_method'] === 'post')
                             <form action="{{ route($task['manual_route']) }}" method="post" class="d-inline"
                                   onsubmit="return confirm('Voulez-vous vraiment exécuter cette tâche maintenant ?')">
                                 @csrf

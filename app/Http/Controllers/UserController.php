@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\CompteNotifier;
 use App\Models\User;
 use App\Models\Cycle;
 use App\Models\Professeur;
@@ -311,6 +312,10 @@ class UserController extends Controller
         if ($request->filled('password')) {
             $request->validate(['password' => 'string|min:8|confirmed']);
             $user->update(['password' => $request->password]);
+
+            if ($user->id !== auth()->id()) {
+                app(CompteNotifier::class)->motDePasseReinitialise($user);
+            }
         }
 
         // Compte eleve/enseignant : le role et le lien avec la fiche ne changent pas ici
@@ -330,6 +335,10 @@ class UserController extends Controller
         }
 
         $user->syncRoles([$newRole]);
+
+        if ($oldRole !== $newRole) {
+            app(CompteNotifier::class)->roleModifie($user);
+        }
 
         // Si le nouveau rôle est professeur, lier le professeur
         if ($this->isProfesseurRole($newRole) && $request->professeur_id) {

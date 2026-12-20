@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\ExamenNotifier;
 use App\Models\SessionExamen;
 use App\Models\ExamenOfficiel;
 use App\Models\AnneeScolaire;
@@ -82,13 +83,15 @@ class SessionExamenController extends Controller
                 ->with('notification', ['type' => 'danger', 'message' => 'Une session existe deja pour cet examen cette annee']);
         }
 
-        SessionExamen::create([
+        $session = SessionExamen::create([
             'examen_officiel_id' => $request->examen_officiel_id,
             'annee_scolaire_id' => $anneeScolaireId,
             'date_debut' => $request->date_debut ?: null,
             'date_fin' => $request->date_fin ?: null,
             'statut' => $request->statut ?? 'programme'
         ]);
+
+        app(ExamenNotifier::class)->sessionCreee($session);
 
         return redirect()->route('sessions.index')
             ->with('notification', ['type' => 'success', 'message' => 'Session d\'examen creee avec succes']);
@@ -137,6 +140,12 @@ class SessionExamenController extends Controller
         $examenOfficiel = ExamenOfficiel::findOrFail($request->examen_officiel_id);
         $this->authorizeAccessCycle($examenOfficiel->cycle_id);
 
+        $avant = [
+            'date_debut' => $session->date_debut?->toDateString(),
+            'date_fin' => $session->date_fin?->toDateString(),
+            'statut' => $session->statut,
+        ];
+
         $session->update([
             'examen_officiel_id' => $request->examen_officiel_id,
             'annee_scolaire_id' => $request->annee_scolaire_id,
@@ -144,6 +153,8 @@ class SessionExamenController extends Controller
             'date_fin' => $request->date_fin ?: null,
             'statut' => $request->statut
         ]);
+
+        app(ExamenNotifier::class)->sessionModifiee($session->fresh(), $avant);
 
         return redirect()->route('sessions.index')
             ->with('notification', ['type' => 'success', 'message' => 'Session mise a jour avec succes']);

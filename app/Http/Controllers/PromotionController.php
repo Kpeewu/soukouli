@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\AnneeNotifier;
 use App\Models\AnneeScolaire;
 use App\Models\Cycle;
 use App\Models\Promotion;
@@ -82,6 +83,8 @@ class PromotionController extends Controller
             }
 
             $promotion->update(['type_periode' => $newTypePeriode]);
+
+            app(AnneeNotifier::class)->periodeChangee($promotion, $newTypePeriode);
 
             return redirect()->route('promotions.index')
                 ->with('notification', [

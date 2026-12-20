@@ -21,6 +21,7 @@ use App\Http\Controllers\LogViewerController;
 use App\Http\Controllers\MatiereController;
 use App\Http\Controllers\CoursController;
 use App\Http\Controllers\NoteController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfesseurController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RetardController;
@@ -113,6 +114,17 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
     Route::get('/mon-profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/mon-profil', [ProfileController::class, 'update'])->name('profile.update');
 
+    // Centre de notifications in-app (tous les comptes, eleves compris)
+    Route::controller(NotificationController::class)->prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/recentes', 'recentes')->name('recentes');
+        Route::post('/tout-lire', 'toutLire')->name('tout-lire');
+        Route::delete('/lues', 'viderLues')->name('vider-lues');
+        Route::get('/{id}/ouvrir', 'ouvrir')->whereUuid('id')->name('ouvrir');
+        Route::post('/{id}/lue', 'marquerLue')->whereUuid('id')->name('lue');
+        Route::delete('/{id}', 'destroy')->whereUuid('id')->name('destroy');
+    });
+
     /*
     |--------------------------------------------------------------------------
     | Routes Administration (Admin seulement)
@@ -149,9 +161,9 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
         // Administration des taches planifiees (crons)
         Route::get('crons', [CronScheduleController::class, 'index'])->name('crons.index');
         Route::post('crons/{key}/config', [CronScheduleController::class, 'updateConfig'])
-            ->whereIn('key', ['annee-scolaire', 'passage-eleves'])->name('crons.config');
+            ->whereIn('key', ['annee-scolaire', 'passage-eleves', 'rappels-notifications'])->name('crons.config');
         Route::get('crons/{key}/log', [CronScheduleController::class, 'log'])
-            ->whereIn('key', ['annee-scolaire', 'passage-eleves'])->name('crons.log');
+            ->whereIn('key', ['annee-scolaire', 'passage-eleves', 'rappels-notifications'])->name('crons.log');
     });
 
     /*
@@ -466,6 +478,8 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
             Route::get('/liste-interrogations/classe/{classe}', 'choixCoursViewInterrogation')->name('view_interrogation_cours');
             Route::get('/liste-des-interrogations/classe/{classe}/cours/{cours}/trimestre{trimestre}', 'indexInterrogation')->name('interrogation.index');
             Route::delete('/supprimer/evaluation/{evaluation}', 'destroy')->name('evaluation.destroy');
+            Route::post('/relancer/evaluation/{evaluation}', 'relancer')->middleware('throttle:30,1')->name('evaluation.relancer');
+            Route::post('/relancer-retards', 'relancerRetards')->middleware('throttle:5,1')->name('evaluation.relancer-retards');
         });
     });
 

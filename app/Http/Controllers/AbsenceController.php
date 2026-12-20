@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\AssiduiteNotifier;
 use App\Models\Absence;
 use App\Models\Assiduite;
 use App\Models\Classe;
@@ -53,6 +54,8 @@ class AbsenceController extends Controller
         $this->authorizeManageAssiduite($classe);
 
         $absence = Absence::create($request->all());
+
+        app(AssiduiteNotifier::class)->absence($absence);
 
         return redirect()->route('absence.index', ['assiduite' => $absence->assiduite, 'classe' => $classe])->with('notification', ['type' => 'success', 'message' => 'Absence bien enregistrée']);
     }

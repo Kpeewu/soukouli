@@ -76,6 +76,9 @@
     <script src="{{ asset('assets/js/plugins/bootstrap-notify/bootstrap-notify.min.js') }}"></script>
 
     <script src="{{ asset('assets/js/back-navigation.js') }}"></script>
+    @auth
+        <script src="{{ asset('assets/js/notifications.js') }}?v={{ filemtime(public_path('assets/js/notifications.js')) }}"></script>
+    @endauth
 
     <script>
         jQuery(function() {

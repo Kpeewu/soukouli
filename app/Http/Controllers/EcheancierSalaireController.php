@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\SalaireNotifier;
 use App\Models\Cycle;
 use App\Models\HistoriqueSalaire;
 use App\Models\PaiementSalaire;
@@ -223,6 +224,8 @@ class EcheancierSalaireController extends Controller
         $paiement->update(['supprime_par_id' => Auth::id()]);
         $paiement->delete();
 
+        app(SalaireNotifier::class)->paiementAnnule($paiement);
+
         $route = $paiement->professeur_id ? 'echeancier.show' : 'echeancier.staff.show';
 
         return redirect()->route($route, [$payee, 'annee' => Carbon::parse($paiement->mois)->year])
@@ -262,7 +265,7 @@ class EcheancierSalaireController extends Controller
                 ]);
         }
 
-        PaiementSalaire::create($payeeAttributes + [
+        $paiementSalaire = PaiementSalaire::create($payeeAttributes + [
             'mois' => $mois->toDateString(),
             'montant' => $montant,
             'montant_prevu' => $montantPrevuActuel,
@@ -274,6 +277,8 @@ class EcheancierSalaireController extends Controller
         $message = $nouveauTotal >= $resume['montant_prevu'] && $resume['montant_prevu'] > 0
             ? 'Paiement enregistré, mois soldé.'
             : 'Acompte enregistré.';
+
+        app(SalaireNotifier::class)->paiement($paiementSalaire, $nouveauTotal >= $resume['montant_prevu'] && $resume['montant_prevu'] > 0);
 
         return redirect()->route($routeName, [$payee, 'annee' => $mois->year])
             ->with('notification', ['type' => 'success', 'message' => $message]);

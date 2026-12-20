@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\AssiduiteNotifier;
 use App\Models\Assiduite;
 use App\Models\Classe;
 use App\Models\Eleve;
@@ -117,9 +118,15 @@ class AssiduiteController extends Controller
         $comportement['avertissement'] = $comportement_avertissement;
         $comportement['blame'] = $comportement_blame;
 
+        $ancienComportement = is_array($assiduite->comportement)
+            ? $assiduite->comportement
+            : json_decode((string) $assiduite->comportement, true);
+
         $assiduite->update([
             'comportement' => json_encode($comportement)
         ]);
+
+        app(AssiduiteNotifier::class)->comportement($assiduite, $ancienComportement ?: null, $comportement);
 
         return $this->redirectBack('assiduite.index', ['eleve' => $assiduite->eleve, 'classe' => $assiduite->eleve->getClasseActuelle()])->with('notification', ['type' =>  'success', 'message' => "Comportement de l'élève mis à jour"]);
     }

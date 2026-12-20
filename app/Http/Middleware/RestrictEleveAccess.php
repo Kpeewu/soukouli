@@ -14,6 +14,7 @@ class RestrictEleveAccess
      */
     private const ROUTES_AUTORISEES = [
         'espace-eleve.*',
+        'notifications.*',
         'dashboard',
         'profile.edit',
         'profile.update',

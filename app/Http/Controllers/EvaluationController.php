@@ -10,6 +10,7 @@ use App\Models\Matiere;
 use App\Models\Note;
 use App\Models\Promotion;
 use App\Models\Trimestre;
+use App\Services\Notifications\Notifiers\EvaluationNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -471,9 +472,11 @@ class EvaluationController extends Controller
                 }
             }
 
+            foreach ($tab_evaluations as $evaluation) {
+                app(EvaluationNotifier::class)->creee($evaluation);
+            }
+
             $trimestre = Trimestre::find($request->trimestre_id);
-
-
 
             return redirect()->route('evaluation.create', ['promotion' => $trimestre->promotion, 'matiere' => $tab_cours[0]->matiere, 'trimestre' => $trimestre])->with('notification', ['type' => 'success', 'message' => 'Evaluation créée avec succès']);
         }
@@ -524,6 +527,8 @@ class EvaluationController extends Controller
                 $trimestre->notes()->save($note);
             }
 
+            app(EvaluationNotifier::class)->creee($evaluation);
+
             return redirect()->route('evaluation.create.interrogation', ['classe' => $cours->classe, 'cours' => $cours, 'trimestre' => $trimestre])->with('notification', ['type' => 'success', 'message' => 'Interrogation créée avec succès']);
         }
     }
@@ -552,7 +557,8 @@ class EvaluationController extends Controller
 
         $notes = $request->notes;
 
-
+        // Valeurs avant mise à jour, pour notifier les élèves dont la note change
+        $anciennesValeurs = $evaluation->notes()->pluck('valeur', 'id')->all();
 
         foreach ($notes as $note) {
 
@@ -568,8 +574,69 @@ class EvaluationController extends Controller
             $old_note->save();
         }
 
+        app(EvaluationNotifier::class)->notesModifiees($evaluation, $anciennesValeurs);
 
         return redirect()->route('evaluation.show', ['evaluation' => $evaluation, 'trimestre' => $trimestre, 'promotion' => $evaluation->cours->classe->promotion])->with('notification', ['type' => 'success', 'message' => 'Evaluation et notes mises à jour avec succès']);
+    }
+
+    /**
+     * B7 : le secrétaire de cycle relance le professeur pour qu'il renseigne les notes
+     * d'une évaluation (une relance par évaluation et par jour).
+     */
+    public function relancer(Evaluation $evaluation)
+    {
+        $user = Auth::user();
+        $evaluation->load('cours.classe.promotion');
+
+        if (!$user->getSecretaireCycle() || !$evaluation->cours || !$this->canAccessCours($evaluation->cours)) {
+            abort(403, 'Seul le secrétaire du cycle peut relancer le professeur.');
+        }
+
+        if (!$evaluation->cours->professeur?->user_id) {
+            return back()->with('notification', ['type' => 'error', 'message' => "Ce cours n'a pas de professeur disposant d'un compte."]);
+        }
+
+        if (EvaluationNotifier::notesManquantes($evaluation) === 0) {
+            return back()->with('notification', ['type' => 'success', 'message' => 'Toutes les notes de cette évaluation sont déjà renseignées.']);
+        }
+
+        $envoyee = app(EvaluationNotifier::class)->relance($evaluation, $user);
+
+        return back()->with('notification', $envoyee
+            ? ['type' => 'success', 'message' => 'Le professeur a été relancé.']
+            : ['type' => 'error', 'message' => "Le professeur a déjà été relancé aujourd'hui pour cette évaluation."]);
+    }
+
+    /**
+     * B7 : relance groupée de tous les professeurs ayant des notes à renseigner sur des
+     * évaluations passées du cycle du secrétaire.
+     */
+    public function relancerRetards()
+    {
+        $user = Auth::user();
+        $cycle = $user->getSecretaireCycle();
+
+        if (!$cycle) {
+            abort(403, 'Seul le secrétaire du cycle peut relancer les professeurs.');
+        }
+
+        $evaluations = Evaluation::with('cours.classe.promotion', 'cours.professeur')
+            ->whereDate('date', '<', today())
+            ->whereHas('cours', fn ($q) => $q->whereNotNull('professeur_id'))
+            ->whereHas('cours.classe.promotion', fn ($q) => $q->where('cycle_id', $cycle->id)
+                ->where('annee_scolaire_id', \App\Models\AnneeScolaire::getAnneeScolaire()?->id))
+            ->whereHas('notes', fn ($q) => $q->where('valeur', 0))
+            ->get();
+
+        $notifier = app(EvaluationNotifier::class);
+        $relances = $evaluations->filter(fn ($evaluation) => $notifier->relance($evaluation, $user))->count();
+
+        return back()->with('notification', [
+            'type' => 'success',
+            'message' => $relances
+                ? "{$relances} relance(s) envoyée(s) aux professeurs."
+                : "Aucune relance envoyée : pas de notes en attente, ou professeurs déjà relancés aujourd'hui.",
+        ]);
     }
 
     public function destroy(Evaluation $evaluation)

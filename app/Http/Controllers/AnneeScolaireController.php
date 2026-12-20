@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\AnneeNotifier;
 use App\Models\AnneeScolaire;
 use App\Services\AnneeScolaireGenerationService;
 use Illuminate\Http\Request;
@@ -69,6 +70,8 @@ class AnneeScolaireController extends Controller
                 ]);
         }
 
+        app(AnneeNotifier::class)->anneeGeneree($stats['nouvelle_annee']);
+
         $message = "Année scolaire {$stats['nouvelle_annee']->annee} créée avec succès (pas encore active) : "
             . "{$stats['nb_promotions']} promotion(s), {$stats['nb_classes']} classe(s), "
             . "{$stats['nb_configurations_frais']} configuration(s) de frais, "
@@ -98,6 +101,8 @@ class AnneeScolaireController extends Controller
                     'message' => "Une erreur est survenue pendant l'activation de l'année scolaire. Merci de contacter un administrateur technique.",
                 ]);
         }
+
+        app(AnneeNotifier::class)->anneeActivee($activee);
 
         return redirect()->route('annees-scolaires.index')
             ->with('notification', [

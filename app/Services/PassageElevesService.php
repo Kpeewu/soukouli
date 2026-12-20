@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Notifications\Notifiers\AnneeNotifier;
 use App\Models\AnneeScolaire;
 use App\Models\Assiduite;
 use App\Models\Classe;
@@ -75,13 +76,14 @@ class PassageElevesService
      */
     public function traiterClasse(Classe $classe, AnneeScolaire $nextYear): array
     {
-        return DB::transaction(function () use ($classe, $nextYear) {
+        $stats = DB::transaction(function () use ($classe, $nextYear) {
             $stats = [
                 'nb_passes' => 0,
                 'nb_redoublants' => 0,
                 'nb_diplomes' => 0,
                 'nb_erreurs' => 0,
                 'erreurs' => [],
+                'decisions' => [],
             ];
 
             $promotion = $classe->promotion;
@@ -97,6 +99,12 @@ class PassageElevesService
 
             return $stats;
         });
+
+        // Notifications envoyées une fois la transaction validée (G4 + G5)
+        app(AnneeNotifier::class)->passageClasse($classe, $nextYear, $stats['decisions'], $stats);
+        unset($stats['decisions']);
+
+        return $stats;
     }
 
     /**
@@ -152,20 +160,24 @@ class PassageElevesService
                         // serie/filiere: le cycle suivant peut avoir une liste differente.
                         $this->inscrireEleveDansPromotion($eleve, $cycleSuivant, $premierNiveau, $nextYear, false, null);
                         $stats['nb_passes']++;
+                        $stats['decisions'][] = ['eleve' => $eleve, 'decision' => 'passe', 'niveau' => $premierNiveau];
                     } else {
                         $stats['nb_erreurs']++;
                         $stats['erreurs'][] = "{$eleve->nom} {$eleve->prenom}: aucun niveau trouvé dans le cycle {$cycleSuivant->nom}";
                     }
                 } else {
                     $stats['nb_diplomes']++;
+                    $stats['decisions'][] = ['eleve' => $eleve, 'decision' => 'diplome', 'niveau' => null];
                 }
             } else {
                 $this->inscrireEleveDansPromotion($eleve, $cycle, $niveauSuivant, $nextYear, false, $specialisationId);
                 $stats['nb_passes']++;
+                $stats['decisions'][] = ['eleve' => $eleve, 'decision' => 'passe', 'niveau' => $niveauSuivant];
             }
         } else {
             $this->inscrireEleveDansPromotion($eleve, $cycle, $niveauActuel, $nextYear, true, $specialisationId);
             $stats['nb_redoublants']++;
+            $stats['decisions'][] = ['eleve' => $eleve, 'decision' => 'redouble', 'niveau' => $niveauActuel];
         }
     }
 

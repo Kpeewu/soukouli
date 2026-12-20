@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\FraisNotifier;
 use App\Models\AnneeScolaire;
 use App\Models\ConfigurationFrais;
 use App\Models\Cycle;
@@ -99,6 +100,8 @@ class ConfigurationFraisController extends Controller
             }
         }
 
+        app(FraisNotifier::class)->echeancier($config, $config->tranches()->get(), collect());
+
         return redirect()->route('configurations-frais.index')
             ->with('notification', ['type' => 'success', 'message' => 'Configuration de frais creee avec succes']);
     }
@@ -157,6 +160,12 @@ class ConfigurationFraisController extends Controller
         }
 
 
+        // Dates limites avant modification, pour prévenir les élèves des changements d'échéance
+        $anciennesDates = $configurations_frai->tranches()->get()
+            ->mapWithKeys(fn ($t) => [$t->id => $t->date_limite?->toDateString()]);
+        $nouvellesTranches = collect();
+        $datesModifiees = collect();
+
         $configurations_frai->update([
             'type_frais_id' => $request->type_frais_id,
             'cycle_id' => $request->cycle_id,
@@ -181,6 +190,10 @@ class ConfigurationFraisController extends Controller
                                 'date_limite' => $trancheData['date_limite'],
                             ]);
                             $tranchesIds[] = $tranche->id;
+
+                            if (($anciennesDates[$tranche->id] ?? null) !== $tranche->fresh()->date_limite?->toDateString()) {
+                                $datesModifiees->push($tranche->fresh());
+                            }
                         }
                     } else {
                         // Nouvelle tranche
@@ -192,10 +205,13 @@ class ConfigurationFraisController extends Controller
                             'date_limite' => $trancheData['date_limite'],
                         ]);
                         $tranchesIds[] = $tranche->id;
+                        $nouvellesTranches->push($tranche);
                     }
                 }
             }
         }
+
+        app(FraisNotifier::class)->echeancier($configurations_frai->fresh(), $nouvellesTranches, $datesModifiees);
 
         // Supprimer les tranches non presentes
         $configurations_frai->tranches()->whereNotIn('id', $tranchesIds)->delete();
@@ -231,13 +247,15 @@ class ConfigurationFraisController extends Controller
 
         $numero = $config->tranches()->max('numero') + 1;
 
-        TranchePaiement::create([
+        $tranche = TranchePaiement::create([
             'configuration_frais_id' => $config->id,
             'nom' => $request->nom,
             'numero' => $numero,
             'montant' => $request->montant,
             'date_limite' => $request->date_limite,
         ]);
+
+        app(FraisNotifier::class)->echeancier($config, collect([$tranche]), collect());
 
         return back()->with('notification', ['type' => 'success', 'message' => 'Tranche ajoutee']);
     }

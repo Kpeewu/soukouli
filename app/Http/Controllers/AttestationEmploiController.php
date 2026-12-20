@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\SalaireNotifier;
 use App\Models\AttestationEmploi;
 use App\Services\AttestationEmploiService;
 use Illuminate\Http\Request;
@@ -42,6 +43,8 @@ class AttestationEmploiController extends Controller
             return redirect()->route('attestations-emploi.index')
                 ->with('notification', ['type' => 'danger', 'message' => $e->getMessage()]);
         }
+
+        app(SalaireNotifier::class)->attestationGeneree($attestation, $user);
 
         return redirect()->route('attestations-emploi.index')
             ->with('notification', [

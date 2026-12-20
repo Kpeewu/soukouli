@@ -10,6 +10,7 @@ class CronScheduleService
     public const KEY_ANNEE_MONTH = 'cron_annee_scolaire_month';
     public const KEY_PASSAGE_ENABLED = 'cron_passage_eleves_enabled';
     public const KEY_PASSAGE_MONTH = 'cron_passage_eleves_month';
+    public const KEY_RAPPELS_ENABLED = 'cron_rappels_notifications_enabled';
 
     /**
      * Definition statique des taches planifiees administrables
@@ -39,7 +40,28 @@ class CronScheduleService
             'manual_route' => 'passage.index',
             'manual_method' => 'link',
         ],
+        'rappels-notifications' => [
+            'label' => 'Rappels de notifications',
+            'description' => "Envoie chaque jour à 7 h les rappels automatiques : devoirs à rendre, évaluations proches, notes non saisies, pointages à valider, échéances et retards de paiement, salaires impayés, année scolaire à activer, examens proches. Chaque rappel n'est envoyé qu'une fois.",
+            'command' => 'notifications:rappels',
+            'log_file' => 'notificationsRappels.log',
+            'enabled_key' => self::KEY_RAPPELS_ENABLED,
+            'month_key' => null,
+            'frequence' => 'Tous les jours à 07:00',
+            'default_month' => null,
+            'default_enabled' => true,
+            'manual_route' => null,
+            'manual_method' => null,
+        ],
     ];
+
+    /**
+     * Determine si une tache sans mois de declenchement (quotidienne) est activee
+     */
+    public static function isEnabled(string $enabledKey, bool $defaultEnabled = true): bool
+    {
+        return (bool) Setting::get($enabledKey, $defaultEnabled);
+    }
 
     /**
      * Determine si une tache doit s'executer ce mois-ci, utilise par Kernel::schedule()
@@ -59,7 +81,7 @@ class CronScheduleService
             ->map(function (array $task, string $key) {
                 $task['key'] = $key;
                 $task['enabled'] = (bool) Setting::get($task['enabled_key'], $task['default_enabled'] ?? true);
-                $task['month'] = (int) Setting::get($task['month_key'], $task['default_month']);
+                $task['month'] = $task['month_key'] ? (int) Setting::get($task['month_key'], $task['default_month']) : null;
 
                 return $task;
             })
@@ -70,12 +92,15 @@ class CronScheduleService
     /**
      * Met a jour la configuration (active/mois) d'une tache
      */
-    public function updateConfig(string $key, bool $enabled, int $month): void
+    public function updateConfig(string $key, bool $enabled, ?int $month): void
     {
         $task = $this->findTask($key);
 
         Setting::set($task['enabled_key'], $enabled ? '1' : '0', 'boolean', 'cron');
-        Setting::set($task['month_key'], (string) $month, 'integer', 'cron');
+
+        if ($task['month_key'] && $month) {
+            Setting::set($task['month_key'], (string) $month, 'integer', 'cron');
+        }
     }
 
     /**

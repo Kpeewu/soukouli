@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\EdtNotifier;
 use App\Models\Classe;
 use App\Models\Cours;
 use App\Models\Professeur;
@@ -92,11 +93,15 @@ class CoursController extends Controller
             'heures_semaine' => 'required|numeric|min:0|max:72',
         ]);
 
+        $ancienProfesseurId = $cours->professeur_id;
+
         $cours->update([
             'professeur_id' => $validated['professeur_id'] ?? null,
             'coefficient' => $validated['coefficient'],
             'heures_semaine' => $validated['heures_semaine'],
         ]);
+
+        app(EdtNotifier::class)->coursAttribue($cours->fresh(), $ancienProfesseurId);
 
         return redirect()->route('cours.index', $cours->classe)->with('notification', ['type' => 'success', 'message' => 'Le cours à été mis à jour']);
     }

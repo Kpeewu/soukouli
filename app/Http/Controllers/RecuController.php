@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\FraisNotifier;
 use App\Models\AnneeScolaire;
 use App\Models\Cycle;
 use App\Models\Promotion;
@@ -164,6 +165,8 @@ class RecuController extends Controller
         }
 
         $recu->annuler($request->motif_annulation);
+
+        app(FraisNotifier::class)->recuAnnule($recu->fresh());
 
         return back()->with('notification', ['type' => 'success', 'message' => 'Recu annule avec succes']);
     }

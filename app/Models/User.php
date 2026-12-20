@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+// use App\Services\Notifications\Notifiers\CompteNotifier;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Traits\HasHashidRouting;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -58,6 +59,15 @@ class User extends Authenticatable
         'marie' => 'boolean',
         'date_embauche' => 'date',
     ];
+
+    /**
+     * Notification de bienvenue pour tout nouveau compte (création manuelle, compte élève,
+     * recrutement d'un enseignant, création en masse).
+     */
+    protected static function booted(): void
+    {
+        static::created(fn (User $user) => app(CompteNotifier::class)->bienvenue($user));
+    }
 
     public function attestationsEmploi()
     {

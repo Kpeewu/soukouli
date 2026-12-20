@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\AssiduiteNotifier;
 use App\Models\Assiduite;
 use App\Models\Classe;
 use App\Models\Retard;
@@ -53,6 +54,8 @@ class RetardController extends Controller
         $this->authorizeManageAssiduite($classe);
 
         $retard = Retard::create($request->all());
+
+        app(AssiduiteNotifier::class)->retard($retard);
 
         return redirect()->route('retard.index', ['assiduite' => $retard->assiduite, 'classe' => $classe])->with('notification', ['type' => 'success', 'message' => 'Retard bien enregistré']);
     }

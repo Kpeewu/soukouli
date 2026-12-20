@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\DevoirNotifier;
 use App\Models\AnneeScolaire;
 use App\Models\Cours;
 use App\Models\DevoirMaison;
@@ -148,6 +149,8 @@ class DevoirMaisonController extends Controller
 
         $devoir->save();
 
+        app(DevoirNotifier::class)->nouveau($devoir);
+
         return redirect()->route('devoir_maison.index')->with('notification', [
             'type' => 'success',
             'message' => 'Le devoir de maison « ' . $devoir->titre . ' » a été publié.',
@@ -177,6 +180,8 @@ class DevoirMaisonController extends Controller
         $cours = Cours::with('classe.promotion')->findOrFail($data['cours_id']);
         $this->authorizeCours($cours);
 
+        $ancienneDate = $devoirMaison->date_limite?->toDateString();
+
         $devoirMaison->fill([
             'cours_id' => $cours->id,
             'titre' => $data['titre'],
@@ -194,6 +199,8 @@ class DevoirMaisonController extends Controller
 
         $devoirMaison->save();
 
+        app(DevoirNotifier::class)->modifie($devoirMaison->fresh('cours.matiere'), $ancienneDate);
+
         return redirect()->route('devoir_maison.index')->with('notification', [
             'type' => 'success',
             'message' => 'Le devoir de maison a été mis à jour.',
@@ -206,6 +213,7 @@ class DevoirMaisonController extends Controller
         $this->authorizeCours($devoirMaison->cours);
 
         $this->supprimerFichier($devoirMaison);
+        app(DevoirNotifier::class)->supprime($devoirMaison);
         $devoirMaison->delete();
 
         return redirect()->route('devoir_maison.index')->with('notification', [

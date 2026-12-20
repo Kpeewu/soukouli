@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Notifications\Notifiers\EdtNotifier;
 use App\Models\Classe;
 use App\Models\Cours;
 use App\Models\DisponibiliteProfesseur;
@@ -121,6 +122,8 @@ class EmploiDuTempsController extends Controller
             ]);
         }
 
+        $creneauxAvant = EdtNotifier::nombreCreneaux($classe);
+
         SeanceEmploiDuTemps::create([
             'cours_id' => $cours->id,
             'jour' => $validated['jour'],
@@ -130,6 +133,8 @@ class EmploiDuTempsController extends Controller
         ]);
 
         $sync->synchroniserCoursIds([$cours->id]);
+
+        app(EdtNotifier::class)->apresAjout($classe, $creneauxAvant, $cours);
 
         return redirect()->route('emploi_du_temps.index', $classe)->with('notification', ['type' => 'success', 'message' => 'Créneau ajouté']);
     }
@@ -163,6 +168,8 @@ class EmploiDuTempsController extends Controller
             ]);
         }
 
+        $creneauxAvant = EdtNotifier::nombreCreneaux($classe);
+
         SeanceEmploiDuTemps::create([
             'classe_id'      => $classe->id,
             'jour'           => $validated['jour'],
@@ -171,6 +178,8 @@ class EmploiDuTempsController extends Controller
             'libelle_devoir' => $validated['libelle_devoir'],
             'origine'        => SeanceEmploiDuTemps::ORIGINE_MANUEL,
         ]);
+
+        app(EdtNotifier::class)->apresAjout($classe, $creneauxAvant);
 
         return redirect()->route('emploi_du_temps.index', $classe)
             ->with('notification', ['type' => 'success', 'message' => 'Créneau de devoir ajouté']);
@@ -192,6 +201,8 @@ class EmploiDuTempsController extends Controller
             $sync->synchroniserCoursIds([$coursId]);
         }
 
+        app(EdtNotifier::class)->modifie($classe, $seance->cours);
+
         return redirect()->route('emploi_du_temps.index', $classe)->with('notification', ['type' => 'success', 'message' => 'Créneau supprimé']);
     }
 
@@ -200,6 +211,8 @@ class EmploiDuTempsController extends Controller
         $this->authorizeManageEmploiDuTemps($classe);
 
         $inclureSamedi = (bool) $request->input('inclure_samedi', true);
+
+        $creneauxAvant = EdtNotifier::nombreCreneaux($classe);
 
         try {
             $resultat = $service->genererPourClasse($classe, $inclureSamedi);
@@ -212,6 +225,10 @@ class EmploiDuTempsController extends Controller
 
         $nbPlaces = count($resultat['places']);
         $nbConflits = count($resultat['conflits']);
+
+        if ($nbPlaces > 0) {
+            app(EdtNotifier::class)->apresAjout($classe, $creneauxAvant);
+        }
 
         $message = "{$nbPlaces} créneau(x) généré(s) automatiquement.";
         $type = 'success';
