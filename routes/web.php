@@ -107,6 +107,8 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
 
     Route::middleware(['can:access-users-area'])->group(function () {
         // Gestion des utilisateurs (admin + directeurs/secretaires, filtre par cycle/hierarchie dans le controleur)
+        // Donnees JSON paginees cote serveur pour la liste (avant la resource : sinon capture par users/{user})
+        Route::get('users/data', [UserController::class, 'data'])->name('users.data');
         Route::resource('users', UserController::class);
     });
 

@@ -9,7 +9,7 @@ class UserPolicy
 {
     public function viewAny(User $actor): bool
     {
-        return UserManagementAuthorizer::canManageAccounts($actor);
+        return UserManagementAuthorizer::canViewAccounts($actor);
     }
 
     public function create(User $actor): bool
@@ -19,11 +19,7 @@ class UserPolicy
 
     public function update(User $actor, User $target): bool
     {
-        if ($actor->isAdmin()) {
-            return true;
-        }
-
-        return UserManagementAuthorizer::canAssignRole($actor, $target->roles->first()?->name);
+        return UserManagementAuthorizer::canManageTarget($actor, $target);
     }
 
     public function delete(User $actor, User $target): bool

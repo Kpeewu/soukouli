@@ -21,8 +21,13 @@ class YearsServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        view()->composer('*', function ($view) {
-            $view->with('anneesScolaires', AnneeScolaire::all()->sortByDesc('annee'));
+        // Calcule une seule fois par requete : le composer '*' est rappele pour chaque
+        // vue et chaque composant Blade rendus.
+        $anneesScolaires = null;
+
+        view()->composer('*', function ($view) use (&$anneesScolaires) {
+            $anneesScolaires ??= AnneeScolaire::all()->sortByDesc('annee');
+            $view->with('anneesScolaires', $anneesScolaires);
         });
     }
 }

@@ -51,7 +51,7 @@
     <div class="content">
         <div class="block block-rounded">
             <div class="block-header">
-                <h3 class="block-title">Modifier {{ $user->username }}</h3>
+                <h3 class="block-title">Modifier {{ trim($user->nom . ' ' . $user->prenom) ?: $user->username }}</h3>
             </div>
             <div class="block-content">
                 <form action="{{ route('users.update', $user) }}" method="POST" id="form-user">
@@ -67,7 +67,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="username">Nom d'utilisateur</label>
+                                        <label for="username">Identifiant</label>
                                         <input type="text"
                                             class="form-control @error('username') is-invalid @enderror"
                                             id="username" name="username"
@@ -80,24 +80,29 @@
                                 <div class="col-md-6">
                                     <div class="form-group mb-0">
                                         <label for="role"><i class="fa fa-user-tag mr-1" aria-hidden="true"></i>Rôle</label>
-                                        <select class="js-select2 form-control @error('role') is-invalid @enderror"
-                                            id="role" name="role" style="width: 100%;"
-                                            data-placeholder="Sélectionnez un rôle..." required>
-                                            <option></option>
-                                            @foreach ($roleGroups as $groupLabel => $roleNames)
-                                                @php $groupRoles = $roles->whereIn('name', $roleNames); @endphp
-                                                @if ($groupRoles->isNotEmpty())
-                                                    <optgroup label="{{ $groupLabel }}">
-                                                        @foreach ($groupRoles as $role)
-                                                            <option value="{{ $role->name }}"
-                                                                @selected($currentRole == $role->name)>
-                                                                {{ $roleLabels[$role->name] ?? $role->name }}
-                                                            </option>
-                                                        @endforeach
-                                                    </optgroup>
-                                                @endif
-                                            @endforeach
-                                        </select>
+                                        @if ($roleLocked)
+                                            <input type="text" class="form-control" id="role" value="{{ $roleLockedLabel }}" disabled>
+                                            <small class="form-text text-muted">Le rôle d'un compte élève ou enseignant ne se modifie pas ici.</small>
+                                        @else
+                                            <select class="js-select2 form-control @error('role') is-invalid @enderror"
+                                                id="role" name="role" style="width: 100%;"
+                                                data-placeholder="Sélectionnez un rôle..." required>
+                                                <option></option>
+                                                @foreach ($roleGroups as $groupLabel => $roleNames)
+                                                    @php $groupRoles = $roles->whereIn('name', $roleNames); @endphp
+                                                    @if ($groupRoles->isNotEmpty())
+                                                        <optgroup label="{{ $groupLabel }}">
+                                                            @foreach ($groupRoles as $role)
+                                                                <option value="{{ $role->name }}"
+                                                                    @selected($currentRole == $role->name)>
+                                                                    {{ $roleLabels[$role->name] ?? $role->name }}
+                                                                </option>
+                                                            @endforeach
+                                                        </optgroup>
+                                                    @endif
+                                                @endforeach
+                                            </select>
+                                        @endif
                                         @error('role')
                                             <div class="invalid-feedback d-block">{{ $message }}</div>
                                         @enderror
@@ -105,6 +110,7 @@
                                 </div>
                             </div>
 
+                            @unless ($roleLocked)
                             <div class="row mt-3" id="professeur-section" style="display: none;">
                                 <div class="col-md-6">
                                     <div class="form-group mb-0">
@@ -130,6 +136,7 @@
                                     </div>
                                 </div>
                             </div>
+                            @endunless
                         </div>
                     </div>
 

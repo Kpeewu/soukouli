@@ -25,14 +25,23 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Partager les parametres de l'etablissement avec toutes les vues
-        view()->composer('*', function ($view) {
+        // Calcule une seule fois par requete : le composer '*' est rappele pour chaque
+        // vue et chaque composant Blade rendus.
+        $schoolSettings = null;
+
+        view()->composer('*', function ($view) use (&$schoolSettings) {
+            if ($schoolSettings !== null) {
+                $view->with('schoolSettings', $schoolSettings);
+                return;
+            }
+
             // Verifier que la table settings existe (pour eviter les erreurs lors des migrations)
             if (Schema::hasTable('settings')) {
                 $settingsService = app(SettingsService::class);
-                $view->with('schoolSettings', $settingsService->all());
+                $schoolSettings = $settingsService->all();
             } else {
                 // Valeurs par defaut si la table n'existe pas encore
-                $view->with('schoolSettings', [
+                $schoolSettings = [
                     'school_name' => 'Mon Avenir',
                     'school_full_name' => 'Complexe Prive Laique Mon Avenir',
                     'school_type' => 'COMPLEXE SCOLAIRE',
@@ -50,8 +59,10 @@ class AppServiceProvider extends ServiceProvider
                     'system_version' => '1.0',
                     'school_full_name' => 'COMPLEXE SCOLAIRE MON AVENIR',
                     'school_full_address' => 'BP: 68 SOKODE - TOGO',
-                ]);
+                ];
             }
+
+            $view->with('schoolSettings', $schoolSettings);
         });
     }
 }

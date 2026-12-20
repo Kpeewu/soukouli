@@ -24,6 +24,6 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('access-users-area', fn (User $user) => UserManagementAuthorizer::canManageAccounts($user));
+        Gate::define('access-users-area', fn (User $user) => UserManagementAuthorizer::canViewAccounts($user));
     }
 }

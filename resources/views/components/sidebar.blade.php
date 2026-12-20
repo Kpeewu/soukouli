@@ -145,6 +145,13 @@
                         </a>
                     </li>
 
+                    <li class="nav-main-item">
+                        <a class="nav-main-link" href="{{ route('users.index') }}">
+                            <i class="nav-main-link-icon fa fa-users-cog"></i>
+                            <span class="nav-main-link-name">Comptes utilisateurs</span>
+                        </a>
+                    </li>
+
                 @else
                     {{-- ============================================= --}}
                     {{-- MENU ADMIN / DIRECTEUR - Acces complet --}}
@@ -177,7 +184,7 @@
                                         </a>
                                     </li>
                                 @endif
-                                @if((isset($isAdmin) && $isAdmin) || (auth()->user() && (auth()->user()->isDirecteur() || auth()->user()->isSecretaire())))
+                                @if((isset($isAdmin) && $isAdmin) || (auth()->user() && auth()->user()->can('access-users-area')))
                                     <li class="nav-main-item">
                                         <a class="nav-main-link" href="{{ route('users.index') }}">
                                             <i class="nav-main-link-icon fa fa-users-cog"></i>
@@ -450,6 +457,16 @@
                             </li>
                         </ul>
                     </li>
+
+                    {{-- Directeurs/secretaires y accedent via "Administration Systeme" --}}
+                    @if(auth()->user() && auth()->user()->isComptable() && !auth()->user()->isDirecteur() && !auth()->user()->isSecretaire())
+                        <li class="nav-main-item">
+                            <a class="nav-main-link" href="{{ route('users.index') }}">
+                                <i class="nav-main-link-icon fa fa-users-cog"></i>
+                                <span class="nav-main-link-name">Comptes utilisateurs</span>
+                            </a>
+                        </li>
+                    @endif
 
                     @if(auth()->user() && (auth()->user()->isComptable() || auth()->user()->isSecretaire() || auth()->user()->isDirecteur()))
                         <li class="nav-main-heading">Pointage</li>

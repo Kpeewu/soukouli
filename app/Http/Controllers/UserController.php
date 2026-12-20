@@ -14,28 +14,109 @@ class UserController extends Controller
 {
     private function isProfesseurRole(?string $roleName): bool
     {
-        return $roleName === 'professeur' || str_starts_with((string) $roleName, 'professeur_');
+        return UserManagementAuthorizer::isProfesseurRole($roleName);
     }
 
     public function index()
     {
         $this->authorize('viewAny', User::class);
 
+        // Le tableau est charge page par page via data() (pagination cote serveur)
+        return view('admin.users.index');
+    }
+
+    /**
+     * Endpoint DataTables (serverSide) : pagination, recherche et tri faits en base.
+     */
+    public function data(Request $request)
+    {
+        $this->authorize('viewAny', User::class);
+
         $actor = auth()->user();
-        // Les comptes élèves sont gérés depuis l'inscription des élèves, pas ici
-        $query = User::with('roles', 'professeur')
-            ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'eleve'));
 
-        if (!$actor->isAdmin()) {
-            $allowedRoles = UserManagementAuthorizer::assignableRoleNames(
-                $actor,
-                Role::pluck('name')
-            );
-            $query->whereHas('roles', fn ($q) => $q->whereIn('name', $allowedRoles));
+        $base = User::query();
+        UserManagementAuthorizer::scopeVisibleAccounts($base, $actor);
+        $recordsTotal = (clone $base)->count();
+
+        $search = trim((string) $request->input('search.value', ''));
+        if ($search !== '') {
+            $this->applySearch($base, $search);
         }
+        $recordsFiltered = (clone $base)->count();
 
-        $users = $query->get();
-        return view('admin.users.index', compact('users'));
+        // Tri : 1 = nom et prenom, 2 = identifiant, 3 = role (les autres colonnes ne sont pas triables)
+        $dir = strtolower((string) $request->input('order.0.dir')) === 'desc' ? 'desc' : 'asc';
+        switch ((int) $request->input('order.0.column', 1)) {
+            case 2:
+                $base->orderBy('username', $dir);
+                break;
+            case 3:
+                $base->orderBy(
+                    Role::select('roles.name')
+                        ->join('model_has_roles', 'roles.id', '=', 'model_has_roles.role_id')
+                        ->whereColumn('model_has_roles.model_id', 'users.id')
+                        ->where('model_has_roles.model_type', User::class)
+                        ->limit(1),
+                    $dir
+                );
+                break;
+            default:
+                $base->orderBy('nom', $dir)->orderBy('prenom', $dir);
+        }
+        $base->orderBy('id');
+
+        $start = max(0, (int) $request->input('start', 0));
+        $length = (int) $request->input('length', 10);
+        $length = $length > 0 ? min($length, 100) : 10;
+
+        $users = $base->with('roles', 'eleve:id,user_id', 'professeur:id,user_id')
+            ->skip($start)->take($length)->get();
+
+        $cyclesByCode = Cycle::all()->keyBy(fn ($c) => strtolower($c->code));
+        $manageableIds = UserManagementAuthorizer::manageableIds($actor, $users);
+
+        $rows = $users->values()->map(fn (User $user, int $i) => [
+            '<span class="text-primary" style="font-weight: 700;">' . ($start + $i + 1) . '</span>',
+            e(trim($user->nom . ' ' . $user->prenom) ?: $user->username),
+            '<span class="text-muted">' . e($user->username) . '</span>',
+            view('admin.users._role', ['user' => $user, 'cyclesByCode' => $cyclesByCode])->render(),
+            view('admin.users._actions', [
+                'user' => $user,
+                'canEdit' => isset($manageableIds[$user->id]),
+            ])->render(),
+        ]);
+
+        return response()->json([
+            'draw' => (int) $request->input('draw'),
+            'recordsTotal' => $recordsTotal,
+            'recordsFiltered' => $recordsFiltered,
+            'data' => $rows,
+        ]);
+    }
+
+    /**
+     * Recherche sur le nom, le prenom, l'identifiant et le role (nom technique ou libelle :
+     * "comptable", "lycee", "eleve"/"élève", "enseignant").
+     */
+    private function applySearch($query, string $search): void
+    {
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+        $plain = \Illuminate\Support\Str::ascii(mb_strtolower($search));
+        $roleLike = '%' . str_replace(['\\', '%', '_', ' '], ['\\\\', '\\%', '\\_', '%'], $plain) . '%';
+
+        $query->where(function ($q) use ($like, $plain, $roleLike) {
+            $q->whereRaw("concat_ws(' ', nom, prenom) ilike ?", [$like])
+                ->orWhereRaw("concat_ws(' ', prenom, nom) ilike ?", [$like])
+                ->orWhere('username', 'ilike', $like)
+                ->orWhereHas('roles', fn ($r) => $r->where('name', 'ilike', $roleLike));
+
+            if (str_starts_with('eleve', $plain) || str_contains($plain, 'eleve')) {
+                $q->orWhereHas('roles', fn ($r) => $r->where('name', 'eleve'));
+            }
+            if (str_starts_with('enseignant', $plain) || str_contains($plain, 'enseignant')) {
+                $q->orWhereHas('roles', fn ($r) => $r->where('name', 'like', 'professeur%'));
+            }
+        });
     }
 
     public function create()
@@ -112,21 +193,29 @@ class UserController extends Controller
         }
 
         $cycles = Cycle::orderBy('ordre')->get();
+        // Le role d'un compte eleve/enseignant est verrouille : il est gere depuis
+        // l'inscription des eleves / la gestion des enseignants.
+        $currentRoleName = $user->roles->first()?->name;
+        $roleLocked = UserManagementAuthorizer::isEleveOrProfesseurRole($currentRoleName);
+        $roleLockedLabel = UserManagementAuthorizer::roleLabel($currentRoleName);
         // Récupérer les professeurs disponibles (sans user_id ou avec l'user_id actuel)
         $professeursDisponibles = Professeur::where(function ($query) use ($user) {
             $query->whereNull('user_id')
                   ->orWhere('user_id', $user->id);
         })->get();
-        return view('admin.users.edit', compact('user', 'roles', 'cycles', 'professeursDisponibles'));
+        return view('admin.users.edit', compact('user', 'roles', 'cycles', 'professeursDisponibles', 'roleLocked', 'roleLockedLabel'));
     }
 
     public function update(Request $request, User $user)
     {
         $this->authorize('update', $user);
 
+        $oldRole = $user->roles->first()?->name;
+        $roleLocked = UserManagementAuthorizer::isEleveOrProfesseurRole($oldRole);
+
         $validationRules = [
             'username' => 'required|string|max:255|unique:users,username,' . $user->id,
-            'role' => 'required|exists:roles,name',
+            'role' => $roleLocked ? 'nullable' : 'required|exists:roles,name',
             'nom' => 'nullable|string|max:255',
             'prenom' => 'nullable|string|max:255',
             'telephone' => 'nullable|string|max:30',
@@ -134,13 +223,13 @@ class UserController extends Controller
         ];
 
         // Si le rôle est professeur, le professeur_id est requis
-        if ($this->isProfesseurRole($request->role)) {
+        if (!$roleLocked && $this->isProfesseurRole($request->role)) {
             $validationRules['professeur_id'] = 'required|exists:professeurs,id';
         }
 
         $request->validate($validationRules);
 
-        if (!UserManagementAuthorizer::canAssignRole(auth()->user(), $request->role)) {
+        if (!$roleLocked && !UserManagementAuthorizer::canAssignRole(auth()->user(), $request->role)) {
             abort(403);
         }
 
@@ -157,8 +246,13 @@ class UserController extends Controller
             $user->update(['password' => $request->password]);
         }
 
+        // Compte eleve/enseignant : le role et le lien avec la fiche ne changent pas ici
+        if ($roleLocked) {
+            return redirect()->route('users.index')
+                ->with('notification', ['type' => 'success', 'message' => 'Utilisateur modifié avec succès']);
+        }
+
         // Gestion du changement de rôle
-        $oldRole = $user->roles->first()?->name;
         $newRole = $request->role;
 
         // Si l'ancien rôle était professeur, délier le professeur
@@ -194,6 +288,11 @@ class UserController extends Controller
         }
 
         $this->authorize('delete', $user);
+
+        // eleves.user_id et professeurs.user_id sont en ON DELETE CASCADE : on detache
+        // d'abord la fiche pour ne supprimer que le compte de connexion, pas l'eleve/enseignant.
+        $user->eleve?->update(['user_id' => null]);
+        $user->professeur?->update(['user_id' => null]);
 
         $user->delete();
 

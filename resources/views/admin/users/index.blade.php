@@ -28,49 +28,57 @@
         <div class="block block-rounded">
             <div class="block-header">
                 <h3 class="block-title">Liste des Utilisateurs</h3>
-                <a href="{{ route('users.create') }}" class="btn btn-success">Ajouter un utilisateur</a>
+                @can('create', App\Models\User::class)
+                    <a href="{{ route('users.create') }}" class="btn btn-success">Ajouter un utilisateur</a>
+                @endcan
             </div>
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
+                    {{-- Pas de classe js-dataTable-* : ce tableau est initialise plus bas en mode serverSide --}}
+                    <table class="table table-hover table-vcenter table-app" id="users-table" style="width: 100%;">
                         <thead>
                             <tr>
                                 <th style="width: 80px;">N°</th>
-                                <th class="text-center">Nom d'utilisateur</th>
-                                <th class="text-center">Role</th>
-                                <th class="text-center" style="width: 100px;" data-orderable="false">Actions</th>
+                                <th class="text-center">Nom et prénom</th>
+                                <th class="text-center">Identifiant</th>
+                                <th class="text-center">Rôle</th>
+                                <th class="text-center" style="width: 100px;">Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @forelse ($users as $index => $user)
-                                <tr>
-                                    <td class="text-center text-muted">{{ $index + 1 }}</td>
-                                    <td class="text-center">{{ $user->username }}</td>
-                                    <td class="text-center">
-                                        @foreach($user->roles as $role)
-                                            <span class="badge badge-{{ $role->name === 'admin' ? 'danger' : 'primary' }}">{{ $role->name }}</span>
-                                        @endforeach
-                                    </td>
-                                    <td class="text-center">
-                                        <div class="row-actions">
-                                            <x-action-link :href="route('users.edit', $user)" />
-                                            @if($user->username !== 'monavenir')
-                                                <x-action-button :action="route('users.destroy', $user)"
-                                                    confirm="Voulez-vous supprimer cet utilisateur ?" />
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td class="text-center h4 p-3" colspan="4">Aucun utilisateur</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
                     </table>
                 </div>
             </div>
         </div>
     </div>
+
+    <script>
+        // jQuery est charge apres ce bloc (voir layouts/app.blade.php) : on attend le DOM,
+        // puis jQuery(), qui passe apres l'init du theme (langue et classes par defaut).
+        document.addEventListener('DOMContentLoaded', function () {
+            jQuery(function ($) {
+                $('#users-table').DataTable({
+                    serverSide: true,
+                    processing: true,
+                    ajax: '{{ route('users.data') }}',
+                    pagingType: 'full_numbers',
+                    pageLength: 10,
+                    lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                    autoWidth: false,
+                    searchDelay: 400,
+                    order: [[1, 'asc']],
+                    columnDefs: [
+                        { targets: 0, orderable: false, className: 'text-center text-muted' },
+                        { targets: [1, 2, 3], className: 'text-center' },
+                        { targets: 4, orderable: false, className: 'text-center' },
+                    ],
+                    language: {
+                        processing: 'Chargement…',
+                        zeroRecords: 'Aucun utilisateur',
+                        emptyTable: 'Aucun utilisateur',
+                    },
+                });
+            });
+        });
+    </script>
 @endsection
