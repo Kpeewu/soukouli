@@ -34,6 +34,33 @@
             </div>
 
             <div class="block-content">
+                <div class="row mb-2">
+                    <div class="col-sm-6 col-lg-3 mb-2">
+                        <label for="filtre-role" class="font-size-sm text-muted mb-1">Rôle</label>
+                        <select id="filtre-role" class="form-control form-control-sm">
+                            <option value="">Tous les rôles</option>
+                            @foreach ($filtresRole as $valeur => $libelle)
+                                <option value="{{ $valeur }}">{{ $libelle }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-3 mb-2">
+                        <label for="filtre-cycle" class="font-size-sm text-muted mb-1">Cycle</label>
+                        <select id="filtre-cycle" class="form-control form-control-sm">
+                            <option value="">Tous les cycles</option>
+                            <option value="general">Général (direction générale)</option>
+                            @foreach ($cycles as $cycle)
+                                <option value="{{ strtolower($cycle->code) }}">{{ $cycle->nom }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-lg-3 mb-2 d-flex align-items-end">
+                        <button type="button" id="filtres-reset" class="btn btn-sm btn-alt-secondary d-none">
+                            <i class="fa fa-times mr-1"></i> Réinitialiser les filtres
+                        </button>
+                    </div>
+                </div>
+
                 <div class="table-responsive">
                     {{-- Pas de classe js-dataTable-* : ce tableau est initialise plus bas en mode serverSide --}}
                     <table class="table table-hover table-vcenter table-app" id="users-table" style="width: 100%;">
@@ -57,10 +84,16 @@
         // puis jQuery(), qui passe apres l'init du theme (langue et classes par defaut).
         document.addEventListener('DOMContentLoaded', function () {
             jQuery(function ($) {
-                $('#users-table').DataTable({
+                var table = $('#users-table').DataTable({
                     serverSide: true,
                     processing: true,
-                    ajax: '{{ route('users.data') }}',
+                    ajax: {
+                        url: '{{ route('users.data') }}',
+                        data: function (d) {
+                            d.role = $('#filtre-role').val();
+                            d.cycle = $('#filtre-cycle').val();
+                        },
+                    },
                     pagingType: 'full_numbers',
                     pageLength: 10,
                     lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
@@ -74,9 +107,26 @@
                     ],
                     language: {
                         processing: 'Chargement…',
-                        zeroRecords: 'Aucun utilisateur',
+                        search: 'Rechercher :',
+                        searchPlaceholder: 'Nom, identifiant, rôle…',
+                        lengthMenu: '_MENU_',
+                        info: 'Page _PAGE_ sur _PAGES_ — _TOTAL_ utilisateur(s)',
+                        infoEmpty: 'Aucun utilisateur',
+                        infoFiltered: '(filtrés sur _MAX_ au total)',
+                        zeroRecords: 'Aucun utilisateur ne correspond',
                         emptyTable: 'Aucun utilisateur',
                     },
+                });
+
+                $('#filtre-role, #filtre-cycle').on('change', function () {
+                    var actif = $('#filtre-role').val() || $('#filtre-cycle').val();
+                    $('#filtres-reset').toggleClass('d-none', !actif);
+                    table.ajax.reload();
+                });
+                $('#filtres-reset').on('click', function () {
+                    $('#filtre-role, #filtre-cycle').val('');
+                    $(this).addClass('d-none');
+                    table.ajax.reload();
                 });
             });
         });

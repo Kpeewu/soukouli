@@ -22,7 +22,10 @@ class UserController extends Controller
         $this->authorize('viewAny', User::class);
 
         // Le tableau est charge page par page via data() (pagination cote serveur)
-        return view('admin.users.index');
+        return view('admin.users.index', [
+            'filtresRole' => self::FILTRES_ROLE,
+            'cycles' => Cycle::orderBy('ordre')->get(),
+        ]);
     }
 
     /**
@@ -37,6 +40,8 @@ class UserController extends Controller
         $base = User::query();
         UserManagementAuthorizer::scopeVisibleAccounts($base, $actor);
         $recordsTotal = (clone $base)->count();
+
+        $this->applyFilters($base, (string) $request->input('role', ''), (string) $request->input('cycle', ''));
 
         $search = trim((string) $request->input('search.value', ''));
         if ($search !== '') {
@@ -69,7 +74,7 @@ class UserController extends Controller
         $length = (int) $request->input('length', 10);
         $length = $length > 0 ? min($length, 100) : 10;
 
-        $users = $base->with('roles', 'eleve:id,user_id', 'professeur:id,user_id')
+        $users = $base->with('roles', 'eleve:id,user_id,nom,prenom', 'professeur:id,user_id,nom,prenom')
             ->skip($start)->take($length)->get();
 
         $cyclesByCode = Cycle::all()->keyBy(fn ($c) => strtolower($c->code));
@@ -77,7 +82,9 @@ class UserController extends Controller
 
         $rows = $users->values()->map(fn (User $user, int $i) => [
             '<span class="text-primary" style="font-weight: 700;">' . ($start + $i + 1) . '</span>',
-            e(trim($user->nom . ' ' . $user->prenom) ?: $user->nomComplet()),
+            e(trim($user->nom . ' ' . $user->prenom)
+                ?: trim(($user->professeur?->nom ?? $user->eleve?->nom ?? '') . ' ' . ($user->professeur?->prenom ?? $user->eleve?->prenom ?? ''))
+                ?: $user->nomComplet()),
             '<span class="text-muted">' . e($user->username) . '</span>',
             view('admin.users._role', ['user' => $user, 'cyclesByCode' => $cyclesByCode])->render(),
             view('admin.users._actions', [
@@ -105,8 +112,12 @@ class UserController extends Controller
         $roleLike = '%' . str_replace(['\\', '%', '_', ' '], ['\\\\', '\\%', '\\_', '%'], $plain) . '%';
 
         $query->where(function ($q) use ($like, $plain, $roleLike) {
-            $q->whereRaw("concat_ws(' ', nom, prenom) ilike ?", [$like])
-                ->orWhereRaw("concat_ws(' ', prenom, nom) ilike ?", [$like])
+            $nomLike = fn ($p) => $p->whereRaw("concat_ws(' ', nom, prenom) ilike ?", [$like])
+                ->orWhereRaw("concat_ws(' ', prenom, nom) ilike ?", [$like]);
+
+            $q->where($nomLike)
+                ->orWhereHas('professeur', $nomLike)
+                ->orWhereHas('eleve', $nomLike)
                 ->orWhere('username', 'ilike', $like)
                 ->orWhereHas('roles', fn ($r) => $r->where('name', 'ilike', $roleLike));
 
@@ -116,6 +127,54 @@ class UserController extends Controller
             if (str_starts_with('enseignant', $plain) || str_contains($plain, 'enseignant')) {
                 $q->orWhereHas('roles', fn ($r) => $r->where('name', 'like', 'professeur%'));
             }
+        });
+    }
+
+    /** Familles de roles proposees dans le filtre de la liste. */
+    public const FILTRES_ROLE = [
+        'admin' => 'Administrateur',
+        'directeur' => 'Directeur',
+        'secretaire' => 'Secrétaire',
+        'comptable' => 'Comptable',
+        'surveillant' => 'Surveillant',
+        'professeur' => 'Enseignant',
+        'eleve' => 'Élève',
+    ];
+
+    /**
+     * Filtres de la liste : famille de role et cycle.
+     * Cycle : suffixe du role pour le personnel ("general" = direction generale),
+     * cycle de la fiche pour les enseignants, cycle de la classe actuelle pour les eleves.
+     */
+    private function applyFilters($query, string $role, string $cycle): void
+    {
+        if (array_key_exists($role, self::FILTRES_ROLE)) {
+            $query->whereHas('roles', fn ($r) => $r->where(fn ($n) => in_array($role, ['admin', 'eleve'], true)
+                ? $n->where('name', $role)
+                : $n->where('name', $role)->orWhere('name', 'like', $role . '\_%')));
+        }
+
+        if ($cycle === '') {
+            return;
+        }
+
+        if ($cycle === 'general') {
+            $query->whereHas('roles', fn ($r) => $r->where('name', 'like', '%\_general'));
+            return;
+        }
+
+        $cycleModel = Cycle::whereRaw('lower(code) = ?', [strtolower($cycle)])->first();
+        if (!$cycleModel) {
+            return;
+        }
+
+        $anneeId = \App\Models\AnneeScolaire::getAnneeScolaireActive()?->id;
+
+        $query->where(function ($q) use ($cycleModel, $anneeId) {
+            $q->whereHas('roles', fn ($r) => $r->where('name', 'like', '%\_' . strtolower($cycleModel->code)))
+                ->orWhereHas('professeur', fn ($p) => $p->where('cycle_id', $cycleModel->id))
+                ->orWhereHas('eleve.classes.promotion', fn ($p) => $p->where('cycle_id', $cycleModel->id)
+                    ->when($anneeId, fn ($p) => $p->where('annee_scolaire_id', $anneeId)));
         });
     }
 
