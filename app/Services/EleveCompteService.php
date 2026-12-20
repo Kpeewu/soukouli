@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  */
 class EleveCompteService
 {
-    public const MOT_DE_PASSE_PAR_DEFAUT = 'monavenir1234';
+    public const MOT_DE_PASSE_PAR_DEFAUT = 'eleve123';
 
     /**
      * Génère un matricule unique : initiale du prénom + premier nom + 2 caractères aléatoires + année.
