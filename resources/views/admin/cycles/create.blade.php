@@ -190,7 +190,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-6 specialisation-field" @if ($supportsSpecialisation != '1') style="display: none" @endif>
                                     <div class="form-group">
                                         <label for="specialisation_label">Libellé</label>
                                         <input type="text" class="form-control" id="specialisation_label"
@@ -201,6 +201,7 @@
                                 </div>
                             </div>
 
+                            <div class="specialisation-field" @if ($supportsSpecialisation != '1') style="display: none" @endif>
                             <div id="specialisations-container">
                                 @if (old('specialisations'))
                                     @foreach (old('specialisations') as $specialisation)
@@ -235,6 +236,7 @@
                                 Optionnel à cette étape : les séries/filières pourront aussi être ajoutées plus tard
                                 depuis la page de modification du cycle.
                             </small>
+                            </div>
                         </div>
                     </div>
 
@@ -431,7 +433,21 @@
                 input.checked = (input.value === value);
                 input.closest('label').classList.toggle('active', input.checked);
             });
+            toggleSpecialisationFields();
         }
+
+        // Affiche le libelle et la liste des series/filieres uniquement si "Oui" est choisi.
+        function toggleSpecialisationFields() {
+            const oui = document.querySelector('#specialisation-toggle input[value="1"]');
+            document.querySelectorAll('.specialisation-field').forEach((el) => {
+                el.style.display = oui.checked ? '' : 'none';
+            });
+        }
+
+        document.querySelectorAll('#specialisation-toggle input').forEach((input) => {
+            input.addEventListener('change', toggleSpecialisationFields);
+            input.closest('label').addEventListener('click', () => setTimeout(toggleSpecialisationFields));
+        });
 
         // Glisser-deposer pour reordonner les niveaux (poignee .niveau-drag).
         new Sortable(document.getElementById('niveaux-container'), {
