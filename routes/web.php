@@ -486,6 +486,7 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
         Route::get('/fiche-informations-eleve/{eleve}', 'informationsEleve')->name('eleve.info');
         Route::get('/fiche-informations-eleve/classe/{classe}', 'informationsEleveAll')->name('eleve.classe.info');
         Route::get('/cartes-etudiantes/classe/{classe}', 'cartesEtudiantesClasse')->name('classe.cartes-etudiantes');
+        Route::get('/attestation-scolarite/eleve/{eleve}/classe/{classe}', 'attestationScolarite')->name('eleve.attestation');
         Route::get('/bulletin/eleve/{eleve}/classe/{classe}/{trimestre}', 'bulletinTrimestre')->name('eleve.bulletin');
         Route::get('/bulletins-du-trimestre/classe/{classe}/trimestre/{trimestre}', 'bulletinsTrimestreClasse')->name('classe.bulletins');
     });

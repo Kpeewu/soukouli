@@ -277,6 +277,16 @@
                                                             </a>
                                                         </li>
 
+                                                        @if($canGenerateAttestation)
+                                                            <li class="nav-main-item">
+                                                                <a class="nav-main-link" target="_blank"
+                                                                    href="{{ route('eleve.attestation', ['eleve' => $eleve, 'classe' => $classe]) }}">
+                                                                    <span class="nav-main-link-name"><i
+                                                                            class="fa fa-file-signature mr-2"></i>Attestation de scolarité</span>
+                                                                </a>
+                                                            </li>
+                                                        @endif
+
                                                         @if($canGenerateBulletin)
                                                             <li class="nav-main-item">
                                                                 <a class="nav-main-link nav-main-link-submenu"

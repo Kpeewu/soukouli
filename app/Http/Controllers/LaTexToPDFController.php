@@ -112,6 +112,39 @@ class LaTexToPDFController extends Controller
     }
 
     /**
+     * Génère l'attestation de scolarité d'un élève pour sa classe. Réservée aux directeurs et
+     * secrétaires (de cycle ou généraux) ayant accès à la classe. Seul le directeur du cycle de
+     * la classe figure comme signataire (pas de repli sur le directeur général).
+     */
+    public function attestationScolarite(Eleve $eleve, Classe $classe)
+    {
+        $user = Auth::user();
+        if (!($user->isDirecteur() || $user->isSecretaire()) || !$this->canAccessClasse($classe)) {
+            abort(403, 'Seuls les directeurs et secrétaires peuvent générer ce document.');
+        }
+
+        if (!$classe->eleves()->whereKey($eleve->id)->exists()) {
+            abort(404);
+        }
+
+        $classe->load(['promotion.anneeScolaire', 'promotion.cycle']);
+        $cycle = $classe->promotion->cycle ?? null;
+
+        $data = [
+            'eleve' => $eleve,
+            'classe' => $classe,
+            'annee' => $classe->promotion->anneeScolaire,
+            'logo' => Setting::getLogoPath(),
+            'school' => $this->getSchoolSettings(),
+            'directeur' => $cycle ? User::role('directeur_' . strtolower($cycle->code))->first() : null,
+        ];
+
+        return Pdf::loadView('pdf.attestation-scolarite', $data)
+            ->setPaper('a4')
+            ->stream('attestation_scolarite_' . $eleve->nom . '_' . $eleve->prenom . '.pdf');
+    }
+
+    /**
      * Génère le bulletin d'un élève pour un trimestre
      * VERSION OPTIMISÉE - Eager loading + calculs centralisés
      */

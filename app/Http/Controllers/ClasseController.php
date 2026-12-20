@@ -73,6 +73,7 @@ class ClasseController extends Controller
             'canEditEleve' => $user->getSecretaireCycle() && $this->canAccessClasse($classe),
             'canGenerateBulletin' => $user->isSecretaire() && $this->canAccessClasse($classe),
             'canGenerateCartes' => $user->isSecretaire() && $this->canAccessClasse($classe),
+            'canGenerateAttestation' => ($user->isDirecteur() || $user->isSecretaire()) && $this->canAccessClasse($classe),
         ];
 
         return view('classe.index', $data);
