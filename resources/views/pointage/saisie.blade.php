@@ -84,7 +84,7 @@
                     </div>
                     <div class="block-content">
                         <div class="table-responsive">
-                            <table class="table table-bordered table-vcenter mb-0">
+                            <table class="table table-bordered table-vcenter mb-0 table-app-grid">
                                 <thead>
                                     <tr>
                                         <th style="width: 140px;">Horaire</th>
@@ -206,7 +206,7 @@
                     <form method="POST" action="{{ route('pointage.valider', $professeur) }}">
                         @csrf
                         <div class="table-responsive">
-                            <table class="table table-bordered table-vcenter mb-3">
+                            <table class="table table-bordered table-vcenter mb-3 table-app-grid">
                                 <thead>
                                     <tr>
                                         <th class="text-center" style="width: 40px;">

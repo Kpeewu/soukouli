@@ -69,7 +69,7 @@
                     {{ $promotion->libelleComplet }}.
                 </p>
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
                                 <th>Examen</th>
@@ -78,7 +78,7 @@
                                 <th class="text-center" style="width: 175px;">Classe</th>
                                 <th class="text-center">Voir détails</th>
                                 @if(auth()->user()->getSecretaireCycle())
-                                    <th class="text-center" style="width: 50px;">Suppression</th>
+                                    <th class="text-center" style="width: 50px;" data-orderable="false">Suppression</th>
                                 @endif
                             </tr>
                         </thead>
@@ -91,7 +91,7 @@
                                         <td class="text-center">{{ $evaluation->date }}</td>
                                         <td class="text-center">{{ $evaluation->cours->classe->nom }}</td>
                                         <td class="text-center">
-                                            <a class="btn btn-success"
+                                            <a class="btn btn-sm btn-alt-success"
                                                 href="{{ route('evaluation.show', ['evaluation' => $evaluation, 'trimestre' => $trimestre, 'promotion' => $promotion]) }}"><i
                                                     class="si si-eye"></i> Détails</a>
                                         </td>

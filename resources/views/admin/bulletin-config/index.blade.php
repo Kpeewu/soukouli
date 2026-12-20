@@ -47,7 +47,7 @@
                         <p class="text-muted text-center py-3">Aucun niveau pour ce cycle</p>
                     @else
                         <div class="table-responsive">
-                            <table class="table table-bordered table-striped table-vcenter">
+                            <table class="table table-hover table-vcenter table-app">
                                 <thead>
                                     <tr>
                                         <th>Niveau</th>
@@ -64,7 +64,7 @@
                                             </td>
                                             <td class="text-center">
                                                 @if ($promotion->matieres_count > 0)
-                                                    <a href="{{ route('bulletin-config.edit', $promotion) }}" class="btn btn-sm btn-primary">
+                                                    <a href="{{ route('bulletin-config.edit', $promotion) }}" class="btn btn-sm btn-alt-primary">
                                                         <i class="fa fa-sort mr-1"></i>Configurer l'affichage
                                                     </a>
                                                 @else

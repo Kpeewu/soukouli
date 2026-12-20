@@ -46,7 +46,7 @@
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 50px;">N°</th>
@@ -56,7 +56,7 @@
                                 <th class="text-center">Centre d'examen</th>
                                 <th class="text-center">Statut</th>
                                 @unless(auth()->user()->isDirecteur())
-                                    <th class="text-center" style="width: 100px;">Actions</th>
+                                    <th class="text-center" style="width: 100px;" data-orderable="false">Actions</th>
                                 @endunless
                             </tr>
                         </thead>

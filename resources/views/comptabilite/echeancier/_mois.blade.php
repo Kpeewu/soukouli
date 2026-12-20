@@ -35,7 +35,7 @@
 
         @if ($m['paiements']->isNotEmpty())
             <div class="table-responsive mb-2">
-                <table class="table table-sm table-bordered table-vcenter mb-0">
+                <table class="table table-sm table-bordered table-vcenter mb-0 table-app-grid">
                     <thead>
                         <tr>
                             <th style="width: 130px;">Date</th>

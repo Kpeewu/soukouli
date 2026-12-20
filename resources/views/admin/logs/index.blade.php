@@ -90,7 +90,7 @@
             </div>
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
                                 <th style="width: 160px;">Date/Heure</th>
@@ -116,7 +116,7 @@
                                     <td>{{ Str::limit($entry['message'], 140) }}</td>
                                     <td class="text-center">{{ $entry['user'] ?? 'Système' }}</td>
                                     <td class="text-center">
-                                        <button type="button" class="btn btn-sm btn-secondary" data-toggle="modal"
+                                        <button type="button" class="btn btn-sm btn-alt-secondary" data-toggle="modal"
                                                 data-target="#log-modal-{{ $index }}">
                                             <i class="fa fa-eye"></i>
                                         </button>

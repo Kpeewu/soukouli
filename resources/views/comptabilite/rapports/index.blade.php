@@ -93,7 +93,7 @@
                             <h3 class="block-title">Par type de frais</h3>
                         </div>
                         <div class="block-content">
-                            <table class="table table-bordered table-striped">
+                            <table class="table table-hover table-app">
                                 <thead>
                                     <tr>
                                         <th>Type</th>
@@ -131,7 +131,7 @@
                             <h3 class="block-title">Par cycle</h3>
                         </div>
                         <div class="block-content">
-                            <table class="table table-bordered table-striped">
+                            <table class="table table-hover table-app">
                                 <thead>
                                     <tr>
                                         <th>Cycle</th>

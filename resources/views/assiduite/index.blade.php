@@ -65,7 +65,7 @@
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
                                 <th></th>
@@ -88,7 +88,7 @@
                                     </td>
                                     <td class="d-flex justify-content-center">
                                         <div class="dropdown">
-                                            <button type="button" class="btn btn-secondary dropdown-toggle"
+                                            <button type="button" class="btn btn-sm btn-alt-secondary dropdown-toggle"
                                                 id="dropdown-default-primary" data-toggle="dropdown" aria-haspopup="true"
                                                 aria-expanded="false">
                                                 <i class="fa fa-bars"></i>

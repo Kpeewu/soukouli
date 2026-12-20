@@ -51,7 +51,7 @@
 
                         <hr>
 
-                        <table class="table table-bordered">
+                        <table class="table table-bordered table-app-grid">
                             <thead>
                                 <tr>
                                     <th>Designation</th>

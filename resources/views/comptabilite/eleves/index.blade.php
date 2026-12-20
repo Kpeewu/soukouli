@@ -100,7 +100,7 @@
                 </h3>
             </div>
             <div class="block-content block-content-full">
-                <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                     <thead>
                         <tr>
                             <th>Matricule</th>
@@ -110,7 +110,7 @@
                             <th class="text-center">Paye</th>
                             <th class="text-center">Solde</th>
                             <th class="text-center">Statut</th>
-                            <th class="text-center" style="width: 150px;">Actions</th>
+                            <th class="text-center" style="width: 150px;" data-orderable="false">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -135,7 +135,7 @@
                                 </td>
                                 <td class="text-center">
                                     <div class="dropdown">
-                                        <button type="button" class="btn btn-sm btn-secondary dropdown-toggle"
+                                        <button type="button" class="btn btn-sm btn-alt-secondary dropdown-toggle"
                                             id="dropdown-actions-{{ $item['eleve']->id }}" data-toggle="dropdown"
                                             aria-haspopup="true" aria-expanded="false">
                                             <i class="fa fa-bars mr-1"></i>Actions

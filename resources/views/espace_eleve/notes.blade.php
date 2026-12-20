@@ -31,7 +31,7 @@
                         <p class="text-muted">Aucune note pour le moment.</p>
                     @else
                         <div class="table-responsive">
-                            <table class="table table-sm table-striped table-vcenter">
+                            <table class="table table-sm table-hover table-vcenter table-app">
                                 <thead>
                                     <tr>
                                         <th>Matière</th>

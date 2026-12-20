@@ -50,7 +50,7 @@
             </div>
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter">
+                    <table class="table table-hover table-vcenter table-app">
                         <thead>
                             <tr>
                                 <th>Matricule</th>
@@ -78,11 +78,11 @@
                                         @endif
                                     </td>
                                     <td class="text-center">
-                                        <a href="{{ route('comptabilite.eleve.fiche', $item['eleve']) }}" class="btn btn-sm btn-info" title="Voir fiche">
+                                        <a href="{{ route('comptabilite.eleve.fiche', $item['eleve']) }}" class="btn btn-sm btn-alt-info" title="Voir fiche">
                                             <i class="fa fa-eye"></i>
                                         </a>
                                         @if($canCreatePaiement)
-                                            <a href="{{ route('paiements.create', $item['eleve']) }}" class="btn btn-sm btn-success" title="Enregistrer paiement">
+                                            <a href="{{ route('paiements.create', $item['eleve']) }}" class="btn btn-sm btn-alt-success" title="Enregistrer paiement">
                                                 <i class="fa fa-plus"></i>
                                             </a>
                                         @endif

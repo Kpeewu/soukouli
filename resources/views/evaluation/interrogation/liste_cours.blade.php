@@ -72,7 +72,7 @@
                     dans lequel créer l'interrogation.
                 </p>
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter">
+                    <table class="table table-hover table-vcenter table-app">
                         <thead>
                             <tr>
                                 <th>Nom du cours</th>
@@ -88,7 +88,7 @@
                                         </td>
                                         <td class="text-center">
                                             <div class="dropdown">
-                                                <button type="button" class="btn btn-success dropdown-toggle"
+                                                <button type="button" class="btn btn-sm btn-alt-success dropdown-toggle"
                                                     id="dropdown-default-primary" data-toggle="dropdown"
                                                     aria-haspopup="true" aria-expanded="false">
                                                     Trimestre

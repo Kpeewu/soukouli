@@ -93,7 +93,7 @@
                             </div>
 
                             <div class="table-responsive">
-                                <table class="table table-bordered table-hover">
+                                <table class="table table-bordered table-hover table-app-grid">
                                     <thead class="thead-light">
                                         <tr>
                                             <th class="text-center" style="width: 50px;">

@@ -204,7 +204,7 @@
 
                         @if ($parClasse->isNotEmpty())
                             <div class="table-responsive">
-                                <table class="table table-bordered table-vcenter mb-0">
+                                <table class="table table-bordered table-vcenter mb-0 table-app-grid">
                                     <thead>
                                         <tr>
                                             <th>Classe / Cours</th>

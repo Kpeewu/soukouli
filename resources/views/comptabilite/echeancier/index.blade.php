@@ -67,7 +67,7 @@
                     </div>
                 </div>
                 <div class="table-responsive">
-                    <table id="table-enseignants" class="table table-bordered table-striped table-vcenter">
+                    <table id="table-enseignants" class="table table-hover table-vcenter table-app">
                         <thead>
                             <tr>
                                 <th>Nom Prénom</th>
@@ -113,7 +113,7 @@
             </div>
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter">
+                    <table class="table table-hover table-vcenter table-app">
                         <thead>
                             <tr>
                                 <th>Nom Prénom</th>

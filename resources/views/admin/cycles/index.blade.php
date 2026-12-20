@@ -35,7 +35,7 @@
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter">
+                    <table class="table table-hover table-vcenter table-app">
                         <thead>
                             <tr>
                                 <th style="width: 50px;">Ordre</th>
@@ -49,7 +49,7 @@
                         <tbody>
                             @forelse ($cycles as $cycle)
                                 <tr>
-                                    <td class="text-center text-primary" style="font-weight: 700;">{{ $cycle->ordre }}</td>
+                                    <td class="text-center text-muted">{{ $cycle->ordre }}</td>
                                     <td>
                                         <strong>{{ $cycle->nom }}</strong>
                                     </td>

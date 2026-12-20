@@ -79,7 +79,7 @@
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
                                 <th style="width: 50px;">N°</th>
@@ -89,7 +89,7 @@
                                 <th class="text-center">Type</th>
                                 <th class="text-center">Classe tutorée</th>
                                 @if($canManageProfesseur)
-                                    <th class="text-center" style="width: 200px;" class="text-center">Actions</th>
+                                    <th class="text-center" style="width: 200px;" data-orderable="false">Actions</th>
                                 @endif
                             </tr>
                         </thead>
@@ -100,12 +100,12 @@
                                 @endphp
                                 @foreach ($professeurs as $professeur)
                                     <tr>
-                                        <td class="text-center text-primary" style="font-weight: 700;">{{ $i++ }}
+                                        <td class="text-center text-muted">{{ $i++ }}
                                         </td>
                                         <td class="text-center">
                                             {{ $professeur->nom }} {{ $professeur->prenom }}
                                         </td>
-                                        <td class="text-center text-primary fw-bolder" style="font-weight: 700">{{ $professeur->sexe }}
+                                        <td class="text-center">{{ $professeur->sexe }}
                                             </td>
                                         <td class="text-center">9000000</td>
                                         <td class="text-center">

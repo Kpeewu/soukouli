@@ -266,7 +266,7 @@
                                 </button>
                             </div>
                             <div class="table-responsive">
-                                <table class="table table-sm table-bordered fiscal-table mb-1" id="table-reductions">
+                                <table class="table table-sm table-bordered fiscal-table mb-1 table-app-grid" id="table-reductions">
                                     <thead class="thead-light">
                                         <tr>
                                             <th>À partir de</th>
@@ -324,7 +324,7 @@
                         Les tranches doivent se suivre sans trou ni chevauchement. Laissez « Jusqu'à » vide pour la dernière tranche (illimitée).
                     </p>
                     <div class="table-responsive">
-                        <table class="table table-sm table-bordered fiscal-table" id="table-tranches">
+                        <table class="table table-sm table-bordered fiscal-table table-app-grid" id="table-tranches">
                             <thead class="thead-light">
                                 <tr>
                                     <th class="col-num">#</th>
@@ -390,7 +390,7 @@
                         L'assiette « net après impôt » sert aux contributions prélevées après l'impôt (ex. Fonds de soutien patriotique).
                     </p>
                     <div class="table-responsive">
-                        <table class="table table-sm table-bordered fiscal-table" id="table-cotisations">
+                        <table class="table table-sm table-bordered fiscal-table table-app-grid" id="table-cotisations">
                             <thead class="thead-light">
                                 <tr>
                                     <th>Libellé</th>

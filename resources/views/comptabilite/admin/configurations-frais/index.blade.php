@@ -50,7 +50,7 @@
                     @if($cycleConfigs->count() > 0)
                         <h5 class="mt-3">{{ $cycle->nom }}</h5>
                         <div class="table-responsive">
-                            <table class="table table-bordered table-striped table-vcenter">
+                            <table class="table table-hover table-vcenter table-app">
                                 <thead>
                                     <tr>
                                         <th>Type de frais</th>

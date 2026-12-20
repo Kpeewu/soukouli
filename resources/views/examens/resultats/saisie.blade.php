@@ -43,7 +43,7 @@
                 <form action="{{ route('resultats.enregistrer', $session) }}" method="POST">
                     @csrf
                     <div class="table-responsive">
-                        <table class="table table-bordered table-striped table-vcenter">
+                        <table class="table table-hover table-vcenter table-app">
                             <thead class="thead-light">
                                 <tr>
                                     <th class="text-center" style="width: 50px;">N°</th>

@@ -97,7 +97,7 @@
                 <h3 class="block-title">Liste des reçus ({{ $recus->count() }})</h3>
             </div>
             <div class="block-content block-content-full">
-                <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                     <thead>
                         <tr>
                             <th>N° Recu</th>
@@ -108,7 +108,7 @@
                             <th class="text-center">Montant</th>
                             <th class="text-center">Comptable</th>
                             <th class="text-center">Statut</th>
-                            <th class="text-center" style="width: 150px;">Actions</th>
+                            <th class="text-center" style="width: 150px;" data-orderable="false">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -137,7 +137,7 @@
                                 </td>
                                 <td class="text-center">
                                     <div class="dropdown">
-                                        <button type="button" class="btn btn-sm btn-secondary dropdown-toggle"
+                                        <button type="button" class="btn btn-sm btn-alt-secondary dropdown-toggle"
                                             id="dropdown-recu-{{ $recu->id }}" data-toggle="dropdown"
                                             aria-haspopup="true" aria-expanded="false">
                                             <i class="fa fa-bars mr-1"></i>Actions

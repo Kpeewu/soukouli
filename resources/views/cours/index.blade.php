@@ -62,7 +62,7 @@
                     {{ $promotion->nom }}eme. --}}
                 </p>
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
                                 <th style="width: 200px;">Libellé</th>
@@ -70,7 +70,7 @@
                                 <th class="text-center" style="width: 200px;">Coefficient</th>
                                 <th class="text-center" style="width: 150px;">Heures/semaine</th>
                                 @if($canManage)
-                                    <th class="text-center" style="width: 200px;">Action</th>
+                                    <th class="text-center" style="width: 200px;" data-orderable="false">Action</th>
                                 @endif
                             </tr>
                         </thead>
@@ -84,7 +84,7 @@
                                         <td class="text-center">{{ number_format($cour->heures_semaine, 1) }} h</td>
                                         @if($canManage)
                                             <td class="text-center">
-                                                <a class="btn btn-success"
+                                                <a class="btn btn-sm btn-alt-success"
                                                     href="{{ route('cours.show', $cour) }}"><i
                                                         class="si si-eye"></i> Détails</a>
                                             </td>

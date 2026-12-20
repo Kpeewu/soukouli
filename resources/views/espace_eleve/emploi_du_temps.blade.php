@@ -36,7 +36,7 @@
             <div class="block block-rounded">
                 <div class="block-content">
                     <div class="table-responsive">
-                        <table class="table table-bordered table-vcenter edt-grid {{ $samediADesSeances ? '' : 'masquer-samedi' }}">
+                        <table class="table table-bordered table-vcenter edt-grid {{ $samediADesSeances ? '' : 'masquer-samedi' }} table-app-grid">
                             <thead>
                                 <tr>
                                     <th>Horaire</th>

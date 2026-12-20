@@ -225,7 +225,7 @@
                             s.diplomes + '</td><td class="text-center">' + s.erreurs + '</td></tr>';
                     });
                     html += '<h6 class="font-w600 mt-3">' + cycleNom + '</h6>' +
-                        '<div class="table-responsive"><table class="table table-sm table-bordered">' +
+                        '<div class="table-responsive"><table class="table table-sm table-bordered table-app-grid">' +
                         '<thead><tr><th>Classe</th><th class="text-center">Passés</th>' +
                         '<th class="text-center">Redoublants</th><th class="text-center">Diplômés</th>' +
                         '<th class="text-center">Erreurs</th></tr></thead><tbody>' + rows +

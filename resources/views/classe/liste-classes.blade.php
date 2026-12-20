@@ -68,13 +68,13 @@
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
                                 <th style="width: 50px">N°</th>
                                 <th class="text-center">Classe</th>
                                 <th class="text-center" style="width: 200px;">Nombre d'élèves</th>
-                                <th class="text-center" style="width: 50px;">Suppression</th>
+                                <th class="text-center" style="width: 50px;" data-orderable="false">Suppression</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -89,7 +89,7 @@
                                     <tr>
                                         <td class="text-center">{{ $i }}</td>
                                         <td class="text-center">{{ $classe->nom }}</td>
-                                        <td class="text-center text-primary" style="font-weight: 700;">
+                                        <td class="text-center text-muted">
                                             {{ count($classe->eleves) }} éleves
                                         </td>
                                         <td class="text-center">

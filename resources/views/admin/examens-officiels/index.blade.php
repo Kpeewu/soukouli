@@ -33,7 +33,7 @@
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter">
+                    <table class="table table-hover table-vcenter table-app">
                         <thead>
                             <tr>
                                 <th style="width: 50px;">N°</th>
@@ -48,7 +48,7 @@
                         <tbody>
                             @forelse ($examens as $index => $examen)
                                 <tr>
-                                    <td class="text-center text-primary" style="font-weight: 700;">{{ $index + 1 }}</td>
+                                    <td class="text-center text-muted">{{ $index + 1 }}</td>
                                     <td class="text-center font-w600">{{ $examen->nom }}</td>
                                     <td class="text-center"><span class="badge badge-primary">{{ $examen->code }}</span></td>
                                     <td class="text-center">{{ $examen->cycle->nom ?? '-' }}</td>

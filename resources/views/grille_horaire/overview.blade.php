@@ -53,7 +53,7 @@
                         <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="cycle-{{ $cycle->id }}"
                             role="tabpanel">
                             <div class="table-responsive pt-3">
-                                <table class="table table-bordered table-striped table-vcenter">
+                                <table class="table table-hover table-vcenter table-app">
                                     <thead>
                                         <tr>
                                             <th>Niveau</th>
@@ -75,7 +75,7 @@
                                                 </td>
                                                 <td class="text-center">
                                                     <a href="{{ route('grille_horaire.edit', $promotion) }}"
-                                                        class="btn btn-sm btn-primary">
+                                                        class="btn btn-sm btn-alt-primary">
                                                         <i class="fa fa-cog"></i> Configurer
                                                     </a>
                                                 </td>

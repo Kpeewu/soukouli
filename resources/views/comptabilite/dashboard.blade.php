@@ -150,7 +150,7 @@
             </div>
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter">
+                    <table class="table table-hover table-vcenter table-app">
                         <thead>
                             <tr>
                                 <th>Date</th>
@@ -173,7 +173,7 @@
                                     <td class="text-center font-w600">{{ number_format($paiement->montant, 0, ',', ' ') }} FCFA</td>
                                     <td class="text-center">
                                         @if($paiement->recu)
-                                            <a href="{{ route('recus.pdf', $paiement->recu) }}" class="btn btn-sm btn-info" target="_blank">
+                                            <a href="{{ route('recus.pdf', $paiement->recu) }}" class="btn btn-sm btn-alt-info" target="_blank">
                                                 <i class="fa fa-file-pdf"></i> {{ $paiement->recu->numero }}
                                             </a>
                                         @else

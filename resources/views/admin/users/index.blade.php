@@ -33,19 +33,19 @@
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
                                 <th style="width: 80px;">N°</th>
                                 <th class="text-center">Nom d'utilisateur</th>
                                 <th class="text-center">Role</th>
-                                <th class="text-center" style="width: 100px;">Actions</th>
+                                <th class="text-center" style="width: 100px;" data-orderable="false">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($users as $index => $user)
                                 <tr>
-                                    <td class="text-center text-primary" style="font-weight: 700;">{{ $index + 1 }}</td>
+                                    <td class="text-center text-muted">{{ $index + 1 }}</td>
                                     <td class="text-center">{{ $user->username }}</td>
                                     <td class="text-center">
                                         @foreach($user->roles as $role)

@@ -75,14 +75,14 @@
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination">
+                    <table class="table table-hover table-vcenter table-app js-dataTable-full-pagination">
                         <thead>
                             <tr>
                                 <th class="text-center">Date</th>
                                 <th class="text-center">Heure d'arrivée</th>
                                 <th class="text-center">Justification</th>
                                 @if($canManage)
-                                    <th class="text-center">Supprimer</th>
+                                    <th class="text-center" data-orderable="false">Supprimer</th>
                                 @endif
                             </tr>
                         </thead>

@@ -362,7 +362,7 @@
                     </div>
                 @else
                     <div class="table-responsive">
-                        <table class="table table-bordered table-vcenter edt-grid {{ $samediADesSeances ? '' : 'masquer-samedi' }}" id="table-edt">
+                        <table class="table table-bordered table-vcenter edt-grid {{ $samediADesSeances ? '' : 'masquer-samedi' }} table-app-grid" id="table-edt">
                             <thead>
                                 <tr>
                                     <th>Horaire</th>

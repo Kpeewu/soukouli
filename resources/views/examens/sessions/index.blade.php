@@ -33,7 +33,7 @@
 
             <div class="block-content">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-vcenter">
+                    <table class="table table-hover table-vcenter table-app">
                         <thead>
                             <tr>
                                 <th class="text-center">Examen</th>
@@ -77,11 +77,11 @@
                                     <td class="text-center">{{ $session->inscriptions->count() }}</td>
                                     <td class="text-center">
                                         @if(auth()->user()->isDirecteur())
-                                            <a href="{{ route('sessions.show', $session) }}" class="btn btn-sm btn-primary">
+                                            <a href="{{ route('sessions.show', $session) }}" class="btn btn-sm btn-alt-primary">
                                                 <i class="fa fa-eye mr-1"></i>Voir
                                             </a>
                                         @else
-                                            <a href="{{ route('sessions.show', $session) }}" class="btn btn-sm btn-primary">
+                                            <a href="{{ route('sessions.show', $session) }}" class="btn btn-sm btn-alt-primary">
                                                 <i class="fa fa-cog mr-1"></i>Gérer
                                             </a>
                                         @endif

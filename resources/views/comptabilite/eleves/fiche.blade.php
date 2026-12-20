@@ -106,7 +106,7 @@
                                 </div>
 
                                 @if(count($frais['tranches']) > 0)
-                                    <table class="table table-sm table-bordered mb-0">
+                                    <table class="table table-sm table-bordered mb-0 table-app-grid">
                                         <thead>
                                             <tr>
                                                 <th>Tranche</th>
@@ -151,7 +151,7 @@
                     </div>
                     <div class="block-content">
                         <div class="table-responsive">
-                            <table class="table table-bordered table-striped table-vcenter">
+                            <table class="table table-hover table-vcenter table-app">
                                 <thead>
                                     <tr>
                                         <th>Date</th>
@@ -177,7 +177,7 @@
                                             <td class="text-center">{{ ucfirst($paiement->mode_paiement ?? $paiement->methode) }}</td>
                                             <td class="text-center">
                                                 @if($paiement->recu)
-                                                    <a href="{{ route('recus.pdf', $paiement->recu) }}" class="btn btn-sm btn-info" target="_blank">
+                                                    <a href="{{ route('recus.pdf', $paiement->recu) }}" class="btn btn-sm btn-alt-info" target="_blank">
                                                         <i class="fa fa-file-pdf"></i>
                                                     </a>
                                                 @else

@@ -51,7 +51,7 @@
                         <p class="text-muted text-center py-3">Aucune promotion pour ce cycle</p>
                     @else
                         <div class="table-responsive">
-                            <table class="table table-bordered table-striped table-vcenter">
+                            <table class="table table-hover table-vcenter table-app">
                                 <thead>
                                     <tr>
                                         <th class="text-center" style="width: 60px;">Ordre</th>
