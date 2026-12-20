@@ -107,7 +107,7 @@
                                         </td>
                                         <td class="text-center">{{ $professeur->sexe }}
                                             </td>
-                                        <td class="text-center">9000000</td>
+                                        <td class="text-center">{{ $professeur->contact ?: '—' }}</td>
                                         <td class="text-center">
                                             @if ($professeur->type === 'vacataire')
                                                 <span class="badge badge-secondary">Vacataire</span>
