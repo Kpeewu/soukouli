@@ -26,8 +26,8 @@
     $mere = $eleve->mere ?? [];
     $tuteur = $eleve->contact_tuteur ?? [];
     $sante = $eleve->sante ?? [];
-    $profilPath = public_path('/storage/' . $eleve->profil);
-    $hasProfil = !empty($eleve->profil) && is_file($profilPath);
+    $photoUrl = $eleve->photoUrl();
+    $hasProfil = $photoUrl !== null;
 @endphp
 
 @section('main-content')
@@ -83,6 +83,17 @@
             @endif
         @endif
 
+        @if ($errors->any())
+            <div class="alert alert-danger alert-dismissable" role="alert">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Fermer">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                @foreach ($errors->all() as $error)
+                    <p class="mb-0">{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
         <!---- Copiez collez ----->
 
 
@@ -133,7 +144,7 @@
                                         <div class="row mx-0 px-0 align-items-center mb-4">
                                             <div class="eleve-avatar-frame">
                                                 <img id="imagePreview" @class(['d-none' => !$hasProfil])
-                                                    src="{{ $hasProfil ? asset('storage/' . $eleve->profil) : '' }}"
+                                                    src="{{ $photoUrl ?? '' }}"
                                                     alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}" />
                                                 @unless ($hasProfil)
                                                     <x-avatar id="avatarInitials" :name="$eleve->nom . ' ' . $eleve->prenom" size="104" />
@@ -606,15 +617,19 @@
             }
 
             photo_change.value = 1;
-            var reader = new FileReader();
-            reader.onload = function() {
-                var img = document.getElementById('imagePreview');
-                img.src = reader.result;
-                img.classList.remove('d-none');
-                var initials = document.getElementById('avatarInitials');
-                if (initials) initials.classList.add('d-none');
-            };
-            reader.readAsDataURL(input.files[0]);
+            // Réduit la photo avant l'envoi (les photos de téléphone dépassent la limite du serveur)
+            var compression = window.compresserPhoto ? window.compresserPhoto(input) : Promise.resolve(input.files[0]);
+            compression.then(function(file) {
+                var reader = new FileReader();
+                reader.onload = function() {
+                    var img = document.getElementById('imagePreview');
+                    img.src = reader.result;
+                    img.classList.remove('d-none');
+                    var initials = document.getElementById('avatarInitials');
+                    if (initials) initials.classList.add('d-none');
+                };
+                reader.readAsDataURL(file);
+            });
         }
 
         // Ce bloc est rendu avant le chargement de jQuery (voir layouts/app.blade.php) :

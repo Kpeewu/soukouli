@@ -332,9 +332,6 @@
                                     $i = 1;
                                 @endphp
                                 @foreach ($eleves as $eleve)
-                                    @php
-                                        $profil = public_path('/storage/' . $eleve->profil);
-                                    @endphp
                                     <tr>
                                         <td class="text-center text-muted">{{ $i++ }}</td>
                                         @if($canValidatePassage || $canChangerClasse)
@@ -345,7 +342,7 @@
                                         @endif
                                         <td class="text-center">
                                             <x-avatar :name="$eleve->nom . ' ' . $eleve->prenom"
-                                                :src="(!empty($eleve->profil) && is_file($profil)) ? asset('storage/' . $eleve->profil) : null" />
+                                                :src="$eleve->photoUrl()" />
                                         </td>
                                         <td class="font-w600">{{ $eleve->nom }} {{ $eleve->prenom }}</td>
                                         <td class="text-center text-muted">{{ $eleve->date_naissance }}</td>

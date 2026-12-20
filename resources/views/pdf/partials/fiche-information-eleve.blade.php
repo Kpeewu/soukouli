@@ -5,9 +5,7 @@
     $mere = $eleve->mere ?? [];
     $tuteur = $eleve->contact_tuteur ?? [];
     $sante = $eleve->sante ?? [];
-    $photoSrc = (!empty($eleve->profil) && is_file(public_path('/storage/' . $eleve->profil)))
-        ? public_path('/storage/' . $eleve->profil)
-        : $photo_passeport;
+    $photoSrc = $eleve->photoPath() ?? $photo_passeport;
 @endphp
 
 {{-- En-tête établissement --}}

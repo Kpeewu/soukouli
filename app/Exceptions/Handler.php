@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -25,6 +26,19 @@ class Handler extends ExceptionHandler
     {
         $this->reportable(function (Throwable $e) {
             //
+        });
+
+        // Envoi trop lourd (souvent une photo de téléphone) : retour au formulaire
+        // avec un message clair plutôt qu'une page d'erreur.
+        $this->renderable(function (PostTooLargeException $e, $request) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+
+            return redirect()->back()->with('notification', [
+                'type' => 'error',
+                'message' => 'Le fichier envoyé est trop volumineux. Choisissez une photo plus légère (2 Mo maximum) puis réessayez.',
+            ]);
         });
     }
 }

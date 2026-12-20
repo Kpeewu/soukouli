@@ -233,6 +233,33 @@ class Eleve extends Model
      * classe_eleve historiques (redoublement, passage d'année, changement de
      * groupe), la plus récemment attachée est la classe actuelle.
      */
+    /**
+     * Chemin absolu de la photo de l'élève (disque "public"), ou null s'il n'en a pas.
+     * Vérifié directement dans storage/app/public, sans dépendre du lien public/storage.
+     */
+    public function photoPath(): ?string
+    {
+        if (empty($this->profil)) {
+            return null;
+        }
+
+        $chemin = storage_path('app/public/' . ltrim($this->profil, '/'));
+
+        return is_file($chemin) ? $chemin : null;
+    }
+
+    /**
+     * URL de la photo de l'élève, ou null (on affiche alors ses initiales).
+     * Le paramètre de version change à chaque nouvelle photo : le fichier garde le même nom
+     * (matricule.jpg), sans lui le navigateur continuerait d'afficher l'ancienne photo.
+     */
+    public function photoUrl(): ?string
+    {
+        $chemin = $this->photoPath();
+
+        return $chemin ? asset('storage/' . ltrim($this->profil, '/')) . '?v=' . filemtime($chemin) : null;
+    }
+
     public function getClasseActuelle(): ?Classe
     {
         return $this->classes()->orderByDesc('classe_eleve.id')->first();

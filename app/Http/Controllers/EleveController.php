@@ -60,6 +60,12 @@ class EleveController extends Controller
         return view('eleve.create', compact('promotions'));
     }
 
+    private const MESSAGES_PHOTO = [
+        'profil.image' => 'La photo doit être une image (JPG, PNG…).',
+        'profil.max' => 'La photo ne doit pas dépasser 5 Mo.',
+        'profil.uploaded' => "La photo n'a pas pu être envoyée : elle est probablement trop volumineuse (2 Mo maximum).",
+    ];
+
     public function store(Request $request)
     {
         if (!Auth::user()->isSecretaire()) {
@@ -67,8 +73,9 @@ class EleveController extends Controller
         }
 
         $request->validate([
-            'date_naissance' => 'required|date|before:'. date('Y-m-j')
-        ]);
+            'date_naissance' => 'required|date|before:'. date('Y-m-j'),
+            'profil' => 'nullable|image|max:5120',
+        ], self::MESSAGES_PHOTO);
 
         $url = url()->previous();
 
@@ -196,19 +203,20 @@ class EleveController extends Controller
             return redirect()->to($url)->with('notification', ['type' => 'danger', 'message' => 'Classe non trouvée']);
         }
 
-        $classe_name_array =  explode(' ', substr($classe->nom, 0, 6));
-
-        $classe_name_for_image_path = $classe_name_array[0] . $classe_name_array[1];
-
 
         // Le matricule est attribué une seule fois à la création (voir store()) et n'est jamais
         // recalculé ici : c'est un identifiant stable, pas une valeur dérivée du nom/prénom qui
         // devrait changer à chaque modification du profil (et qui pourrait alors entrer en
         // collision avec le matricule d'un autre élève).
-        if ($request->photo_change === "1") {
-            $profil = $request->file('profil')->storeAs($annee . '/' . $classe_name_for_image_path . '/' . $eleve->matricule . '.png');
-        } else {
-            $profil = $eleve->profil;
+        $request->validate(['profil' => 'nullable|image|max:5120'], self::MESSAGES_PHOTO);
+
+        // Même traitement qu'à l'inscription : photo redimensionnée, stockée sur le disque public
+        $profil = $eleve->profil;
+        if ($request->photo_change === "1" && $request->hasFile('profil')) {
+            $profil = $this->imageService->uploadStudentPhoto($request->file('profil'), $annee, $classe->nom, $eleve->matricule);
+            if ($eleve->profil && $eleve->profil !== $profil) {
+                $this->imageService->deleteStudentPhoto($eleve->profil);
+            }
         }
 
         $changementClasse = null;

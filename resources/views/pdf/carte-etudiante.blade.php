@@ -39,9 +39,7 @@
                     $directeurLigne = $directeur
                         ? $directeur->accordTitre('Le Directeur', 'La Directrice') . ': ' . trim(($directeur->prenom ?? '') . ' ' . ($directeur->nom ?? ''))
                         : '';
-                    $photoSrc = (!empty($eleve->profil) && is_file(public_path('/storage/' . $eleve->profil)))
-                        ? public_path('/storage/' . $eleve->profil)
-                        : $photo_passeport;
+                    $photoSrc = $eleve->photoPath() ?? $photo_passeport;
                 @endphp
                 <div class="carte">
                     <img class="logo" src="{{ $logo }}">

@@ -585,14 +585,19 @@
                 return;
             }
 
-            var reader = new FileReader();
-            reader.onload = function() {
-                var img = document.getElementById('imagePreview');
-                img.src = reader.result;
-                img.classList.remove('d-none');
-                document.getElementById('avatarInitials').classList.add('d-none');
-            };
-            reader.readAsDataURL(input.files[0]);
+            // Réduit la photo avant l'envoi (les photos de téléphone dépassent la limite du serveur)
+            var compression = window.compresserPhoto ? window.compresserPhoto(input) : Promise.resolve(input.files[0]);
+            compression.then(function(file) {
+                var reader = new FileReader();
+                reader.onload = function() {
+                    var img = document.getElementById('imagePreview');
+                    img.src = reader.result;
+                    img.classList.remove('d-none');
+                    var initials = document.getElementById('avatarInitials');
+                    if (initials) initials.classList.add('d-none');
+                };
+                reader.readAsDataURL(file);
+            });
         }
 
         // Initiales affichées tant qu'aucune photo n'est choisie
