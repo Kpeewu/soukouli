@@ -117,18 +117,10 @@
                     </div>
 
                     <hr>
-                    <h5>Tranches de paiement (optionnel)</h5>
-                    <p class="text-muted">Definissez les echeances de paiement si vous souhaitez diviser ce frais en plusieurs tranches.</p>
-
-                    <div id="tranches-container">
-                        {{-- Les tranches seront ajoutees ici via JavaScript --}}
-                    </div>
-
-                    <button type="button" class="btn btn-outline-primary mb-3" id="add-tranche">
-                        <i class="fa fa-plus mr-2"></i>Ajouter une tranche
-                    </button>
-
-                    <div id="tranches-feedback" class="alert d-none mb-3" role="alert"></div>
+                    @include('comptabilite.admin.configurations-frais._tranches', [
+                        'titre' => 'Tranches de paiement (optionnel)',
+                        'tranches' => old('tranches', []),
+                    ])
 
                     <hr>
 
@@ -171,102 +163,6 @@
                     option.textContent = niveau;
                     niveauSelect.appendChild(option);
                 });
-            }
-        });
-
-        // Gestion des tranches
-        let trancheIndex = 0;
-        document.getElementById('add-tranche').addEventListener('click', function() {
-            const container = document.getElementById('tranches-container');
-            const div = document.createElement('div');
-            div.className = 'row mb-2 tranche-row';
-            div.innerHTML = `
-                <div class="col-md-4">
-                    <input type="text" class="form-control" name="tranches[${trancheIndex}][nom]" placeholder="Nom (ex: 1ere tranche)" required>
-                </div>
-                <div class="col-md-3">
-                    <input type="number" class="form-control" name="tranches[${trancheIndex}][montant]" placeholder="Montant" min="0" required>
-                </div>
-                <div class="col-md-3">
-                    <input type="date" class="form-control" name="tranches[${trancheIndex}][date_limite]" required>
-                </div>
-                <div class="col-md-2">
-                    <button type="button" class="btn btn-danger btn-block remove-tranche">
-                        <i class="fa fa-times"></i>
-                    </button>
-                </div>
-            `;
-            container.appendChild(div);
-            trancheIndex++;
-            updateTranchesFeedback();
-        });
-
-        document.getElementById('tranches-container').addEventListener('click', function(e) {
-            if (e.target.classList.contains('remove-tranche') || e.target.closest('.remove-tranche')) {
-                e.target.closest('.tranche-row').remove();
-                updateTranchesFeedback();
-            }
-        });
-
-        // Verification en direct: somme des tranches = montant total, dates dans l'ordre chronologique
-        function updateTranchesFeedback() {
-            const rows = Array.from(document.querySelectorAll('#tranches-container .tranche-row'));
-            const feedback = document.getElementById('tranches-feedback');
-
-            rows.forEach(row => row.querySelector('input[type="date"]').classList.remove('is-invalid'));
-
-            if (rows.length === 0) {
-                feedback.classList.add('d-none');
-                return true;
-            }
-
-            let somme = 0;
-            let datePrecedente = null;
-            let ordreValide = true;
-
-            rows.forEach(row => {
-                const montant = parseFloat(row.querySelector('input[name*="[montant]"]').value) || 0;
-                const dateInput = row.querySelector('input[name*="[date_limite]"]');
-                somme += montant;
-
-                if (dateInput.value) {
-                    if (datePrecedente && dateInput.value < datePrecedente) {
-                        ordreValide = false;
-                        dateInput.classList.add('is-invalid');
-                    }
-                    datePrecedente = dateInput.value;
-                }
-            });
-
-            const montantTotal = parseFloat(document.getElementById('montant').value) || 0;
-            const sommeOk = Math.abs(somme - montantTotal) < 0.01;
-
-            if (sommeOk && ordreValide) {
-                feedback.className = 'alert alert-success mb-3';
-                feedback.textContent = `Somme des tranches: ${somme.toLocaleString('fr-FR')} FCFA — OK`;
-            } else {
-                feedback.className = 'alert alert-danger mb-3';
-                const messages = [];
-                if (!sommeOk) {
-                    messages.push(`la somme des tranches (${somme.toLocaleString('fr-FR')} FCFA) doit etre egale au montant total (${montantTotal.toLocaleString('fr-FR')} FCFA)`);
-                }
-                if (!ordreValide) {
-                    messages.push('les tranches doivent se suivre dans un ordre chronologique');
-                }
-                feedback.textContent = 'Attention : ' + messages.join(' et ');
-            }
-            feedback.classList.remove('d-none');
-
-            return sommeOk && ordreValide;
-        }
-
-        document.getElementById('montant').addEventListener('input', updateTranchesFeedback);
-        document.getElementById('tranches-container').addEventListener('input', updateTranchesFeedback);
-
-        document.querySelector('form').addEventListener('submit', function(e) {
-            if (!updateTranchesFeedback()) {
-                e.preventDefault();
-                document.getElementById('tranches-feedback').scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         });
     </script>
