@@ -4,7 +4,6 @@ use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\AnneeScolaireController;
 use App\Http\Controllers\AssiduiteController;
 use App\Http\Controllers\BulletinConfigController;
-use App\Http\Controllers\BulletinHeaderConfigController;
 use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\CycleController;
 use App\Http\Controllers\EleveController;
@@ -78,6 +77,23 @@ Route::get('/verification/attestation/{token}', [\App\Http\Controllers\Attestati
     ->middleware('throttle:30,1')
     ->name('attestations-emploi.verifier');
 
+// Verification publique d'un recu de paiement (QR code imprime sur le recu)
+Route::get('/verification/recu/{token}', [RecuController::class, 'verifier'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->middleware('throttle:30,1')
+    ->name('recus.verifier');
+
+// Verification publique d'une carte scolaire (QR code imprime au dos de la carte)
+Route::get('/verification/carte/{token}', [\App\Http\Controllers\CarteEtudiantController::class, 'verifier'])
+    ->where('token', '[0-9]+-[0-9]+-[a-f0-9]{24}')
+    ->middleware('throttle:30,1')
+    ->name('cartes.verifier');
+
+// Feuille de style OneUI recoloree aux couleurs du theme (publique : utilisee par la page de connexion)
+Route::get('/theme/{fichier}.css', [\App\Http\Controllers\ThemeController::class, 'css'])
+    ->whereIn('fichier', ['oneui', 'oneui-min'])
+    ->name('theme.css');
+
 Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
 
@@ -113,6 +129,9 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
     // Profil de l'utilisateur connecte
     Route::get('/mon-profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/mon-profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/mon-profil/signature', [ProfileController::class, 'signature'])->name('profile.signature.show');
+    Route::post('/mon-profil/signature', [ProfileController::class, 'updateSignature'])->name('profile.signature.update');
+    Route::delete('/mon-profil/signature', [ProfileController::class, 'destroySignature'])->name('profile.signature.destroy');
 
     // Centre de notifications in-app (tous les comptes, eleves compris)
     Route::controller(NotificationController::class)->prefix('notifications')->name('notifications.')->group(function () {
@@ -196,6 +215,7 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
         Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::post('settings/reset', [SettingsController::class, 'reset'])->name('settings.reset');
+        Route::post('settings/theme/reset', [SettingsController::class, 'resetTheme'])->name('settings.theme.reset');
         Route::get('settings/signature/{key}', [SettingsController::class, 'imageSignature'])
             ->whereIn('key', ['dg_signature', 'school_cachet'])->name('settings.image-signature');
     });
@@ -212,22 +232,10 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
 
     /*
     |--------------------------------------------------------------------------
-    | Routes Configuration bulletins - ordre des matieres + disposition en-tete
+    | Routes Configuration bulletins - ordre des matieres
     | (Secretaires uniquement)
     |--------------------------------------------------------------------------
     */
-    // Disposition de l'en-tete : partagee par tous les cycles, reservee au
-    // secretaire general - les secretaires de cycle ne doivent pas pouvoir la
-    // modifier. Enregistrees avant le groupe suivant (routes litterales
-    // "header/*" avant le wildcard {promotion}) pour ne pas etre captees par
-    // celui-ci.
-    Route::prefix('bulletin-config')->middleware('role:secretaire_general')->group(function () {
-        Route::get('header', [BulletinHeaderConfigController::class, 'edit'])->name('bulletin-config.header');
-        Route::post('header', [BulletinHeaderConfigController::class, 'update'])->name('bulletin-config.header.update');
-        Route::post('header/reset', [BulletinHeaderConfigController::class, 'reset'])->name('bulletin-config.header.reset');
-        Route::post('header/preview', [BulletinHeaderConfigController::class, 'preview'])->name('bulletin-config.header.preview');
-    });
-
     Route::prefix('bulletin-config')->middleware('role:secretaire_general|secretaire_maternelle|secretaire_primaire|secretaire_college|secretaire_lycee')->group(function () {
         Route::get('/', [BulletinConfigController::class, 'index'])->name('bulletin-config.index');
 
@@ -300,7 +308,6 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
 
         // Recus (consultation)
         Route::get('recus', [RecuController::class, 'index'])->name('recus.index');
-        Route::get('recus/{recu}', [RecuController::class, 'show'])->name('recus.show');
         Route::get('recus/{recu}/pdf', [RecuController::class, 'pdf'])->name('recus.pdf');
 
         // Rapports
@@ -534,6 +541,7 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
         Route::get('/fiche-informations-eleve/{eleve}', 'informationsEleve')->name('eleve.info');
         Route::get('/fiche-informations-eleve/classe/{classe}', 'informationsEleveAll')->name('eleve.classe.info');
         Route::get('/cartes-etudiantes/classe/{classe}', 'cartesEtudiantesClasse')->name('classe.cartes-etudiantes');
+        Route::get('/carte-etudiante/eleve/{eleve}/classe/{classe}', 'carteEtudianteEleve')->name('eleve.carte-etudiante');
         Route::get('/attestation-scolarite/eleve/{eleve}/classe/{classe}', 'attestationScolarite')->name('eleve.attestation');
         Route::get('/bulletin/eleve/{eleve}/classe/{classe}/{trimestre}', 'bulletinTrimestre')->name('eleve.bulletin');
         Route::get('/bulletins-du-trimestre/classe/{classe}/trimestre/{trimestre}', 'bulletinsTrimestreClasse')->name('classe.bulletins');

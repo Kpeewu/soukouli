@@ -166,6 +166,57 @@
                 </form>
             </div>
         </div>
+
+        @if ($user->peutAvoirSignature())
+            <div class="block block-rounded" id="signature">
+                <div class="block-header">
+                    <h3 class="block-title"><i class="fa fa-signature mr-2 text-primary" aria-hidden="true"></i>Ma signature</h3>
+                </div>
+                <div class="block-content pb-4">
+                    <p class="text-muted mb-3">
+                        Votre signature est apposée, avec le cachet de l'établissement, sur les reçus que vous émettez.
+                        Utilisez de préférence une image PNG à fond transparent (2 Mo max).
+                    </p>
+                    <div class="row">
+                        <div class="col-md-5 mb-3">
+                            <div class="border rounded p-3 text-center bg-body-light" style="min-height: 120px;">
+                                @if ($user->signaturePath())
+                                    <img src="{{ route('profile.signature.show') }}?v={{ filemtime($user->signaturePath()) }}"
+                                        alt="Signature actuelle" class="img-fluid" style="max-height: 100px;">
+                                @else
+                                    <span class="text-muted d-block pt-4">Aucune signature enregistrée</span>
+                                @endif
+                            </div>
+                            @if ($user->signaturePath())
+                                <form action="{{ route('profile.signature.destroy') }}" method="POST" class="mt-2"
+                                    onsubmit="return confirm('Supprimer votre signature ?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0">
+                                        <i class="fa fa-trash-alt mr-1"></i>Supprimer la signature
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                        <div class="col-md-7">
+                            <form action="{{ route('profile.signature.update') }}" method="POST" enctype="multipart/form-data">
+                                @csrf
+                                <div class="form-group">
+                                    <label for="signature">{{ $user->signaturePath() ? 'Remplacer la signature' : 'Ajouter une signature' }}</label>
+                                    <input type="file" class="form-control-file @error('signature') is-invalid @enderror"
+                                        id="signature" name="signature" accept="image/png,image/jpeg" required>
+                                    @error('signature')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
+                                    <img id="signature-preview" src="#" alt="Aperçu" class="img-fluid d-none mt-2 border rounded p-1" style="max-height: 100px;">
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fa fa-upload mr-1"></i>Enregistrer la signature</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 
     <script>
@@ -179,5 +230,19 @@
                 icon.classList.toggle('fa-eye-slash', isHidden);
             });
         });
+
+        const signatureInput = document.getElementById('signature');
+        if (signatureInput) {
+            signatureInput.addEventListener('change', () => {
+                const preview = document.getElementById('signature-preview');
+                const file = signatureInput.files[0];
+                if (!file) {
+                    preview.classList.add('d-none');
+                    return;
+                }
+                preview.src = URL.createObjectURL(file);
+                preview.classList.remove('d-none');
+            });
+        }
     </script>
 @endsection

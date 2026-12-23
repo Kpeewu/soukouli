@@ -2,42 +2,25 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <x-pdf.styles />
     <style>
-        @page { margin: 1.5cm 1cm; }
-        body { font-family: 'DejaVu Sans', sans-serif; color: #000; font-size: 12px; }
-        .header { width: 100%; overflow: hidden; margin-bottom: 10px; }
-        .header .left { float: left; width: 50%; }
-        .header .right { float: right; width: 50%; text-align: right; }
-        .logo-wrap { text-align: center; margin: 10px 0; }
-        .logo-wrap img { height: 60px; }
-        h1 { text-align: center; font-size: 20px; margin: 10px 0 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #000; padding: 6px; }
-        th { text-align: center; }
+        @page { margin: 1.2cm 1cm; }
+        body { font-size: 11px; }
+        .doc-titre { font-size: 17px; margin: 8px 0 12px; }
+        table.doc-table th { text-align: center; }
         td.num, td.sexe { text-align: center; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="left">
-            <strong>Complexe Privé Laïque<br>MON AVENIR</strong><br>
-            Travail-Discipline-Succès<br>
-            BP 68: Sokodé - Togo
-        </div>
-        <div class="right">
-            <strong>République Togolaise</strong><br>
-            Travail -Liberté-Patrie<br>
-            <strong>Année Scolaire: {{ $annee->annee }}</strong>
-        </div>
-    </div>
+    <x-pdf.entete :school="$school" :logo="$logo">
+        <x-slot:droite>
+            <x-pdf.republique :annee="$annee->annee ?? null" />
+        </x-slot:droite>
+    </x-pdf.entete>
 
-    <div class="logo-wrap">
-        <img src="{{ $logo }}">
-    </div>
+    <x-pdf.titre :sous-titre="'Effectif : ' . $eleves->count()">Liste des élèves de {{ $classe->nom }}</x-pdf.titre>
 
-    <h1>Liste des élèves de {{ $classe->nom }}</h1>
-
-    <table>
+    <table class="doc-table grille">
         <thead>
             <tr>
                 <th style="width:4%;">N°</th>
@@ -51,10 +34,9 @@
             </tr>
         </thead>
         <tbody>
-            @php $i = 1; @endphp
-            @foreach ($eleves as $eleve)
-                <tr>
-                    <td class="num">{{ $i++ }}</td>
+            @foreach ($eleves->values() as $i => $eleve)
+                <tr class="{{ $i % 2 ? 'alt' : '' }}">
+                    <td class="num">{{ $i + 1 }}</td>
                     <td>{{ $eleve->nom }}</td>
                     <td>{{ $eleve->prenom }}</td>
                     <td class="sexe">{{ $eleve->sexe }}</td>

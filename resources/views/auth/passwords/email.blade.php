@@ -27,7 +27,7 @@
                             @endif
                             <div class="block-content">
                                 <div class="p-sm-3 px-lg-4 py-lg-5">
-                                    <h1 class="h2 mb-1">CPL Mon Avenir</h1>
+                                    <h1 class="h2 mb-1">{{ $schoolSettings['school_name'] ?? config('app.name') }}</h1>
                                     <p class="text-muted">
                                         Entrez votre adresse mail et nous vous enverrons un mail de réinitialisation de votre mot de passe
                                     </p>
@@ -62,7 +62,7 @@
                 </div>
             </div>
             <div class="content content-full font-size-sm text-muted text-center">
-                <strong>CPL Mon Avenir</strong> &copy; <span data-toggle="year-copy"></span>
+                <strong>{{ $schoolSettings['school_name'] ?? config('app.name') }}</strong> &copy; <span data-toggle="year-copy"></span>
             </div>
         </div>
         <!-- END Page Content -->

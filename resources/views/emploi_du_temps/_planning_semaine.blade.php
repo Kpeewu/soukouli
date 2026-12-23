@@ -39,7 +39,7 @@
                                     $statut = $item['statut'];
                                 @endphp
                                 <div class="mb-2 pl-2 font-size-sm "
-                                    style="border-left: 3px solid {{ in_array($statut, ['en_cours', 'prochaine']) ? '#5179d6' : '#dfe3ea' }};{{ $statut === 'passee' ? ' opacity: .55;' : '' }}">
+                                    style="border-left: 3px solid {{ in_array($statut, ['en_cours', 'prochaine']) ? 'var(--couleur-principale, #5179d6)' : '#dfe3ea' }};{{ $statut === 'passee' ? ' opacity: .55;' : '' }}">
                                     <div class="font-w600">
                                         {{ substr($seance->heure_debut, 0, 5) }} – {{ substr($seance->heure_fin, 0, 5) }}
                                         @if ($statut === 'en_cours')

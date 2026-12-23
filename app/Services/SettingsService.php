@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Laravel\Facades\Image;
@@ -213,6 +214,57 @@ class SettingsService
     }
 
     /**
+     * Enregistre la signature personnelle d'un membre du personnel (apposee sur ses recus).
+     * Meme traitement que la signature du directeur general : PNG 600x300px max, stockage prive.
+     */
+    public function uploadSignatureUtilisateur(User $user, UploadedFile $file): string
+    {
+        // Directeur general : sa signature est celle des parametres (signature_dg), partagee avec les attestations
+        if ($user->hasRole('directeur_general')) {
+            $path = $this->uploadImageSignature('dg_signature', $file);
+            $this->retirerFichierPersonnel($user);
+
+            return $path;
+        }
+
+        $path = 'signatures/users/' . $user->id . '.png';
+        $fullPath = storage_path('app/' . $path);
+
+        if (!is_dir(dirname($fullPath))) {
+            mkdir(dirname($fullPath), 0750, true);
+        }
+
+        $image = Image::read($file->getPathname());
+        $image->scaleDown(600, 300);
+        $image->toPng()->save($fullPath);
+
+        $user->forceFill(['signature_path' => $path])->save();
+
+        return $path;
+    }
+
+    public function supprimerSignatureUtilisateur(User $user): void
+    {
+        if ($user->hasRole('directeur_general')) {
+            $this->supprimerImageSignature('dg_signature');
+        }
+
+        $this->retirerFichierPersonnel($user);
+    }
+
+    private function retirerFichierPersonnel(User $user): void
+    {
+        if ($user->signature_path) {
+            $path = storage_path('app/' . $user->signature_path);
+            if (str_starts_with($path, storage_path('app/signatures/users/'))) {
+                @unlink($path);
+            }
+        }
+
+        $user->forceFill(['signature_path' => null])->save();
+    }
+
+    /**
      * Reinitialiser un parametre a sa valeur par defaut
      */
     public function resetToDefault(string $key): void
@@ -244,6 +296,9 @@ class SettingsService
             'system_name' => ['value' => 'Soukouli', 'type' => 'string', 'group' => 'general'],
             'system_version' => ['value' => '1.2.0-alpha', 'type' => 'string', 'group' => 'general'],
             'regime_fiscal_applique' => ['value' => true, 'type' => 'boolean', 'group' => 'fiscal'],
+            'theme_primaire' => ['value' => '#5179d6', 'type' => 'string', 'group' => 'theme'],
+            'theme_secondaire' => ['value' => '#3b4654', 'type' => 'string', 'group' => 'theme'],
+            'theme_tertiaire' => ['value' => '#c5d2f1', 'type' => 'string', 'group' => 'theme'],
             'notif_seuil_absences_heures' => ['value' => '10', 'type' => 'integer', 'group' => 'notifications'],
         ];
     }

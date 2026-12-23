@@ -8,9 +8,9 @@
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
 
-    <link rel="stylesheet" href="{{ asset('assets/css/oneui.min.css') }}">
+    <x-theme.head fichier="oneui.min.css" />
 
-    <title>CPL Mon Avenir</title>
+    <title>{{ $schoolSettings['school_name'] ?? config('app.name') }}</title>
 
     <link rel="icon" href="{{ $schoolSettings['school_logo_url'] ?? asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ $schoolSettings['school_logo_url'] ?? asset('assets/media/favicons/apple-touch-icon-180x180.png') }}">

@@ -2,9 +2,10 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <x-pdf.styles />
     <style>
-        @page { margin: 1.5cm 1cm; }
-        body { font-family: 'DejaVu Sans', sans-serif; color: #000; }
+        @page { margin: 1.2cm 1cm; }
+        body { font-size: 12px; }
         .page-eleve { page-break-after: always; }
         .page-eleve:last-child { page-break-after: auto; }
     </style>

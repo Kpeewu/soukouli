@@ -270,14 +270,6 @@
                                         <span class="nav-main-link-name">Ordre des matières</span>
                                     </a>
                                 </li>
-                                @if(auth()->user()->hasRole('secretaire_general'))
-                                    <li class="nav-main-item">
-                                        <a class="nav-main-link" href="{{ route('bulletin-config.header') }}">
-                                            <i class="nav-main-link-icon fa fa-object-group"></i>
-                                            <span class="nav-main-link-name">Disposition en-tête</span>
-                                        </a>
-                                    </li>
-                                @endif
                             </ul>
                         </li>
                     @endif

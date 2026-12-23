@@ -1,6 +1,6 @@
 @props(['name' => '', 'src' => null, 'size' => 36, 'thumb' => false])
 @php
-    $palette = ['#5179d6', '#3c9d6e', '#e07a3f', '#9b59b6', '#d9534f', '#16a2b8', '#c0912f', '#6c757d', '#e83e8c', '#2f6f9f'];
+    $palette = ['var(--couleur-principale, #5179d6)', '#3c9d6e', '#e07a3f', '#9b59b6', '#d9534f', '#16a2b8', '#c0912f', '#6c757d', '#e83e8c', '#2f6f9f'];
     $words = preg_split('/\s+/u', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
     $initials = '';
     foreach (array_slice($words, 0, 2) as $word) {

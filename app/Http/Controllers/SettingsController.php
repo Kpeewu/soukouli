@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Setting;
 use App\Services\Notifications\Notifiers\AssiduiteNotifier;
 use App\Services\SettingsService;
+use App\Services\ThemeService;
+use App\Support\Couleur;
 use Illuminate\Http\Request;
 
 class SettingsController extends Controller
@@ -57,6 +59,13 @@ class SettingsController extends Controller
             'dg_signature' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
             'school_cachet' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
             'notif_seuil_absences_heures' => 'nullable|integer|min:0|max:500',
+            'theme_primaire' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/', $this->contrasteSuffisant('principale')],
+            'theme_secondaire' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/', $this->contrasteSuffisant('secondaire')],
+            'theme_tertiaire' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ], [
+            'theme_primaire.regex' => 'La couleur principale doit être au format #RRGGBB.',
+            'theme_secondaire.regex' => 'La couleur secondaire doit être au format #RRGGBB.',
+            'theme_tertiaire.regex' => 'La couleur tertiaire doit être au format #RRGGBB.',
         ]);
 
         // Mettre a jour les parametres textuels
@@ -94,6 +103,14 @@ class SettingsController extends Controller
                 'notifications'
             );
         }
+
+        // Couleurs du theme (interface et documents)
+        foreach (array_keys(ThemeService::DEFAUTS) as $role) {
+            if ($request->filled('theme_' . $role)) {
+                Setting::set('theme_' . $role, strtolower($request->input('theme_' . $role)), 'string', 'theme');
+            }
+        }
+        app(ThemeService::class)->purger();
 
         // Gerer l'upload du logo
         if ($request->hasFile('school_logo')) {
@@ -143,6 +160,35 @@ class SettingsController extends Controller
     }
 
     /**
+     * Regle de validation : la couleur sert de fond a du texte blanc (boutons, en-tetes de tableaux),
+     * elle doit donc rester assez sombre pour qu'il soit lisible.
+     */
+    private function contrasteSuffisant(string $role): \Closure
+    {
+        return function (string $attribute, $value, \Closure $fail) use ($role) {
+            if (Couleur::valide($value) && Couleur::contraste($value, '#ffffff') < 3) {
+                $fail("La couleur {$role} est trop claire : le texte blanc posé dessus serait illisible. Choisissez une teinte plus foncée.");
+            }
+        };
+    }
+
+    /**
+     * Remet les trois couleurs du theme a leurs valeurs par defaut (sans toucher aux autres parametres).
+     */
+    public function resetTheme()
+    {
+        foreach (array_keys(ThemeService::DEFAUTS) as $role) {
+            $this->settingsService->resetToDefault('theme_' . $role);
+        }
+
+        app(ThemeService::class)->purger();
+        $this->settingsService->clearCache();
+
+        return redirect()->route('settings.index')
+            ->with('notification', ['type' => 'success', 'message' => 'Couleurs du thème rétablies.']);
+    }
+
+    /**
      * Reinitialiser les parametres par defaut
      */
     public function reset()
@@ -153,6 +199,7 @@ class SettingsController extends Controller
             Setting::set($key, $data['value'], $data['type'], $data['group']);
         }
 
+        app(ThemeService::class)->purger();
         $this->settingsService->clearCache();
 
         return redirect()->route('settings.index')

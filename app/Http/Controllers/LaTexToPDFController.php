@@ -9,6 +9,8 @@ use App\Models\Eleve;
 use App\Models\Setting;
 use App\Models\Trimestre;
 use App\Models\User;
+use App\Services\CarteEtudiantService;
+use App\Support\PdfAssets;
 use App\Traits\FiltersByCycle;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -96,19 +98,54 @@ class LaTexToPDFController extends Controller
 
         $classe->load(['eleves', 'promotion.anneeScolaire']);
 
+        return $this->rendreCartes(
+            $classe,
+            $classe->eleves->sortBy('nom'),
+            'cartes_etudiantes_' . substr($classe->nom, 0, 6) . '.pdf'
+        );
+    }
+
+    /**
+     * Génère la carte étudiante d'un seul élève de la classe (secrétaires uniquement).
+     */
+    public function carteEtudianteEleve(Eleve $eleve, Classe $classe)
+    {
+        $this->authorizeSecretaire($classe);
+
+        if (!$classe->eleves()->whereKey($eleve->id)->exists()) {
+            abort(404);
+        }
+
+        $classe->load('promotion.anneeScolaire');
+
+        return $this->rendreCartes(
+            $classe,
+            collect([$eleve]),
+            'carte_etudiante_' . $eleve->nom . '_' . $eleve->prenom . '.pdf'
+        );
+    }
+
+    private function rendreCartes(Classe $classe, $eleves, string $nomFichier)
+    {
+        $directeur = $this->resolveDirecteurPourCycle($classe->promotion->cycle ?? null);
+
+        // Photos recadrees pour toute une classe : plus gourmand en memoire que la moyenne
+        ini_set('memory_limit', '512M');
+
         $data = [
-            'eleves' => $classe->eleves->sortBy('nom'),
+            'cartes' => app(CarteEtudiantService::class)->preparer($classe, $eleves, public_path('assets/media/avatars/avatar1.jpg')),
             'classe' => $classe,
             'annee' => $classe->promotion->anneeScolaire,
-            'logo' => Setting::getLogoPath(),
-            'photo_passeport' => public_path('assets/media/avatars/avatar1.jpg'),
+            'logo' => PdfAssets::logo(),
             'school' => $this->getSchoolSettings(),
-            'directeur' => $this->resolveDirecteurPourCycle($classe->promotion->cycle ?? null),
+            'directeur' => $directeur,
+            'cachet' => PdfAssets::cachet(),
+            'signature' => PdfAssets::signature($directeur),
         ];
 
         return Pdf::loadView('pdf.carte-etudiante', $data)
             ->setPaper('a4')
-            ->stream('cartes_etudiantes_' . substr($classe->nom, 0, 6) . '.pdf');
+            ->stream($nomFichier);
     }
 
     /**
@@ -129,6 +166,7 @@ class LaTexToPDFController extends Controller
 
         $classe->load(['promotion.anneeScolaire', 'promotion.cycle']);
         $cycle = $classe->promotion->cycle ?? null;
+        $directeur = $cycle ? User::role('directeur_' . strtolower($cycle->code))->first() : null;
 
         $data = [
             'eleve' => $eleve,
@@ -136,7 +174,9 @@ class LaTexToPDFController extends Controller
             'annee' => $classe->promotion->anneeScolaire,
             'logo' => Setting::getLogoPath(),
             'school' => $this->getSchoolSettings(),
-            'directeur' => $cycle ? User::role('directeur_' . strtolower($cycle->code))->first() : null,
+            'directeur' => $directeur,
+            'cachet' => PdfAssets::cachet(),
+            'signature' => PdfAssets::signature($directeur),
         ];
 
         return Pdf::loadView('pdf.attestation-scolarite', $data)
@@ -217,14 +257,17 @@ class LaTexToPDFController extends Controller
             $bulletins[] = $bulletin;
         }
 
+        $directeur = $this->resolveDirecteurPourCycle($classe->promotion->cycle ?? null);
+
         $data = [
             'bulletins' => $bulletins,
             'classe' => $classe,
             'trimestre' => $trimestre,
             'logo' => Setting::getLogoPath(),
             'school' => $this->getSchoolSettings(),
-            'directeur' => $this->resolveDirecteurPourCycle($classe->promotion->cycle ?? null),
-            'layout' => BulletinHeaderConfigController::getLayout(),
+            'directeur' => $directeur,
+            'cachet' => PdfAssets::cachet(),
+            'signature' => PdfAssets::signature($directeur),
         ];
 
         // Un bulletin par eleve (logo + mise en page repetes sur chaque page) peut
@@ -356,9 +399,7 @@ class LaTexToPDFController extends Controller
     /**
      * Construit le tableau de donnees complet necessaire au rendu d'un bulletin
      * individuel (lignes de notes, moyennes, assiduite...). Reutilise par
-     * bulletinTrimestre() et par l'apercu de configuration d'en-tete
-     * (BulletinHeaderConfigController), pour garantir que l'apercu reflete
-     * exactement les memes donnees que le vrai PDF.
+     * bulletinTrimestre() et par l'espace eleve (EspaceEleveController::bulletin).
      */
     public function buildBulletinData(Eleve $eleve, Classe $classe, Trimestre $trimestre): array
     {
@@ -396,6 +437,7 @@ class LaTexToPDFController extends Controller
         $moyenneActuelle = $moyennes[$trimestre->id]['moyenne'] ?? 0;
         $moyenneLettre = $this->nombreEnLettres($moyenneActuelle);
         $moyenneAnnuelle = $this->calculerMoyenneAnnuelle($moyennes);
+        $directeur = $this->resolveDirecteurPourCycle($classe->promotion->cycle ?? null);
 
         return [
             'lignes' => $lignesBulletin,
@@ -408,8 +450,9 @@ class LaTexToPDFController extends Controller
             'moyenne_annuelle' => $moyenneAnnuelle,
             'assiduite' => $eleve->assiduites->first(),
             'school' => $this->getSchoolSettings(),
-            'directeur' => $this->resolveDirecteurPourCycle($classe->promotion->cycle ?? null),
-            'layout' => BulletinHeaderConfigController::getLayout(),
+            'directeur' => $directeur,
+            'cachet' => PdfAssets::cachet(),
+            'signature' => PdfAssets::signature($directeur),
         ];
     }
 
@@ -606,17 +649,6 @@ class LaTexToPDFController extends Controller
      */
     private function getSchoolSettings(): array
     {
-        return [
-            'name' => Setting::get('school_name', 'Mon Avenir'),
-            'full_name' => Setting::get('school_full_name', 'Complexe Prive Laique Mon Avenir'),
-            'type' => Setting::get('school_type', 'COMPLEXE SCOLAIRE'),
-            'motto' => Setting::get('school_motto', 'Travail - Discipline - Succes'),
-            'bp' => Setting::get('school_bp', 'BP: 68'),
-            'city' => Setting::get('school_city', 'SOKODE'),
-            'country' => Setting::get('school_country', 'TOGO'),
-            'phone' => Setting::get('school_phone', ''),
-            'email' => Setting::get('school_email', ''),
-            'address' => Setting::getFullAddress(),
-        ];
+        return Setting::schoolInfo();
     }
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Vérification d'attestation — {{ \App\Models\Setting::get('school_name', config('app.name')) }}</title>
-    <link rel="stylesheet" href="{{ asset('assets/css/oneui.css') }}">
+    <x-theme.head fichier="oneui.css" />
 </head>
 <body class="bg-body-light">
     <div class="container py-5" style="max-width: 640px;">

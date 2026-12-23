@@ -9,7 +9,7 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'CPL Mon Avenir') }}</title>
+    <title>{{ config('app.name') }}</title>
 
     <link rel="icon" href="{{ $schoolSettings['school_logo_url'] ?? asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ $schoolSettings['school_logo_url'] ?? asset('assets/media/favicons/apple-touch-icon-180x180.png') }}">
@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="{{ asset('assets/js/plugins/datatables/buttons-bs4/buttons.bootstrap4.min.css') }}">
 
     <link rel="stylesheet" href="{{ asset('assets/js/plugins/toastr/toastr.min.css') }}">
-    <link rel="stylesheet" id="css-main" href="{{ asset('assets/css/oneui.css') }}">
+    <x-theme.head fichier="oneui.css" />
     <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}?v={{ filemtime(public_path('assets/css/custom.css')) }}">
     <link rel="stylesheet"
         href="{{ asset('assets/js/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css') }}">

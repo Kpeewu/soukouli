@@ -137,7 +137,7 @@
                                             <div class="eleve-avatar-frame">
                                                 <img id="imagePreview" class="d-none" src="" alt="Photo de l'élève" />
                                                 <span id="avatarInitials" class="avatar-initials"
-                                                    style="width: 104px; height: 104px; font-size: 42px; background-color: #5179d6;"><i
+                                                    style="width: 104px; height: 104px; font-size: 42px; background-color: var(--couleur-principale, #5179d6);"><i
                                                         class="fa fa-user" aria-hidden="true"></i></span>
                                             </div>
                                             <div class="col pl-4">

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Recu;
 use App\Models\Setting;
+use App\Support\PdfAssets;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,25 +15,9 @@ class RecuPdfService
      */
     public function generer(Recu $recu): string
     {
-        $recu->load([
-            'paiement.eleve.classes.promotion',
-            'paiement.configurationFrais.typeFrais',
-            'paiement.tranche',
-            'comptable'
-        ]);
-
         $path = storage_path('app/recus/' . $recu->numero . '.pdf');
 
-        Pdf::loadView('pdf.recu', [
-                'recu' => $recu,
-                'paiement' => $recu->paiement,
-                'eleve' => $recu->paiement->eleve,
-                'comptable' => $recu->comptable,
-                'imprime_par' => Auth::user(),
-                'school' => $this->getSchoolSettings(),
-            ])
-            ->setPaper('a5')
-            ->save($path);
+        $this->build($recu)->save($path);
 
         return $path;
     }
@@ -42,23 +27,7 @@ class RecuPdfService
      */
     public function download(Recu $recu)
     {
-        $recu->load([
-            'paiement.eleve.classes.promotion',
-            'paiement.configurationFrais.typeFrais',
-            'paiement.tranche',
-            'comptable'
-        ]);
-
-        return Pdf::loadView('pdf.recu', [
-                'recu' => $recu,
-                'paiement' => $recu->paiement,
-                'eleve' => $recu->paiement->eleve,
-                'comptable' => $recu->comptable,
-                'imprime_par' => Auth::user(),
-                'school' => $this->getSchoolSettings(),
-            ])
-            ->setPaper('a5')
-            ->download($recu->numero . '.pdf');
+        return $this->build($recu)->download($recu->numero . '.pdf');
     }
 
     /**
@@ -66,12 +35,19 @@ class RecuPdfService
      */
     public function render(Recu $recu)
     {
+        return $this->build($recu)->stream($recu->numero . '.pdf');
+    }
+
+    private function build(Recu $recu)
+    {
         $recu->load([
-            'paiement.eleve.classes.promotion',
+            'paiement.eleve.classes.promotion.cycle',
             'paiement.configurationFrais.typeFrais',
             'paiement.tranche',
-            'comptable'
+            'comptable',
         ]);
+
+        $urlVerification = route('recus.verifier', $recu->assurerToken());
 
         return Pdf::loadView('pdf.recu', [
                 'recu' => $recu,
@@ -79,28 +55,25 @@ class RecuPdfService
                 'eleve' => $recu->paiement->eleve,
                 'comptable' => $recu->comptable,
                 'imprime_par' => Auth::user(),
-                'school' => $this->getSchoolSettings(),
+                'school' => Setting::schoolInfo(),
+                'logo' => PdfAssets::logo(),
+                'cachet' => PdfAssets::cachet(),
+                'signature' => PdfAssets::signature($recu->comptable),
+                'qrCode' => PdfAssets::qrCode($urlVerification, 200),
+                'urlVerification' => $urlVerification,
+                'montantEnLettres' => $this->enLettres((int) round($recu->paiement->montant)),
             ])
-            ->setPaper('a5')
-            ->stream($recu->numero . '.pdf');
+            ->setPaper('a5');
     }
 
-    /**
-     * Recupere les parametres de l'etablissement pour les templates PDF
-     */
-    private function getSchoolSettings(): array
+    private function enLettres(int $montant): ?string
     {
-        return [
-            'name' => Setting::get('school_name', 'Mon Avenir'),
-            'full_name' => Setting::get('school_full_name', 'Complexe Prive Laique Mon Avenir'),
-            'type' => Setting::get('school_type', 'COMPLEXE SCOLAIRE'),
-            'motto' => Setting::get('school_motto', 'Travail - Discipline - Succes'),
-            'bp' => Setting::get('school_bp', 'BP: 68'),
-            'city' => Setting::get('school_city', 'SOKODE'),
-            'country' => Setting::get('school_country', 'TOGO'),
-            'phone' => Setting::get('school_phone', ''),
-            'email' => Setting::get('school_email', ''),
-            'address' => Setting::getFullAddress(),
-        ];
+        if (!class_exists(\NumberFormatter::class)) {
+            return null;
+        }
+
+        $texte = (new \NumberFormatter('fr', \NumberFormatter::SPELLOUT))->format($montant);
+
+        return $texte === false ? null : $texte;
     }
 }

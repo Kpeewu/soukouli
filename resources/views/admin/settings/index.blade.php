@@ -50,6 +50,11 @@
                     </li>
                 @endif
                 <li class="nav-item">
+                    <a class="nav-link" href="#tab-apparence" data-toggle="tab" role="tab">
+                        <i class="fa fa-palette mr-1"></i> Apparence
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="#tab-notifications" data-toggle="tab" role="tab">
                         <i class="fa fa-bell mr-1"></i> Notifications
                     </a>
@@ -422,6 +427,88 @@
                 @endif
 
                 {{-- Notifications automatiques --}}
+                {{-- Apparence : couleurs de l'interface et des documents --}}
+                <div class="tab-pane" id="tab-apparence" role="tabpanel">
+                    @php
+                        $themeCouleurs = app(\App\Services\ThemeService::class)->couleurs();
+                        $rolesCouleurs = [
+                            'primaire' => ['Principale', "Boutons, liens, en-têtes de tableaux, titres et cartouches des documents."],
+                            'secondaire' => ['Secondaire', "Barre latérale et zones sombres de l'interface, textes de titres des documents."],
+                            'tertiaire' => ['Tertiaire (accent)', "Liseré sous l'en-tête des pages et des documents, bordures claires des cartes et blocs d'information, élément actif du menu."],
+                        ];
+                    @endphp
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="block block-rounded">
+                                <div class="block-header block-header-default">
+                                    <h3 class="block-title"><i class="fa fa-palette mr-2"></i>Couleurs de l'application</h3>
+                                </div>
+                                <div class="block-content pb-3">
+                                    <p class="text-muted font-size-sm">
+                                        Ces couleurs s'appliquent à l'interface et aux documents générés (reçus, bulletins,
+                                        attestations, cartes). Les couleurs de statut (succès, erreur, avertissement) ne changent pas.
+                                    </p>
+                                    @foreach ($rolesCouleurs as $role => [$libelle, $aide])
+                                        @php $nomChamp = 'theme_' . $role; $valeur = old($nomChamp, $themeCouleurs[$role]); @endphp
+                                        <div class="form-group">
+                                            <label for="{{ $nomChamp }}">{{ $libelle }}</label>
+                                            <div class="input-group" style="max-width: 280px;">
+                                                <div class="input-group-prepend">
+                                                    <input type="color" class="js-couleur-picker p-0 border-0" style="width: 46px; height: 38px; cursor: pointer;"
+                                                           data-cible="{{ $nomChamp }}" value="{{ $valeur }}" aria-label="Choisir la couleur {{ strtolower($libelle) }}">
+                                                </div>
+                                                <input type="text" maxlength="7" autocomplete="off"
+                                                       class="form-control text-uppercase @error($nomChamp) is-invalid @enderror js-couleur"
+                                                       id="{{ $nomChamp }}" name="{{ $nomChamp }}" data-role="{{ $role }}" value="{{ $valeur }}">
+                                            </div>
+                                            @error($nomChamp)
+                                                <div class="text-danger font-size-sm mt-1">{{ $message }}</div>
+                                            @enderror
+                                            <div class="text-warning font-size-sm mt-1 d-none" id="alerte-{{ $nomChamp }}">
+                                                Couleur très claire : le texte blanc posé dessus sera difficile à lire.
+                                            </div>
+                                            <small class="form-text text-muted">{{ $aide }}</small>
+                                        </div>
+                                    @endforeach
+                                    <button type="button" class="btn btn-sm btn-outline-secondary mb-3"
+                                            onclick="if(confirm('Rétablir les trois couleurs par défaut ?')) { document.getElementById('theme-reset-form').submit(); }">
+                                        <i class="fa fa-undo mr-1"></i> Rétablir les couleurs par défaut
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="block block-rounded">
+                                <div class="block-header block-header-default">
+                                    <h3 class="block-title"><i class="fa fa-eye mr-2"></i>Aperçu</h3>
+                                </div>
+                                <div class="block-content pb-3">
+                                    <div id="theme-apercu" class="d-flex border rounded overflow-hidden" style="min-height: 210px;">
+                                        <div style="width: 38%; background: var(--ap-fonce); color: #fff; padding: 12px;">
+                                            <div class="font-w600 mb-3" style="font-size: 13px;">Menu</div>
+                                            <div class="py-1 px-2 mb-1" style="font-size: 12px; background: rgba(255,255,255,.1); box-shadow: inset 3px 0 0 var(--ap-tertiaire);">Élément actif</div>
+                                            <div class="py-1 px-2 mb-1" style="font-size: 12px; opacity: .7;">Élèves</div>
+                                            <div class="py-1 px-2" style="font-size: 12px; opacity: .7;">Comptabilité</div>
+                                        </div>
+                                        <div class="flex-fill">
+                                            <div class="px-3 py-2" style="border-bottom: 2px solid var(--ap-tertiaire); background: #f6f7f8; font-size: 13px;" >Titre de la page</div>
+                                            <div class="p-3">
+                                                <span class="d-inline-block text-white rounded px-3 py-1 mb-3" style="background: var(--ap-primaire); font-size: 12px;">Bouton principal</span>
+                                                <table class="w-100" style="font-size: 12px; border-collapse: collapse;">
+                                                    <tr style="background: var(--ap-primaire); color: #fff;"><th class="px-2 py-1">Désignation</th><th class="px-2 py-1 text-right">Montant</th></tr>
+                                                    <tr style="background: var(--ap-fond);"><td class="px-2 py-1">Scolarité</td><td class="px-2 py-1 text-right">200 000</td></tr>
+                                                    <tr><td class="px-2 py-1" style="border-bottom: 1px solid var(--ap-tertiaire);">Inscription</td><td class="px-2 py-1 text-right" style="border-bottom: 1px solid var(--ap-tertiaire);">25 000</td></tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <small class="form-text text-muted mt-2">L'aperçu se met à jour pendant la saisie ; enregistrez pour appliquer.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="tab-pane" id="tab-notifications" role="tabpanel">
                     <div class="row">
                         <div class="col-lg-6">
@@ -475,6 +562,10 @@
         </form>
 
         <form id="reset-form" action="{{ route('settings.reset') }}" method="POST" class="d-none">
+            @csrf
+        </form>
+
+        <form id="theme-reset-form" action="{{ route('settings.theme.reset') }}" method="POST" class="d-none">
             @csrf
         </form>
     </div>
@@ -559,7 +650,8 @@
 
         // Onglets : ouvrir celui qui contient une erreur de validation, sinon celui de l'URL (#tab-...).
         // Le fragment est conserve par le navigateur lors de la redirection apres enregistrement.
-        (function() {
+        // jQuery est charge en bas de page, apres ce script : on attend la fin du chargement
+        document.addEventListener('DOMContentLoaded', function() {
             const erreur = document.querySelector('.tab-pane .is-invalid, .tab-pane .invalid-feedback.d-block');
             const pane = erreur ? erreur.closest('.tab-pane') : (location.hash ? document.querySelector('.tab-pane' + location.hash) : null);
             if (pane) {
@@ -572,6 +664,38 @@
             document.querySelector('form[action="{{ route('settings.update') }}"]').addEventListener('submit', function() {
                 this.action = this.action.split('#')[0] + location.hash;
             });
+        });
+
+
+        // Apparence : synchronisation selecteur / champ texte, apercu en direct, alerte de contraste
+        (function() {
+            const hexValide = (v) => /^#[0-9a-fA-F]{6}$/.test(v);
+            const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+            const vers = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+            const melanger = (a, b, t) => { const x = rgb(a), y = rgb(b); return vers(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t); };
+            const luminance = (h) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+            const contrasteBlanc = (h) => 1.05 / (luminance(h) + 0.05);
+            const apercu = document.getElementById('theme-apercu');
+            if (!apercu) return;
+
+            function majApercu() {
+                const val = (role) => document.getElementById('theme_' + role).value;
+                const p = val('primaire'), s = val('secondaire'), t = val('tertiaire');
+                if (hexValide(p)) { apercu.style.setProperty('--ap-primaire', p); apercu.style.setProperty('--ap-fond', melanger(p, '#ffffff', 0.9)); }
+                if (hexValide(s)) { apercu.style.setProperty('--ap-fonce', melanger(s, '#000000', 0.34)); }
+                if (hexValide(t)) { apercu.style.setProperty('--ap-tertiaire', t); }
+                ['primaire', 'secondaire'].forEach((role) => {
+                    const v = val(role);
+                    document.getElementById('alerte-theme_' + role).classList.toggle('d-none', !(hexValide(v) && contrasteBlanc(v) < 3));
+                });
+            }
+
+            document.querySelectorAll('.js-couleur').forEach((champ) => {
+                const picker = document.querySelector('.js-couleur-picker[data-cible="' + champ.id + '"]');
+                champ.addEventListener('input', () => { if (hexValide(champ.value)) { picker.value = champ.value.toLowerCase(); } majApercu(); });
+                picker.addEventListener('input', () => { champ.value = picker.value; majApercu(); });
+            });
+            majApercu();
         })();
 
         // Mise a jour de l'apercu en temps reel

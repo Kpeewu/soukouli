@@ -123,23 +123,6 @@ class RecuController extends Controller
     }
 
     /**
-     * Afficher un recu
-     */
-    public function show(Recu $recu)
-    {
-        $this->authorizeAccessRecu($recu);
-
-        $recu->load([
-            'paiement.eleve.classes.promotion',
-            'paiement.configurationFrais.typeFrais',
-            'paiement.tranche',
-            'comptable'
-        ]);
-
-        return view('comptabilite.recus.show', compact('recu'));
-    }
-
-    /**
      * Telecharger le PDF d'un recu
      */
     public function pdf(Recu $recu)
@@ -169,6 +152,23 @@ class RecuController extends Controller
         app(FraisNotifier::class)->recuAnnule($recu->fresh());
 
         return back()->with('notification', ['type' => 'success', 'message' => 'Recu annule avec succes']);
+    }
+
+    /**
+     * Page publique de verification atteinte via le QR code imprime sur le recu
+     */
+    public function verifier(string $token)
+    {
+        $recu = Recu::with([
+                'paiement.eleve',
+                'paiement.configurationFrais.typeFrais',
+                'paiement.tranche',
+                'comptable',
+            ])
+            ->where('token', $token)
+            ->first();
+
+        return view('comptabilite.recus.verifier', ['recu' => $recu]);
     }
 
     /**

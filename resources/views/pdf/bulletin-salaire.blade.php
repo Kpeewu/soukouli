@@ -5,64 +5,39 @@
     @php
         $aDetail = !empty($detailHeures) && $detailHeures->isNotEmpty();
     @endphp
+    <x-pdf.styles />
     <style>
-        @page { margin: {{ $aDetail ? '1cm 1.5cm' : '0.8cm 1.2cm' }}; }
-        body { font-family: 'DejaVu Sans', sans-serif; color: #000; font-size: {{ $aDetail ? '10px' : '11px' }}; }
-        .center { text-align: center; }
-        .right { text-align: right; }
-        table.kv td { padding: 1px 6px 1px 0; }
-        .box { border: 1px solid #000; padding: {{ $aDetail ? '4px' : '6px' }}; margin: {{ $aDetail ? '4px 0' : '8px 0' }}; }
-        table.details { width: 100%; border-collapse: collapse; margin: {{ $aDetail ? '4px 0' : '8px 0' }}; }
-        table.details th, table.details td { border: 1px solid #000; padding: {{ $aDetail ? '3px 4px' : '5px' }}; }
-        table.details th { background: #dcdcdc; }
-        .total-row td { background: #f0f0f0; font-weight: bold; }
-        table.heures { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 9px; }
-        table.heures th, table.heures td { border: 1px solid #000; padding: 2px 4px; }
-        table.heures th { background: #dcdcdc; }
-        .statut-box { text-align: center; padding: {{ $aDetail ? '4px' : '6px' }}; margin: {{ $aDetail ? '4px 0' : '8px 0' }}; font-weight: bold; }
+        @page { margin: 1.3cm 1.8cm; }
+        body { font-size: 11.5px; }
+        table.kv td { padding: 2px 8px 2px 0; }
+        table.doc-infos { margin: 8px 0; }
+        table.doc-table { margin: 6px 0 10px; }
+        table.heures { font-size: 10px; }
+        table.heures th, table.heures td { padding: 3px 5px; }
+        table.heures tr.bloc td { background: {{ \App\Support\PdfTheme::fond() }}; font-weight: bold; color: {{ \App\Support\PdfTheme::secondaire() }}; }
+        .section { font-size: 11px; font-weight: bold; margin-top: 10px; color: {{ \App\Support\PdfTheme::primaire() }}; text-transform: uppercase; }
+        .statut-box { text-align: center; padding: 7px; margin: 10px 0; font-weight: bold; border-radius: 3px; }
         .statut-paye { border: 1px solid #1d7a3c; color: #1d7a3c; }
         .statut-acompte { border: 1px solid #9a7a00; color: #9a7a00; }
         .statut-non-paye { border: 2px solid #c00; color: #c00; }
-        .signature { text-align: right; margin-top: {{ $aDetail ? '10px' : '16px' }}; }
-        .signature .sign-box { display: inline-block; width: 6cm; text-align: center; }
-        .signature .line { border-top: 1px solid #000; margin-top: {{ $aDetail ? '12px' : '18px' }}; padding-top: 2px; }
-        .footer { text-align: center; font-size: {{ $aDetail ? '8px' : '9px' }}; margin-top: {{ $aDetail ? '4px' : '8px' }}; }
+        table.pied { width: 100%; margin-top: 20px; }
+        table.pied td { vertical-align: top; width: 50%; }
+        .zone-signature { height: 3cm; }
+        .zone-signature img.cachet { left: 0.6cm; height: 2.9cm; }
+        .zone-signature img.signature { left: 1.7cm; top: 0.3cm; height: 2.2cm; max-width: 5.5cm; }
     </style>
 </head>
 <body>
-    <table style="width:100%; margin-bottom:2px;">
-        <tr>
-            <td style="width:60px; vertical-align:middle;">
-                @if (!empty($logo))
-                    <img src="{{ $logo }}" style="height:50px;">
-                @endif
-            </td>
-            <td style="text-align:center; vertical-align:middle;">
-                <div style="font-size:10px; text-transform:uppercase;">
-                    Ministère des Enseignements Primaire et Secondaire<br>
-                    Technique et de l'Artisanat
-                </div>
-                <div style="font-size:13px; font-weight:bold; margin-top:4px;">{{ $school['type'] }} {{ $school['name'] }}</div>
-                <div style="font-size:10px;">
-                    {{ $school['motto'] }}<br>
-                    {{ $school['bp'] }} <em>{{ $school['city'] }} - {{ $school['country'] }}</em>
-                </div>
-            </td>
-            <td style="width:60px;"></td>
-        </tr>
-    </table>
-    <div class="center">
-        <hr style="width:9cm; margin:4px auto;">
-        <div style="font-size:13px; font-weight:bold;">BULLETIN DE SALAIRE</div>
-        <div style="font-size:11px; font-weight:bold;">{{ ucfirst($mois->translatedFormat('F Y')) }}</div>
-        <hr style="width:9cm; margin:4px auto;">
-    </div>
+    <x-pdf.entete :school="$school" :logo="$logo">
+        <x-slot:droite>
+            <x-pdf.cartouche label="Période" :valeur="ucfirst($mois->translatedFormat('F Y'))" :detail="'Émis le ' . now()->format('d/m/Y')" />
+        </x-slot:droite>
+    </x-pdf.entete>
 
-    <table class="kv">
-        <tr><td><strong>Date d'émission:</strong></td><td>{{ now()->format('d/m/Y à H:i') }}</td></tr>
-    </table>
+    <x-pdf.titre>Bulletin de salaire</x-pdf.titre>
 
-    <div class="box">
+    <table class="doc-infos">
+        <tr><td>
         <table class="kv">
             <tr><td><strong>Nom:</strong></td><td>{{ $label }}</td></tr>
             <tr><td><strong>Fonction:</strong></td><td>{{ $typeLabel }}</td></tr>
@@ -71,21 +46,22 @@
                 <tr><td><strong>Situation:</strong></td><td>{{ ($marie ?? false) ? 'Marié(e)' : 'Non marié(e)' }}</td></tr>
             @endif
         </table>
-    </div>
+        </td></tr>
+    </table>
 
     @if ($aDetail)
-        <div style="font-size:10px; font-weight:bold; margin-top:6px;">DÉTAIL DES HEURES</div>
+        <div class="section">Détail des heures</div>
         <table class="kv" style="margin-bottom:2px; font-size:9px;">
             <tr><td><strong>Taux horaire:</strong></td><td>{{ number_format($tauxHoraire, 0, ' ', ' ') }} FCFA</td></tr>
         </table>
-        <table class="heures">
+        <table class="doc-table grille heures">
             <tr>
                 <th>Classe / Matière</th>
                 <th style="width:50px;">Heures</th>
                 <th style="width:75px;">Montant (FCFA)</th>
             </tr>
             @foreach ($detailHeures as $bloc)
-                <tr style="background:#e8e8e8;">
+                <tr class="bloc">
                     <td style="font-weight:bold;">{{ $bloc['classe']->nom ?? 'Classe' }}</td>
                     <td class="right" style="font-weight:bold;">{{ number_format($bloc['total_heures'], 1) }}h</td>
                     <td class="right" style="font-weight:bold;">{{ number_format($bloc['total_montant'], 0, ' ', ' ') }}</td>
@@ -98,7 +74,7 @@
                     </tr>
                 @endforeach
             @endforeach
-            <tr class="total-row">
+            <tr class="total">
                 <td>TOTAL</td>
                 <td class="right">{{ number_format($detailHeures->sum('total_heures'), 1) }}h</td>
                 <td class="right">{{ number_format($detailHeures->sum('total_montant'), 0, ' ', ' ') }}</td>
@@ -107,9 +83,9 @@
     @endif
 
     @if (!empty($detailFiscal))
-        <div style="font-size:10px; font-weight:bold; margin-top:6px;">ÉLÉMENTS DE PAIE</div>
-        <table class="details">
-            <tr><th>Désignation</th><th>Montant (FCFA)</th></tr>
+        <div class="section">Éléments de paie</div>
+        <table class="doc-table details">
+            <tr><th>Désignation</th><th style="text-align:right;">Montant (FCFA)</th></tr>
             <tr>
                 <td>Salaire brut</td>
                 <td class="right">{{ number_format($detailFiscal['brut'], 0, ' ', ' ') }}</td>
@@ -160,15 +136,15 @@
                     </tr>
                 @endif
             @endforeach
-            <tr class="total-row">
+            <tr class="total">
                 <td>SALAIRE NET</td>
                 <td class="right">{{ number_format($detailFiscal['net'], 0, ' ', ' ') }}</td>
             </tr>
         </table>
     @endif
 
-    <table class="details">
-        <tr><th>Désignation</th><th>Montant (FCFA)</th></tr>
+    <table class="doc-table details">
+        <tr><th>Désignation</th><th style="text-align:right;">Montant (FCFA)</th></tr>
         <tr>
             <td>Salaire prévu</td>
             <td class="right">{{ number_format($resume['montant_prevu'], 0, ' ', ' ') }}</td>
@@ -183,7 +159,7 @@
                 <td colspan="2" class="center">Aucun paiement enregistré pour cette période</td>
             </tr>
         @endforelse
-        <tr class="total-row">
+        <tr class="total">
             <td>TOTAL PAYÉ</td>
             <td class="right">{{ number_format($resume['total_paye'], 0, ' ', ' ') }}</td>
         </tr>
@@ -205,16 +181,24 @@
         <div class="statut-box statut-non-paye">Aucun salaire prévu n'est configuré pour cet employé.</div>
     @endif
 
-    <div class="signature">
-        <div class="sign-box">
-            <strong>{{ $imprimePar->accordTitre('Le Comptable', 'La Comptable') }}</strong>
-            <div class="line">{{ $imprimePar->nomComplet() }}</div>
-        </div>
-    </div>
+    <table class="pied">
+        <tr>
+            <td></td>
+            <td>
+                <x-pdf.signature
+                    :ville="$school['city']"
+                    :date="now()->format('d/m/Y')"
+                    :titre="$imprimePar->roleLabelAccorde()"
+                    :nom="$imprimePar->nomComplet()"
+                    :cachet="$cachet"
+                    :signature="$signature" />
+            </td>
+        </tr>
+    </table>
 
-    <div class="footer">
-        <em>Ce bulletin récapitule les paiements de salaire enregistrés pour la période indiquée.</em><br>
-        <em>Imprimé par {{ $imprimePar->nomAvecRole() }}</em>
+    <div class="doc-footer">
+        Ce bulletin récapitule les paiements de salaire enregistrés pour la période indiquée.<br>
+        Imprimé par {{ $imprimePar->nomAvecRole() }} le {{ now()->format('d/m/Y à H:i') }}
     </div>
 </body>
 </html>

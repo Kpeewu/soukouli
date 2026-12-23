@@ -5,11 +5,11 @@
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
                 <h1 class="flex-sm-fill h3 my-2">
-                    Équipe enseignante {{ $cycle ? 'du ' . $cycle->nom : 'du CPL Mon Avenir' }}
+                    Équipe enseignante {{ $cycle ? 'du ' . $cycle->nom : "de l'établissement" }}
                 </h1>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
-                        <li class="breadcrumb-item">CPL Mon Avenir</li>
+                        <li class="breadcrumb-item">{{ $schoolSettings['school_name'] ?? config('app.name') }}</li>
                         <li class="breadcrumb-item"><a class="link-fx" href="">Enseignants</a>
                         </li>
                     </ol>
@@ -57,7 +57,7 @@
         <div class="block block-rounded">
 
             <div class="block-header">
-                <h3 class="block-title">Équipe enseignante {{ $cycle ? 'du ' . $cycle->nom : 'du CPL Mon Avenir' }}</h3>
+                <h3 class="block-title">Équipe enseignante {{ $cycle ? 'du ' . $cycle->nom : "de l'établissement" }}</h3>
                 @if($canRecruit)
                     <a href="{{ route('professeur.create') }}" class="btn btn-success">Recruter</a>
                 @endif

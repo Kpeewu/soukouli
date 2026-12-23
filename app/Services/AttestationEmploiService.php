@@ -5,10 +5,9 @@ namespace App\Services;
 use App\Models\AttestationEmploi;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\PdfAssets;
 use App\Support\RolePermissions;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Endroid\QrCode\Builder\Builder;
-use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -156,10 +155,10 @@ class AttestationEmploiService
             'attestation' => $attestation,
             'a' => $attestation->snapshot,
             'school' => Setting::schoolInfo(),
-            'logo' => is_file(Setting::getLogoPath()) ? Setting::getLogoPath() : null,
-            'signature' => $this->dataUri(Setting::getImagePath('dg_signature')),
-            'cachet' => $this->dataUri(Setting::getImagePath('school_cachet')),
-            'qrCode' => $this->qrCode($urlVerification),
+            'logo' => PdfAssets::logo(),
+            'signature' => PdfAssets::dataUri(Setting::getImagePath('dg_signature')),
+            'cachet' => PdfAssets::cachet(),
+            'qrCode' => PdfAssets::qrCode($urlVerification),
             'urlVerification' => $urlVerification,
         ];
 
@@ -169,29 +168,5 @@ class AttestationEmploiService
     public function nomFichier(AttestationEmploi $attestation): string
     {
         return 'attestation_emploi_' . $attestation->numero . '.pdf';
-    }
-
-    /**
-     * Image integree directement au PDF (independant du chroot de dompdf).
-     */
-    private function dataUri(?string $path): ?string
-    {
-        if (!$path || !is_file($path)) {
-            return null;
-        }
-
-        return 'data:' . (mime_content_type($path) ?: 'image/png') . ';base64,' . base64_encode(file_get_contents($path));
-    }
-
-    private function qrCode(string $url): string
-    {
-        $result = (new Builder(
-            writer: new PngWriter(),
-            data: $url,
-            size: 240,
-            margin: 0,
-        ))->build();
-
-        return $result->getDataUri();
     }
 }

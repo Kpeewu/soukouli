@@ -387,6 +387,16 @@
                                                             </a>
                                                         </li>
 
+                                                        @if($canGenerateCartes)
+                                                            <li class="nav-main-item">
+                                                                <a class="nav-main-link" target="_blank"
+                                                                    href="{{ route('eleve.carte-etudiante', ['eleve' => $eleve, 'classe' => $classe]) }}">
+                                                                    <span class="nav-main-link-name"><i
+                                                                            class="fa fa-id-card mr-2"></i>Carte étudiante</span>
+                                                                </a>
+                                                            </li>
+                                                        @endif
+
                                                         @if($canGenerateAttestation)
                                                             <li class="nav-main-item">
                                                                 <a class="nav-main-link" target="_blank"

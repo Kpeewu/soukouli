@@ -2,23 +2,20 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <x-pdf.styles />
     <style>
         @page { margin: 1.5cm 2cm; }
-        body { font-family: 'DejaVu Sans', sans-serif; color: #000; font-size: 13px; line-height: 1.6; }
-        table.header { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-        table.header td { vertical-align: top; width: 50%; }
-        table.header td.right { text-align: right; }
-        .logo-wrap { text-align: center; margin: 10px 0 20px; }
-        .logo-wrap img { height: 70px; }
-        h1 { text-align: center; font-size: 20px; text-decoration: underline; margin: 20px 0 35px; letter-spacing: 1px; }
+        body { font-size: 13px; line-height: 1.6; }
+        .doc-titre { font-size: 20px; margin: 26px 0 35px; }
         .corps p { text-align: justify; margin: 0 0 14px; }
-        .infos { margin: 10px 0 20px 30px; border-collapse: collapse; }
+        .infos { margin: 10px 0 20px 30px; }
         .infos td { padding: 3px 10px 3px 0; vertical-align: top; }
-        .infos td.label { width: 6cm; }
-        table.signature { width: 100%; margin-top: 40px; border-collapse: collapse; }
+        .infos td.label { width: 6cm; color: {{ \App\Support\PdfTheme::secondaire() }}; }
+        table.signature { width: 100%; margin-top: 40px; }
         table.signature td { width: 50%; vertical-align: top; }
-        table.signature td.bloc { text-align: center; }
-        .signature .espace { height: 2.5cm; }
+        .zone-signature { height: 3.2cm; }
+        .zone-signature img.cachet { left: 0.6cm; height: 3.1cm; }
+        .zone-signature img.signature { left: 1.8cm; top: 0.3cm; height: 2.4cm; max-width: 6cm; }
     </style>
 </head>
 <body>
@@ -32,25 +29,13 @@
         $etablissement = $school['full_name'] ?: $school['name'];
     @endphp
 
-    <table class="header">
-        <tr>
-        <td>
-            <strong>{{ $school['type'] }}<br>{{ strtoupper($school['name']) }}</strong><br>
-            {{ $school['motto'] }}<br>
-            {{ $school['bp'] }} {{ $school['city'] }} - {{ $school['country'] }}
-            @if (!empty($school['phone']))<br>Tél : {{ $school['phone'] }}@endif
-        </td>
-        <td class="right">
-            <strong>Année scolaire : {{ $annee->annee ?? '' }}</strong>
-        </td>
-        </tr>
-    </table>
+    <x-pdf.entete :school="$school" :logo="$logo">
+        <x-slot:droite>
+            <x-pdf.cartouche label="Année scolaire" :valeur="$annee->annee ?? ''" />
+        </x-slot:droite>
+    </x-pdf.entete>
 
-    <div class="logo-wrap">
-        <img src="{{ $logo }}">
-    </div>
-
-    <h1>ATTESTATION DE SCOLARITÉ</h1>
+    <x-pdf.titre>Attestation de scolarité</x-pdf.titre>
 
     <div class="corps">
         <p>
@@ -90,13 +75,16 @@
 
     <table class="signature">
         <tr>
-        <td></td>
-        <td class="bloc">
-            Fait à {{ ucfirst(strtolower($school['city'])) }}, le {{ now()->format('d/m/Y') }}<br>
-            <strong>{{ $titreDirecteur }}</strong>
-            <div class="espace"></div>
-            <strong>{{ $nomDirecteur }}</strong>
-        </td>
+            <td></td>
+            <td>
+                <x-pdf.signature
+                    :ville="$school['city']"
+                    :date="now()->format('d/m/Y')"
+                    :titre="$titreDirecteur"
+                    :nom="$nomDirecteur"
+                    :cachet="$cachet ?? null"
+                    :signature="$signature ?? null" />
+            </td>
         </tr>
     </table>
 </body>

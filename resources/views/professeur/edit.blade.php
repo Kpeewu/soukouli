@@ -9,7 +9,7 @@
                 </h1>
                 <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-alt">
-                        <li class="breadcrumb-item">CPL Mon Avenir</li>
+                        <li class="breadcrumb-item">{{ $schoolSettings['school_name'] ?? config('app.name') }}</li>
                         <li class="breadcrumb-item"><a class="link-fx" href="{{ route('professeur.index') }}">Enseignants</a>
                         </li>
                         <li class="breadcrumb-item">{{ $professeur->nom }} {{ $professeur->prenom }}</li>

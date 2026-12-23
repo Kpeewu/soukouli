@@ -44,6 +44,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'signature_path',
     ];
 
     /**
@@ -296,6 +297,33 @@ class User extends Authenticatable
         }
 
         return "{$nom} ({$role})";
+    }
+
+    /**
+     * Le personnel administratif peut deposer une signature, apposee sur les recus qu'il emet.
+     */
+    public function peutAvoirSignature(): bool
+    {
+        return $this->hasRole(\App\Support\RolePermissions::staffRoleNames());
+    }
+
+    /**
+     * Chemin absolu de la signature personnelle (stockage prive), ou null si absente.
+     */
+    public function signaturePath(): ?string
+    {
+        // Le directeur general n'a qu'une signature : celle des parametres de l'etablissement
+        if ($this->hasRole('directeur_general') && ($dg = \App\Models\Setting::getImagePath('dg_signature'))) {
+            return $dg;
+        }
+
+        if (!$this->signature_path) {
+            return null;
+        }
+
+        $path = storage_path('app/' . $this->signature_path);
+
+        return is_file($path) ? $path : null;
     }
 
     /**

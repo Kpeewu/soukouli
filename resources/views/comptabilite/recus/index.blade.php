@@ -136,6 +136,9 @@
                                     @endif
                                 </td>
                                 <td class="text-center">
+                                    @if($recu->annule)
+                                        <span class="text-muted">&mdash;</span>
+                                    @else
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm btn-alt-secondary dropdown-toggle"
                                             id="dropdown-recu-{{ $recu->id }}" data-toggle="dropdown"
@@ -144,11 +147,6 @@
                                         </button>
                                         <div class="dropdown-menu dropdown-menu-right font-size-sm"
                                             aria-labelledby="dropdown-recu-{{ $recu->id }}">
-                                            <li class="nav-main-item">
-                                                <a class="nav-main-link" href="{{ route('recus.show', $recu) }}">
-                                                    <span class="nav-main-link-name"><i class="fa fa-eye mr-2"></i>Voir le reçu</span>
-                                                </a>
-                                            </li>
                                             @if(!$recu->annule)
                                                 <li class="nav-main-item">
                                                     <a class="nav-main-link" href="{{ route('recus.pdf', $recu) }}" target="_blank">
@@ -165,6 +163,7 @@
                                             @endif
                                         </div>
                                     </div>
+                                    @endif
 
                                     @if($canAnnuler && !$recu->annule)
                                         {{-- Modal annulation --}}
