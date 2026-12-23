@@ -48,13 +48,21 @@
                                                     @enderror
                                                 </div>
                                                 <div class="form-group">
-                                                    <input type="password"
-                                                        class="form-control form-control-alt form-control-lg @error('password') is-invalid @enderror"
-                                                        value="{{ old('password') }}" id="password" name="password"
-                                                        placeholder="Mot de passe" required autocomplete="password"
-                                                        autofocus>
+                                                    <div class="input-group">
+                                                        <input type="password"
+                                                            class="form-control form-control-alt form-control-lg @error('password') is-invalid @enderror"
+                                                            id="password" name="password"
+                                                            placeholder="Mot de passe" required autocomplete="current-password">
+                                                        <div class="input-group-append">
+                                                            <button type="button" class="btn btn-alt-secondary js-toggle-password"
+                                                                data-target="password" title="Afficher le mot de passe"
+                                                                aria-label="Afficher le mot de passe">
+                                                                <i class="fa fa-fw fa-eye" aria-hidden="true"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
                                                     @error('password')
-                                                        <span class="invalid-feedback" role="alert">
+                                                        <span class="invalid-feedback d-block" role="alert">
                                                             <strong>{{ $message }}</strong>
                                                         </span>
                                                     @enderror
@@ -62,7 +70,7 @@
                                                 <div class="form-group">
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" name="remember"
-                                                            id="remember" {{ old('remember') ? 'checked' : '' }}">
+                                                            id="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
                                                         <label class="custom-control-label font-w400" for="remember">Se
                                                             rappeler de moi ?</label>
                                                     </div>
@@ -95,4 +103,21 @@
         </main>
         <!-- END Main Container -->
     </div>
+
+    <script>
+        document.querySelectorAll('.js-toggle-password').forEach((button) => {
+            button.addEventListener('click', () => {
+                const field = document.getElementById(button.dataset.target);
+                const icon = button.querySelector('i');
+                const isHidden = field.type === 'password';
+                const label = isHidden ? 'Masquer le mot de passe' : 'Afficher le mot de passe';
+                field.type = isHidden ? 'text' : 'password';
+                icon.classList.toggle('fa-eye', !isHidden);
+                icon.classList.toggle('fa-eye-slash', isHidden);
+                button.title = label;
+                button.setAttribute('aria-label', label);
+                field.focus();
+            });
+        });
+    </script>
 @endsection
