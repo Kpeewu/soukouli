@@ -59,6 +59,8 @@ class User extends Authenticatable
         'personnes_a_charge' => 'integer',
         'marie' => 'boolean',
         'date_embauche' => 'date',
+        'tutoriel_actif' => 'boolean',
+        'tutoriel_pages_vues' => 'array',
     ];
 
     /**
@@ -237,6 +239,38 @@ class User extends Authenticatable
     public function isEleve(): bool
     {
         return $this->hasRole('eleve');
+    }
+
+    /**
+     * Famille de rôle (sans le cycle), utilisée par le tutoriel pour adapter ses consignes.
+     * Même ordre de priorité que roleLabelAccorde().
+     */
+    public function familleRole(): string
+    {
+        return match (true) {
+            $this->isAdmin() => 'admin',
+            $this->isDirecteur() => 'directeur',
+            $this->isComptable() => 'comptable',
+            $this->isSecretaire() => 'secretaire',
+            $this->isSurveillant() => 'surveillant',
+            $this->isProfesseur() => 'professeur',
+            $this->isEleve() => 'eleve',
+            default => 'autre',
+        };
+    }
+
+    /**
+     * Cycle auquel le rôle de l'utilisateur est rattaché (null pour un rôle « général »).
+     */
+    public function cycleDuRole(): ?Cycle
+    {
+        return match ($this->familleRole()) {
+            'directeur' => $this->getManagedCycle(),
+            'comptable' => $this->getComptableCycle(),
+            'secretaire' => $this->getSecretaireCycle(),
+            'surveillant' => $this->getSurveillantCycle(),
+            default => null,
+        };
     }
 
     /**

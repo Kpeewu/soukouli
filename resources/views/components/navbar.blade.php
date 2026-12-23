@@ -70,6 +70,13 @@
                             href="{{ route('profile.edit') }}">
                             <span class="font-size-sm font-w500">Mon profil</span>
                         </a>
+                        <a class="dropdown-item d-flex align-items-center justify-content-between" href="#"
+                            id="tutoriel-bascule" data-actif="{{ Auth::user()->tutoriel_actif ? '1' : '0' }}">
+                            <span class="font-size-sm font-w500"><i class="fa fa-fw fa-graduation-cap mr-1"></i> Tutoriel</span>
+                            <span class="badge {{ Auth::user()->tutoriel_actif ? 'badge-success' : 'badge-secondary' }}" id="tutoriel-bascule-etat">
+                                {{ Auth::user()->tutoriel_actif ? 'Activé' : 'Désactivé' }}
+                            </span>
+                        </a>
                         <div role="separator" class="dropdown-divider"></div>
                         <a class="dropdown-item" href="{{ route('logout') }}"
                             onclick="event.preventDefault();
@@ -84,6 +91,12 @@
                 </div>
             </div>
             <!-- END User Dropdown -->
+
+            <!-- Aide : rejoue la visite guidée de la page -->
+            <button type="button" class="btn btn-sm btn-dual ml-2" id="tutoriel-aide"
+                title="Guide de cette page" aria-label="Revoir le guide de cette page">
+                <i class="fa fa-fw fa-question-circle"></i>
+            </button>
 
             <!-- Notifications Dropdown -->
             @php($nbNotificationsNonLues = Auth::user()->unreadNotifications()->count())

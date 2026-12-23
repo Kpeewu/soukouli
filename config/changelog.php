@@ -3,6 +3,17 @@
 return [
     'releases' => [
         [
+            'version' => '2.0.0',
+            'date' => '2026-12-23',
+            'groups' => [
+                'Tutoriel interactif' => [
+                    'A la premiere connexion, une visite guidee animee presente chaque page ouverte : menu, boutons, tableaux, filtres et formulaires, avec des consignes adaptees au role.',
+                    'Le bouton « ? » en haut de l\'ecran rejoue le guide de la page a tout moment.',
+                    'L\'option « Tutoriel » du menu utilisateur active ou desactive le guide.',
+                ],
+            ],
+        ],
+        [
             'version' => '1.2.0-alpha',
             'date' => '2026-10-10',
             'groups' => [

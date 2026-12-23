@@ -94,6 +94,13 @@ Route::get('/theme/{fichier}.css', [\App\Http\Controllers\ThemeController::class
     ->whereIn('fichier', ['oneui', 'oneui-min'])
     ->name('theme.css');
 
+// Mode tutoriel (visite guidée) : accessible à tous les comptes connectés, élèves compris
+Route::middleware(['auth'])->prefix('tutoriel')->name('tutoriel.')->group(function () {
+    Route::post('/activer', [\App\Http\Controllers\TutorielController::class, 'activer'])->name('activer');
+    Route::post('/desactiver', [\App\Http\Controllers\TutorielController::class, 'desactiver'])->name('desactiver');
+    Route::post('/vu', [\App\Http\Controllers\TutorielController::class, 'vu'])->name('vu');
+});
+
 Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
 

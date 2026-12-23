@@ -15,4 +15,6 @@
 
         @include('components.changelog-modal')
     </div>
+
+    @include('components.tutoriel')
 @endsection

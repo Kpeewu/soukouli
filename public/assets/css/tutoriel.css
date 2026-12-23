@@ -1,0 +1,401 @@
+/* Tutoriel interactif (public/assets/js/tutoriel.js) */
+
+#tuto-racine {
+    --tuto-principale: var(--couleur-principale, #0665d0);
+    position: fixed;
+    inset: 0;
+    z-index: 2050;
+    opacity: 0;
+    transition: opacity .3s ease;
+    font-family: inherit;
+}
+
+#tuto-racine.tuto-ouvert {
+    opacity: 1;
+}
+
+#tuto-racine.tuto-ferme {
+    opacity: 0;
+    pointer-events: none;
+}
+
+html.tuto-en-cours {
+    scroll-behavior: auto;
+}
+
+/* Voile assombri avec trou (projecteur) */
+.tuto-voile {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.tuto-voile-fond {
+    fill: rgba(15, 23, 42, .62);
+    transition: fill .4s ease;
+}
+
+#tuto-racine.tuto-mode-centre .tuto-voile-fond {
+    fill: rgba(15, 23, 42, .72);
+}
+
+/* Halo autour de la cible */
+.tuto-halo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 10px;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px var(--tuto-principale), 0 0 0 0 rgba(255, 255, 255, .55);
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+
+.tuto-halo.tuto-pulse {
+    opacity: 1;
+    animation: tuto-pulse 1.8s ease-out infinite;
+}
+
+@keyframes tuto-pulse {
+    0% { box-shadow: 0 0 0 2px var(--tuto-principale), 0 0 0 0 rgba(255, 255, 255, .6); }
+    70% { box-shadow: 0 0 0 2px var(--tuto-principale), 0 0 0 14px rgba(255, 255, 255, 0); }
+    100% { box-shadow: 0 0 0 2px var(--tuto-principale), 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+/* Curseur animé */
+.tuto-curseur {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    pointer-events: none;
+    opacity: 0;
+    transition: transform .7s cubic-bezier(.22, .9, .3, 1), opacity .3s ease;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35));
+    z-index: 2;
+}
+
+.tuto-curseur.tuto-visible {
+    opacity: 1;
+}
+
+.tuto-curseur svg {
+    position: relative;
+    z-index: 1;
+    transform-origin: 5px 3px;
+}
+
+.tuto-curseur.tuto-clic svg {
+    animation: tuto-appui .5s ease 2;
+}
+
+.tuto-curseur.tuto-saisie svg {
+    animation: tuto-saisie .9s ease-in-out 2;
+}
+
+.tuto-onde {
+    position: absolute;
+    left: -11px;
+    top: -12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 3px solid var(--tuto-principale);
+    opacity: 0;
+    transform: scale(.2);
+}
+
+.tuto-curseur.tuto-clic .tuto-onde {
+    animation: tuto-onde .9s ease-out 2;
+}
+
+@keyframes tuto-appui {
+    0%, 100% { transform: scale(1); }
+    45% { transform: scale(.82); }
+}
+
+@keyframes tuto-onde {
+    0% { opacity: .9; transform: scale(.2); }
+    100% { opacity: 0; transform: scale(1.6); }
+}
+
+@keyframes tuto-saisie {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(10px); }
+    50% { transform: translateX(20px); }
+    75% { transform: translateX(10px); }
+}
+
+/* Bulle explicative */
+.tuto-bulle {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+    padding: 16px 18px 12px;
+    color: #374151;
+    z-index: 3;
+    opacity: 0;
+}
+
+.tuto-bulle.tuto-entree {
+    animation: tuto-entree .35s cubic-bezier(.22, .9, .3, 1) forwards;
+}
+
+.tuto-bulle.tuto-sortie {
+    opacity: 0;
+    transition: opacity .15s ease;
+}
+
+@keyframes tuto-entree {
+    from { opacity: 0; transform: translateY(10px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tuto-bulle.tuto-centre {
+    left: 50% !important;
+    top: 50% !important;
+    width: 460px;
+    text-align: center;
+    padding: 26px 26px 16px;
+    transform: translate(-50%, -50%);
+}
+
+.tuto-bulle.tuto-centre.tuto-entree {
+    animation: tuto-entree-centre .5s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+
+@keyframes tuto-entree-centre {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(.7); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.tuto-bulle.tuto-mobile {
+    left: 8px !important;
+    right: 8px;
+    top: auto !important;
+    bottom: 8px;
+    width: auto;
+    max-width: none;
+}
+
+.tuto-bulle.tuto-danger .tuto-titre {
+    color: #e04f1a;
+}
+
+.tuto-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.tuto-compteur {
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--tuto-principale);
+}
+
+.tuto-fermer {
+    border: 0;
+    background: transparent;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: #9ca3af;
+    padding: 0 2px;
+    cursor: pointer;
+}
+
+.tuto-fermer:hover {
+    color: #374151;
+}
+
+.tuto-icone {
+    width: 64px;
+    height: 64px;
+    margin: 4px auto 10px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #fff;
+    background: var(--tuto-principale);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .18);
+    animation: tuto-flotte 2.6s ease-in-out infinite;
+}
+
+@keyframes tuto-flotte {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.tuto-titre {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: #111827;
+}
+
+.tuto-centre .tuto-titre {
+    font-size: 1.35rem;
+}
+
+.tuto-texte {
+    font-size: .9rem;
+    line-height: 1.5;
+    white-space: pre-line;
+    max-height: 45vh;
+    overflow-y: auto;
+    cursor: text;
+}
+
+.tuto-mobile .tuto-texte {
+    max-height: 30vh;
+}
+
+.tuto-progression {
+    height: 4px;
+    border-radius: 4px;
+    background: #e5e7eb;
+    margin: 12px 0 8px;
+    overflow: hidden;
+}
+
+.tuto-progression span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--tuto-principale);
+    border-radius: 4px;
+    transition: width .45s ease;
+}
+
+.tuto-pastilles {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.tuto-pastilles span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d1d5db;
+    transition: all .3s ease;
+}
+
+.tuto-pastilles span.fait {
+    background: var(--tuto-principale);
+    opacity: .45;
+}
+
+.tuto-pastilles span.actif {
+    width: 18px;
+    border-radius: 3px;
+    background: var(--tuto-principale);
+}
+
+.tuto-pied {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+
+.tuto-nav {
+    display: flex;
+    gap: 6px;
+}
+
+.tuto-pied-fin {
+    display: none;
+    text-align: center;
+    margin-top: 4px;
+}
+
+.tuto-est-fin .tuto-pied-fin {
+    display: block;
+}
+
+/* Flèche de la bulle */
+.tuto-fleche {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    transform: rotate(45deg);
+    display: none;
+}
+
+.tuto-fleche-bas { top: -7px; margin-left: -7px; }
+.tuto-fleche-haut { bottom: -7px; margin-left: -7px; }
+.tuto-fleche-droite { left: -7px; margin-top: -7px; }
+.tuto-fleche-gauche { right: -7px; margin-top: -7px; }
+
+.tuto-centre .tuto-fleche,
+.tuto-mobile .tuto-fleche {
+    display: none !important;
+}
+
+/* Confettis */
+.tuto-confettis {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.tuto-confettis i {
+    position: absolute;
+    top: -14px;
+    width: 8px;
+    height: 13px;
+    border-radius: 2px;
+    animation-name: tuto-chute;
+    animation-timing-function: cubic-bezier(.3, .6, .5, 1);
+    animation-fill-mode: forwards;
+}
+
+@keyframes tuto-chute {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+    100% { opacity: 0; transform: translate(var(--tuto-derive), 105vh) rotate(var(--tuto-rotation)); }
+}
+
+/* Mouvement réduit : pas d'animation */
+@media (prefers-reduced-motion: reduce) {
+    #tuto-racine,
+    .tuto-bulle,
+    .tuto-curseur,
+    .tuto-progression span,
+    .tuto-pastilles span {
+        transition: none !important;
+    }
+
+    .tuto-bulle.tuto-entree,
+    .tuto-bulle.tuto-centre.tuto-entree {
+        animation: none;
+        opacity: 1;
+    }
+
+    .tuto-halo.tuto-pulse,
+    .tuto-icone {
+        animation: none;
+    }
+
+    .tuto-curseur {
+        display: none;
+    }
+}

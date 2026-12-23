@@ -25,6 +25,9 @@
     <link rel="stylesheet" href="{{ asset('assets/js/plugins/toastr/toastr.min.css') }}">
     <x-theme.head fichier="oneui.css" />
     <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}?v={{ filemtime(public_path('assets/css/custom.css')) }}">
+    @auth
+        <link rel="stylesheet" href="{{ asset('assets/css/tutoriel.css') }}?v={{ filemtime(public_path('assets/css/tutoriel.css')) }}">
+    @endauth
     <link rel="stylesheet"
         href="{{ asset('assets/js/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css') }}">
     <link rel="stylesheet"
@@ -78,6 +81,7 @@
     <script src="{{ asset('assets/js/back-navigation.js') }}"></script>
     @auth
         <script src="{{ asset('assets/js/notifications.js') }}?v={{ filemtime(public_path('assets/js/notifications.js')) }}"></script>
+        <script src="{{ asset('assets/js/tutoriel.js') }}?v={{ filemtime(public_path('assets/js/tutoriel.js')) }}"></script>
     @endauth
 
     <script>
