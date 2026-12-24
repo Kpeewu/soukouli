@@ -37,7 +37,46 @@ class FraisNotifier extends Notifier
                 'success',
                 'fa-receipt'
             ));
+
+            $this->envoyerAuxParents($paiement->eleve, 'frais.paiement', 'frais',
+                'Paiement enregistré',
+                "Paiement de {$this->montant($paiement->montant)} reçu pour {$paiement->motif}{$tranche}.{$recu}",
+                'enfant', 'success', 'fa-receipt', null, '#paiements');
+
+            $this->bulletinsDebloques($paiement);
         });
+    }
+
+    /**
+     * D7 : le paiement solde les frais de l'année, ce qui débloque la consultation des bulletins.
+     */
+    private function bulletinsDebloques(Paiement $paiement): void
+    {
+        $eleve = $paiement->eleve;
+        if (!$eleve->getClasseActuelle()) {
+            return;
+        }
+
+        $solde = $eleve->getSoldeRestant();
+        if ($solde > 0 || $solde + (float) $paiement->montant <= 0) {
+            return;
+        }
+
+        $cle = "bulletins:{$eleve->id}:" . ($paiement->annee_scolaire_id ?? AnneeScolaire::getAnneeScolaireActive()?->id);
+
+        $this->envoyer($this->dest->eleve($eleve), A::make(
+            'frais.bulletins_disponibles', 'frais',
+            'Bulletins disponibles',
+            'Vos frais de scolarité sont entièrement réglés : vos bulletins sont désormais consultables.',
+            route('espace-eleve.index') . '#mes-bulletins',
+            'success',
+            'fa-file-pdf'
+        )->cle($cle), false);
+
+        $this->envoyerAuxParents($eleve, 'frais.bulletins_disponibles', 'frais',
+            'Bulletins disponibles',
+            'Les frais de scolarité sont entièrement réglés : les bulletins sont désormais consultables.',
+            'enfant', 'success', 'fa-file-pdf', $cle, '#mes-bulletins');
     }
 
     /** D2 : reçu annulé. */
@@ -59,6 +98,11 @@ class FraisNotifier extends Notifier
                 'danger',
                 'fa-ban'
             ));
+
+            $this->envoyerAuxParents($eleve, 'frais.recu_annule', 'frais',
+                'Reçu annulé',
+                "Le reçu N° {$recu->numero} ({$this->montant($paiement->montant)}, {$paiement->motif}) a été annulé. Rapprochez-vous de la comptabilité.",
+                'enfant', 'danger', 'fa-ban', null, '#paiements');
 
             $this->envoyer([
                 $this->dest->roles(['comptable_general']),
@@ -140,6 +184,11 @@ class FraisNotifier extends Notifier
                 'warning',
                 'fa-bell'
             )->cle("rappel-tranche:{$tranche->id}:{$eleve->id}:J-{$jours}"), false);
+
+            $total += $this->envoyerAuxParents($eleve, 'frais.rappel_echeance', 'frais',
+                "Échéance {$quand}",
+                "{$type} — {$tranche->nom} : il reste {$this->montant($reste)} à régler avant le {$this->date($tranche->date_limite)}.",
+                'enfant', 'warning', 'fa-bell', "rappel-tranche:{$tranche->id}:{$eleve->id}:J-{$jours}");
         });
 
         return $total;
@@ -164,6 +213,11 @@ class FraisNotifier extends Notifier
                 'danger',
                 'fa-exclamation-circle'
             )->cle("retard-tranche:{$tranche->id}:{$eleve->id}:" . now()->format('o-W')), false);
+
+            $total += $this->envoyerAuxParents($eleve, 'frais.retard', 'frais',
+                'Paiement en retard',
+                "{$type} — {$tranche->nom} : {$this->montant($reste)} restaient dus au {$this->date($tranche->date_limite)}. Merci de régulariser auprès de la comptabilité.",
+                'enfant', 'danger', 'fa-exclamation-circle', "retard-tranche:{$tranche->id}:{$eleve->id}:" . now()->format('o-W'));
         });
 
         return $total;

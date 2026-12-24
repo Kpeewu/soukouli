@@ -122,6 +122,16 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
     Route::get('/espace-eleve/devoirs-maison/{devoirMaison}/fichier', [DevoirMaisonController::class, 'fichier'])
         ->name('espace-eleve.devoir-fichier');
 
+    // Espace parent (compte parent uniquement) : consultation de l'espace de ses enfants
+    Route::controller(\App\Http\Controllers\EspaceParentController::class)->prefix('espace-parent')->name('espace-parent.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/enfant/{eleve}', 'enfant')->name('enfant');
+        Route::get('/enfant/{eleve}/emploi-du-temps', 'emploiDuTemps')->name('emploi-du-temps');
+        Route::get('/enfant/{eleve}/notes', 'notes')->name('notes');
+        Route::get('/enfant/{eleve}/bulletin/{trimestre}', 'bulletin')->name('bulletin');
+        Route::get('/enfant/{eleve}/devoirs-maison', 'devoirsMaison')->name('devoirs-maison');
+    });
+
     // Devoirs de maison (enseignant, ou secretaire du cycle)
     Route::controller(DevoirMaisonController::class)->middleware('deny.admin')->prefix('devoirs-maison')->name('devoir_maison.')->group(function () {
         Route::get('/', 'index')->name('index');

@@ -2,6 +2,7 @@
 
 namespace App\Services\Notifications\Notifiers;
 
+use App\Models\Eleve;
 use App\Models\User;
 use App\Notifications\AlerteNotification as A;
 use App\Services\EleveCompteService;
@@ -76,6 +77,21 @@ class CompteNotifier extends Notifier
                 'danger',
                 'fa-shield-alt'
             )->cle("mdp-defaut:{$user->id}:" . now()->format('o-W')), false);
+        });
+    }
+
+    /** I5 : comptes des parents créés, identifiants à transmettre (consultables dans l'espace élève). */
+    public function identifiantsParents(Eleve $eleve): void
+    {
+        $this->proteger(function () use ($eleve) {
+            $this->envoyer($this->dest->eleve($eleve), A::make(
+                'compte.identifiants_parents', 'compte',
+                'Comptes de vos parents créés',
+                "Les comptes de vos parents ont été créés : retrouvez leurs identifiants dans votre espace et transmettez-les-leur.",
+                route('espace-eleve.index') . '#comptes-parents',
+                'primary',
+                'fa-users'
+            ), false);
         });
     }
 }

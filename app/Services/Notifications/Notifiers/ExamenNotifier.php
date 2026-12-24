@@ -103,6 +103,13 @@ class ExamenNotifier extends Notifier
                 'success',
                 'fa-id-card'
             ));
+
+            foreach (Eleve::whereIn('id', $eleveIds)->whereHas('parents')->get() as $eleve) {
+                $this->envoyerAuxParents($eleve, 'examen.inscription', 'examens',
+                    'Inscription à un examen officiel',
+                    "Inscrit(e) à l'examen {$session->examenOfficiel->nom} {$session->anneeScolaire?->annee}{$this->periode($session)}.",
+                    'enfant', 'success', 'fa-id-card');
+            }
         });
     }
 
@@ -122,6 +129,17 @@ class ExamenNotifier extends Notifier
                 'warning',
                 'fa-hourglass-half'
             )->cle("rappel-examen:{$session->id}:{$session->date_debut?->toDateString()}"), false);
+
+            $inscritsAvecParents = Eleve::whereHas('inscriptionsExamen', fn ($q) => $q->where('session_examen_id', $session->id))
+                ->whereHas('parents')
+                ->get();
+            foreach ($inscritsAvecParents as $eleve) {
+                $total += $this->envoyerAuxParents($eleve, 'examen.rappel', 'examens',
+                    'Examen dans une semaine',
+                    "L'examen {$session->examenOfficiel->nom} commence le {$this->date($session->date_debut)}.",
+                    'enfant', 'warning', 'fa-hourglass-half',
+                    "rappel-examen:{$session->id}:{$session->date_debut?->toDateString()}:eleve-{$eleve->id}");
+            }
         });
 
         return $total;
@@ -158,6 +176,13 @@ class ExamenNotifier extends Notifier
                     $admis ? 'success' : 'danger',
                     'fa-award'
                 ));
+
+                if ($inscription->eleve) {
+                    $this->envoyerAuxParents($inscription->eleve, 'examen.resultat', 'examens',
+                        $admis ? "Admis(e) au {$nom} !" : "Résultat du {$nom}",
+                        ($admis ? "Admis(e) au {$nom}. Félicitations !" : "Ajourné(e) au {$nom}.") . $moyenne . $mention,
+                        'enfant', $admis ? 'success' : 'danger', 'fa-award');
+                }
             }
 
             if ($nouveaux === 0) {

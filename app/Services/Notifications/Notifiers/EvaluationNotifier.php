@@ -2,6 +2,7 @@
 
 namespace App\Services\Notifications\Notifiers;
 
+use App\Models\Eleve;
 use App\Models\Evaluation;
 use App\Models\User;
 use App\Notifications\AlerteNotification as A;
@@ -36,7 +37,7 @@ class EvaluationNotifier extends Notifier
             if ($notesSaisies->isNotEmpty()) {
                 // Notes saisies dès la création : chaque élève noté reçoit sa note
                 foreach ($notesSaisies as $note) {
-                    $this->notifierNote($evaluation, $note->eleve?->user_id, $note->valeur);
+                    $this->notifierNote($evaluation, $note->eleve, $note->valeur);
                 }
             } else {
                 $this->envoyer($this->dest->elevesDeClasse($cours->classe_id), A::make(
@@ -77,7 +78,7 @@ class EvaluationNotifier extends Notifier
                     continue;
                 }
                 if ((float) $anciennesValeurs[$note->id] !== (float) $note->valeur) {
-                    $this->notifierNote($evaluation, $note->eleve?->user_id, $note->valeur, (float) $anciennesValeurs[$note->id] > 0);
+                    $this->notifierNote($evaluation, $note->eleve, $note->valeur, (float) $anciennesValeurs[$note->id] > 0);
                 }
             }
 
@@ -183,23 +184,29 @@ class EvaluationNotifier extends Notifier
         return $envoyees > 0;
     }
 
-    private function notifierNote(Evaluation $evaluation, ?int $userId, $valeur, bool $modification = false): void
+    private function notifierNote(Evaluation $evaluation, ?Eleve $eleve, $valeur, bool $modification = false): void
     {
-        if (!$userId) {
+        if (!$eleve) {
             return;
         }
 
         $valeur = rtrim(rtrim(number_format((float) $valeur, 2, ',', ''), '0'), ',');
+        $titre = $modification ? 'Note modifiée' : 'Nouvelle note';
+        $message = ($evaluation->cours->matiere->intitule ?? 'Cours') . " — {$this->libelleType($evaluation->type)} du "
+            . $this->date(Carbon::parse($evaluation->date)) . " : {$valeur}/{$evaluation->note_maximale}.";
 
-        $this->envoyer($userId, A::make(
-            'evaluation.note_saisie', 'notes',
-            $modification ? 'Note modifiée' : 'Nouvelle note',
-            ($evaluation->cours->matiere->intitule ?? 'Cours') . " — {$this->libelleType($evaluation->type)} du "
-                . $this->date(Carbon::parse($evaluation->date)) . " : {$valeur}/{$evaluation->note_maximale}.",
-            route('espace-eleve.notes'),
-            'success',
-            'fa-star'
-        ));
+        if ($eleve->user_id) {
+            $this->envoyer($eleve->user_id, A::make(
+                'evaluation.note_saisie', 'notes',
+                $titre,
+                $message,
+                route('espace-eleve.notes'),
+                'success',
+                'fa-star'
+            ));
+        }
+
+        $this->envoyerAuxParents($eleve, 'evaluation.note_saisie', 'notes', $titre, $message, 'notes', 'success', 'fa-star');
     }
 
     private function libelleType(?string $type): string

@@ -125,8 +125,8 @@ class PromotionsServiceProvider extends ServiceProvider
             return;
         }
 
-        // Élève : menu réduit, aucune donnée de gestion à charger
-        if ($user->isEleve()) {
+        // Élève ou parent : menu réduit, aucune donnée de gestion à charger
+        if ($user->isEleve() || $user->isParent()) {
             $view->with('sidebarPromotions', collect());
             $view->with('sidebarCycles', collect());
             $view->with('currentCycle', null);

@@ -140,6 +140,7 @@ class UserController extends Controller
         'surveillant' => 'Surveillant',
         'professeur' => 'Enseignant',
         'eleve' => 'Élève',
+        'parent' => 'Parent',
     ];
 
     /**
@@ -150,7 +151,7 @@ class UserController extends Controller
     private function applyFilters($query, string $role, string $cycle): void
     {
         if (array_key_exists($role, self::FILTRES_ROLE)) {
-            $query->whereHas('roles', fn ($r) => $r->where(fn ($n) => in_array($role, ['admin', 'eleve'], true)
+            $query->whereHas('roles', fn ($r) => $r->where(fn ($n) => in_array($role, ['admin', 'eleve', 'parent'], true)
                 ? $n->where('name', $role)
                 : $n->where('name', $role)->orWhere('name', 'like', $role . '\_%')));
         }
@@ -184,7 +185,7 @@ class UserController extends Controller
         $this->authorize('create', User::class);
 
         // Les comptes professeur sont crees automatiquement depuis la gestion des enseignants
-        $roles = Role::all()->reject(fn ($role) => $this->isProfesseurRole($role->name) || $role->name === 'eleve')->values();
+        $roles = Role::all()->reject(fn ($role) => $this->isProfesseurRole($role->name) || in_array($role->name, ['eleve', 'parent'], true))->values();
 
         if (!auth()->user()->isAdmin()) {
             $allowedNames = UserManagementAuthorizer::assignableRoleNames(auth()->user(), $roles->pluck('name'));
@@ -249,7 +250,7 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        $roles = Role::where('name', '!=', 'eleve')->get();
+        $roles = Role::whereNotIn('name', ['eleve', 'parent'])->get();
 
         if (!auth()->user()->isAdmin()) {
             $allowedNames = UserManagementAuthorizer::assignableRoleNames(auth()->user(), $roles->pluck('name'));

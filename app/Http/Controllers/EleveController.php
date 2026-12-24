@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\AnneeScolaireGenerationService;
 use App\Services\EleveCompteService;
 use App\Services\EleveTransfertService;
+use App\Services\ParentCompteService;
 use App\Services\ImageService;
 use App\Traits\FiltersByCycle;
 use Illuminate\Http\Request;
@@ -134,6 +135,8 @@ class EleveController extends Controller
 
         $user = $compteService->creerCompte($eleve);
 
+        $comptesParents = app(ParentCompteService::class)->creerComptes($eleve);
+
         $eleve->classes()->attach($classe);
 
         $trimestres = $classe->promotion->trimestres;
@@ -147,16 +150,23 @@ class EleveController extends Controller
 
         DB::commit();
 
+        $message = "Élève {$eleve->prenom} {$eleve->nom} inscrit. Son compte utilisateur a été créé.";
+        if ($comptesParents) {
+            $message .= ' Comptes parents : ' . count($comptesParents) . ' créé(s) ou rattaché(s) ; leurs identifiants sont aussi consultables dans l\'espace de l\'élève.';
+        }
+
         return redirect()->route('classe.index', $classe)
-            ->with('notification', [
-                'type' => 'success',
-                'message' => "Élève {$eleve->prenom} {$eleve->nom} inscrit. Son compte utilisateur a été créé.",
-            ])
+            ->with('notification', ['type' => 'success', 'message' => $message])
             ->with('identifiantsCompte', [
                 'nom' => $eleve->prenom . ' ' . $eleve->nom,
                 'username' => $user->username,
                 'password' => EleveCompteService::MOT_DE_PASSE_PAR_DEFAUT,
                 'note' => "Mot de passe par défaut : transmettez ces identifiants à l'élève, qui pourra changer son mot de passe depuis son profil.",
+                'comptes' => array_map(fn (array $c) => [
+                    'nom' => $c['nom'] . ' (' . ParentCompteService::LIENS[$c['lien']] . ')',
+                    'username' => $c['username'],
+                    'password' => $c['password'],
+                ], $comptesParents),
             ]);
     }
 
@@ -228,8 +238,9 @@ class EleveController extends Controller
         }
 
         $changementClasse = null;
+        $comptesParents = [];
 
-        DB::transaction(function () use ($eleve, $request, $profil, $pere, $mere, $contact_tuteur, $sante, $ancienneClasse, $classe, &$changementClasse) {
+        DB::transaction(function () use ($eleve, $request, $profil, $pere, $mere, $contact_tuteur, $sante, $ancienneClasse, $classe, &$changementClasse, &$comptesParents) {
             $eleve->update([
                 'nom' => strtoupper($request->nom),
                 'prenom' => $request->prenom,
@@ -243,6 +254,9 @@ class EleveController extends Controller
                 'contact_tuteur' => $contact_tuteur,
                 'sante' => $sante,
             ]);
+
+            // Un parent renseigné après l'inscription reçoit son compte (sans effet sur les comptes existants)
+            $comptesParents = app(ParentCompteService::class)->creerComptes($eleve);
 
             if ($ancienneClasse && $classe->id !== $ancienneClasse->id) {
                 $this->authorizeAccessClasse($ancienneClasse);
@@ -260,7 +274,21 @@ class EleveController extends Controller
                 . ' (' . $changementClasse['notes_reportees'] . ' note(s) de devoir/composition reportée(s))';
         }
 
-        return redirect()->route('classe.index', $classe)->with('notification', ['type' => 'success', 'message' => $message]);
+        $redirection = redirect()->route('classe.index', $classe);
+
+        if ($comptesParents) {
+            $message .= '. Compte(s) parent(s) créé(s) ou rattaché(s) : ' . count($comptesParents);
+            $redirection->with('identifiantsCompte', [
+                'nom' => $eleve->prenom . ' ' . $eleve->nom,
+                'comptes' => array_map(fn (array $c) => [
+                    'nom' => $c['nom'] . ' (' . ParentCompteService::LIENS[$c['lien']] . ')',
+                    'username' => $c['username'],
+                    'password' => $c['password'],
+                ], $comptesParents),
+            ]);
+        }
+
+        return $redirection->with('notification', ['type' => 'success', 'message' => $message]);
     }
 
 

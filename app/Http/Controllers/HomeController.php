@@ -56,6 +56,10 @@ class HomeController extends Controller
             return redirect()->route('espace-eleve.index');
         }
 
+        if ($user->isParent()) {
+            return redirect()->route('espace-parent.index');
+        }
+
         $anneeCourante = AnneeScolaire::getAnneeScolaireActive();
 
         $data = [

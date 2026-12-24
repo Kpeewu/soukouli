@@ -33,12 +33,16 @@ class AssiduiteNotifier extends Notifier
             $this->envoyer($this->dest->eleve($eleve), A::make(
                 'assiduite.absence', 'assiduite',
                 'Absence enregistrée',
-                "Une absence de {$absence->nombre_heure} h a été enregistrée le {$this->date(Carbon::parse($absence->date))}"
-                    . ($absence->justification ? ' (justifiée).' : '.'),
+                "Une absence de {$absence->nombre_heure} h a été enregistrée le {$this->date(Carbon::parse($absence->date))}{$this->motif($absence->justification)}.",
                 route('espace-eleve.index'),
                 'warning',
                 'fa-user-times'
             ));
+
+            $this->envoyerAuxParents($eleve, 'assiduite.absence', 'assiduite',
+                'Absence enregistrée',
+                "Absence de {$absence->nombre_heure} h le {$this->date(Carbon::parse($absence->date))}{$this->motif($absence->justification)}.",
+                'enfant', 'warning', 'fa-user-times', null, '#assiduite');
 
             $this->controlerSeuilAbsences($eleve, (float) $absence->nombre_heure);
         });
@@ -59,11 +63,16 @@ class AssiduiteNotifier extends Notifier
             $this->envoyer($this->dest->eleve($eleve), A::make(
                 'assiduite.retard', 'assiduite',
                 'Retard enregistré',
-                "Un retard a été enregistré le {$this->date(Carbon::parse($retard->date))}{$heure}.",
+                "Un retard a été enregistré le {$this->date(Carbon::parse($retard->date))}{$heure}{$this->motif($retard->justification)}.",
                 route('espace-eleve.index'),
                 'warning',
                 'fa-clock'
             ));
+
+            $this->envoyerAuxParents($eleve, 'assiduite.retard', 'assiduite',
+                'Retard enregistré',
+                "Retard le {$this->date(Carbon::parse($retard->date))}{$heure}{$this->motif($retard->justification)}.",
+                'enfant', 'warning', 'fa-clock', null, '#assiduite');
         });
     }
 
@@ -105,6 +114,11 @@ class AssiduiteNotifier extends Notifier
                 'danger',
                 'fa-gavel'
             ));
+
+            $this->envoyerAuxParents($eleve, 'assiduite.sanction', 'assiduite',
+                count($sanctions) > 1 ? 'Sanctions disciplinaires' : 'Sanction disciplinaire',
+                "Sanction attribuée : {$liste}{$periode}. N'hésitez pas à prendre contact avec l'établissement.",
+                'enfant', 'danger', 'fa-gavel', null, '#assiduite');
 
             $classe = $eleve->getClasseActuelle();
             $this->envoyer($this->dest->parRole('directeur', $this->dest->cycleDeClasse($classe)), A::make(
@@ -213,6 +227,11 @@ class AssiduiteNotifier extends Notifier
             'fa-exclamation-triangle'
         )->cle($cle));
 
+        $this->envoyerAuxParents($eleve, 'assiduite.seuil', 'assiduite',
+            "Seuil d'absences atteint",
+            "Cumule {$totalAffiche} h d'absence cette année (seuil : {$seuil} h). Merci de prendre contact avec l'établissement.",
+            'enfant', 'danger', 'fa-exclamation-triangle', $cle, '#assiduite');
+
         $this->envoyer($this->dest->parRole(['surveillant', 'directeur'], $this->dest->cycleDeClasse($classe)), A::make(
             'assiduite.seuil_direction', 'assiduite',
             "Seuil d'absences dépassé",
@@ -235,5 +254,19 @@ class AssiduiteNotifier extends Notifier
         }
 
         return array_map(fn ($cycleId) => $this->dest->parRole(['comptable', 'secretaire'], $cycleId), $cycleIds);
+    }
+
+    /**
+     * Motif saisi pour une absence ou un retard (" — motif : …"), vide sans justification réelle.
+     */
+    private function motif(?string $justification): string
+    {
+        $justification = trim((string) $justification);
+
+        if ($justification === '' || strcasecmp($justification, 'Absence de justification') === 0) {
+            return ' (non justifié)';
+        }
+
+        return " — motif : {$justification}";
     }
 }

@@ -175,6 +175,9 @@ class RolesAndPermissionsSeeder extends Seeder
         // Rôle élève : aucun droit de gestion, uniquement l'espace élève
         Role::firstOrCreate(['name' => 'eleve']);
 
+        // Rôle parent : consultation en lecture seule de l'espace de ses enfants
+        Role::firstOrCreate(['name' => 'parent']);
+
         // Permissions pour les comptables
         $comptablePermissions = RolePermissions::comptable();
 

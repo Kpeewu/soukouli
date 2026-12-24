@@ -191,6 +191,14 @@ class Eleve extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Comptes du père, de la mère et du tuteur (pivot "lien").
+     */
+    public function parents()
+    {
+        return $this->belongsToMany(User::class, 'eleve_parent')->withPivot('lien')->withTimestamps();
+    }
+
     public function assiduites()
     {
         return $this->hasMany(Assiduite::class);

@@ -10,6 +10,8 @@ use App\Models\Eleve;
 use App\Models\Professeur;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Traduit une cible métier (une classe, un cours, un rôle sur un cycle…) en requête
@@ -69,6 +71,28 @@ class DestinatairesResolver
     public function eleve(Eleve $eleve): Builder
     {
         return User::where('id', $eleve->user_id ?? 0);
+    }
+
+    /**
+     * Comptes des parents (père, mère, tuteur) rattachés à l'élève.
+     */
+    public function parents(Eleve $eleve): Builder
+    {
+        return User::whereIn('id', DB::table('eleve_parent')->where('eleve_id', $eleve->id)->select('user_id'));
+    }
+
+    /**
+     * Élèves de la classe ayant au moins un compte parent (même périmètre que elevesDeClasse).
+     *
+     * @return Collection<int, Eleve>
+     */
+    public function elevesAvecParentsDeClasse(Classe|int $classe): Collection
+    {
+        $classeId = $classe instanceof Classe ? $classe->id : $classe;
+
+        return Eleve::whereHas('classes', fn ($q) => $q->where('classes.id', $classeId))
+            ->whereHas('parents')
+            ->get();
     }
 
     /**

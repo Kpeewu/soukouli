@@ -100,6 +100,9 @@
         if (C.page === 'espace-eleve.index') {
             return 'Mon espace';
         }
+        if (C.page === 'espace-parent.index') {
+            return 'Mes enfants';
+        }
         var h1 = document.querySelector('#main-container .bg-body-light h1, #main-container h1, #main-container .h3');
         return h1 ? propre(h1.innerText, 80) : propre(document.title, 80);
     }
@@ -162,7 +165,8 @@
         secretaire: 'fa-folder-open',
         surveillant: 'fa-user-clock',
         professeur: 'fa-chalkboard-teacher',
-        eleve: 'fa-user-graduate'
+        eleve: 'fa-user-graduate',
+        parent: 'fa-users'
     };
 
     function noteRole() {
@@ -187,6 +191,8 @@
                     + (role.vacataire ? ' En tant que vacataire, pensez à saisir le pointage de vos heures.' : '');
             case 'eleve':
                 return 'Cet espace est en consultation : vous y retrouvez vos notes, vos devoirs et votre emploi du temps.';
+            case 'parent':
+                return 'Cet espace est en consultation : vous y suivez les notes, les devoirs, l\'emploi du temps, les frais et les bulletins de vos enfants.';
             default:
                 return '';
         }
@@ -1443,7 +1449,7 @@
         });
 
         var accueil = options.accueil !== undefined ? options.accueil
-            : (C.premiereVisite || C.page === 'dashboard' || C.page === 'espace-eleve.index');
+            : (C.premiereVisite || C.page === 'dashboard' || C.page === 'espace-eleve.index' || C.page === 'espace-parent.index');
 
         ui = creerUI();
         trouActuel = null;
@@ -1514,7 +1520,7 @@
         if (aide) {
             aide.addEventListener('click', function (e) {
                 e.preventDefault();
-                lancer({ accueil: C.page === 'dashboard' || C.page === 'espace-eleve.index' });
+                lancer({ accueil: C.page === 'dashboard' || C.page === 'espace-eleve.index' || C.page === 'espace-parent.index' });
             });
         }
 

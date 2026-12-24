@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use App\Services\Notifications\Notifiers\CompteNotifier;
+use App\Services\Notifications\Notifiers\CompteNotifier;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Traits\HasHashidRouting;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,6 +45,7 @@ class User extends Authenticatable
         'password',
         'remember_token',
         'signature_path',
+        'mot_de_passe_initial',
     ];
 
     /**
@@ -55,6 +56,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'mot_de_passe_initial' => 'encrypted',
         'montant_salaire' => 'decimal:2',
         'personnes_a_charge' => 'integer',
         'marie' => 'boolean',
@@ -70,6 +72,13 @@ class User extends Authenticatable
     protected static function booted(): void
     {
         static::created(fn (User $user) => app(CompteNotifier::class)->bienvenue($user));
+
+        // Le mot de passe initial d'un compte parent n'est plus consultable dès que le mot de passe change
+        static::updating(function (User $user) {
+            if ($user->isDirty('password') && !$user->isDirty('mot_de_passe_initial')) {
+                $user->mot_de_passe_initial = null;
+            }
+        });
     }
 
     public function attestationsEmploi()
@@ -80,6 +89,14 @@ class User extends Authenticatable
     public function eleve()
     {
         return $this->hasOne(Eleve::class);
+    }
+
+    /**
+     * Enfants d'un compte parent (pivot "lien" : pere, mere ou tuteur).
+     */
+    public function enfants()
+    {
+        return $this->belongsToMany(Eleve::class, 'eleve_parent')->withPivot('lien')->withTimestamps();
     }
 
     public function professeur()
@@ -241,6 +258,11 @@ class User extends Authenticatable
         return $this->hasRole('eleve');
     }
 
+    public function isParent(): bool
+    {
+        return $this->hasRole('parent');
+    }
+
     /**
      * Famille de rôle (sans le cycle), utilisée par le tutoriel pour adapter ses consignes.
      * Même ordre de priorité que roleLabelAccorde().
@@ -255,6 +277,7 @@ class User extends Authenticatable
             $this->isSurveillant() => 'surveillant',
             $this->isProfesseur() => 'professeur',
             $this->isEleve() => 'eleve',
+            $this->isParent() => 'parent',
             default => 'autre',
         };
     }
@@ -298,6 +321,9 @@ class User extends Authenticatable
         }
         if ($this->isEleve()) {
             return 'Élève';
+        }
+        if ($this->isParent()) {
+            return 'Parent';
         }
 
         return '';

@@ -161,6 +161,57 @@
                         </a>
                     </li>
 
+                @elseif(auth()->user() && auth()->user()->isParent())
+                    {{-- ============================================= --}}
+                    {{-- MENU PARENT - Espace de ses enfants uniquement --}}
+                    {{-- ============================================= --}}
+
+                    <li class="nav-main-heading">Mes enfants</li>
+
+                    <li class="nav-main-item">
+                        <a class="nav-main-link {{ request()->routeIs('espace-parent.index') ? 'active' : '' }}" href="{{ route('espace-parent.index') }}">
+                            <i class="nav-main-link-icon fa fa-users"></i>
+                            <span class="nav-main-link-name">Vue d'ensemble</span>
+                        </a>
+                    </li>
+
+                    @foreach (auth()->user()->enfants()->orderBy('prenom')->get() as $enfantMenu)
+                        @php $enfantCourant = request()->route('eleve') instanceof \App\Models\Eleve && request()->route('eleve')->id === $enfantMenu->id; @endphp
+                        <li class="nav-main-item {{ $enfantCourant ? 'open' : '' }}">
+                            <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="{{ $enfantCourant ? 'true' : 'false' }}" href="#">
+                                <i class="nav-main-link-icon fa fa-user-graduate"></i>
+                                <span class="nav-main-link-name">{{ $enfantMenu->prenom }}</span>
+                            </a>
+                            <ul class="nav-main-submenu">
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link {{ $enfantCourant && request()->routeIs('espace-parent.enfant') ? 'active' : '' }}" href="{{ route('espace-parent.enfant', $enfantMenu) }}">
+                                        <span class="nav-main-link-name">Accueil</span>
+                                    </a>
+                                </li>
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link {{ $enfantCourant && request()->routeIs('espace-parent.emploi-du-temps') ? 'active' : '' }}" href="{{ route('espace-parent.emploi-du-temps', $enfantMenu) }}">
+                                        <span class="nav-main-link-name">Emploi du temps</span>
+                                    </a>
+                                </li>
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link {{ $enfantCourant && request()->routeIs('espace-parent.notes') ? 'active' : '' }}" href="{{ route('espace-parent.notes', $enfantMenu) }}">
+                                        <span class="nav-main-link-name">Notes</span>
+                                    </a>
+                                </li>
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link {{ $enfantCourant && request()->routeIs('espace-parent.devoirs-maison') ? 'active' : '' }}" href="{{ route('espace-parent.devoirs-maison', $enfantMenu) }}">
+                                        <span class="nav-main-link-name">Devoirs de maison</span>
+                                    </a>
+                                </li>
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link" href="{{ route('espace-parent.enfant', $enfantMenu) }}#mes-bulletins">
+                                        <span class="nav-main-link-name">Bulletins</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    @endforeach
+
                 @elseif(auth()->user() && auth()->user()->isSurveillant())
                     {{-- ============================================= --}}
                     {{-- MENU SURVEILLANT - Acces limite a l'assiduite --}}

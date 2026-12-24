@@ -224,7 +224,7 @@ class DevoirMaisonController extends Controller
 
     /**
      * Téléchargement du fichier joint : enseignant/secrétaire du cours, direction,
-     * ou élève actuellement inscrit dans la classe du cours.
+     * élève actuellement inscrit dans la classe du cours, ou parent d'un tel élève.
      */
     public function fichier(DevoirMaison $devoirMaison)
     {
@@ -233,7 +233,8 @@ class DevoirMaisonController extends Controller
 
         $autorise = $user->canManageCours($devoirMaison->cours)
             || $user->isDirecteur()
-            || ($user->isEleve() && $user->eleve?->getClasseActuelle()?->id === $devoirMaison->cours->classe_id);
+            || ($user->isEleve() && $user->eleve?->getClasseActuelle()?->id === $devoirMaison->cours->classe_id)
+            || ($user->isParent() && $user->enfants->contains(fn ($enfant) => $enfant->getClasseActuelle()?->id === $devoirMaison->cours->classe_id));
 
         if (!$autorise) {
             abort(403, "Vous n'avez pas accès à ce fichier.");

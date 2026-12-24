@@ -5,9 +5,9 @@
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
                 <div class="d-flex align-items-center flex-sm-fill">
-                    <x-back-button :fallback="route('espace-eleve.index')" class="btn btn-sm btn-secondary mr-3" />
+                    <x-back-button :fallback="$lien('index')" class="btn btn-sm btn-secondary mr-3" />
                     <h1 class="h3 my-2 mb-0">
-                        Mes devoirs de maison
+                        {{ ($espace ?? 'eleve') === 'parent' ? "Devoirs de maison de {$eleve->prenom}" : 'Mes devoirs de maison' }}
                         @if ($classe)
                             <small class="d-block d-sm-inline-block mt-2 mt-sm-0 font-size-base font-w400 text-muted">{{ $classe->nom }}</small>
                         @endif
@@ -21,7 +21,7 @@
         @include('espace_eleve._notification')
 
         @unless ($classe)
-            <div class="alert alert-warning">Vous n'êtes inscrit(e) dans aucune classe pour le moment.</div>
+            <div class="alert alert-warning">{{ ($espace ?? 'eleve') === 'parent' ? "{$eleve->prenom} n'est inscrit(e)" : "Vous n'êtes inscrit(e)" }} dans aucune classe pour le moment.</div>
         @endunless
 
         @forelse ($aVenirParDate as $date => $devoirs)

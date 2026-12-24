@@ -3,6 +3,7 @@
 namespace App\Services\Notifications\Notifiers;
 
 use App\Models\Cours;
+use App\Models\Eleve;
 use App\Notifications\AlerteNotification;
 use App\Services\Notifications\DestinatairesResolver;
 use App\Services\Notifications\NotificationService;
@@ -29,6 +30,43 @@ abstract class Notifier
     protected function envoyer($destinataires, AlerteNotification $notification, bool $exclureAuteur = true): int
     {
         return $this->service->envoyer($destinataires, $notification, $exclureAuteur);
+    }
+
+    /**
+     * Envoie aux parents de l'élève la version "parent" d'un événement le concernant.
+     * Le titre est préfixé par le prénom de l'enfant (utile pour une fratrie) et le lien
+     * mène à la page de cet enfant dans l'espace parent.
+     *
+     * @param  string  $code  code de l'événement élève ; "_parent" y est ajouté
+     * @param  string  $page  page de l'espace parent : enfant, notes, devoirs-maison, emploi-du-temps
+     */
+    protected function envoyerAuxParents(
+        Eleve $eleve,
+        string $code,
+        string $categorie,
+        string $titre,
+        string $message,
+        string $page = 'enfant',
+        string $couleur = 'info',
+        ?string $icone = null,
+        ?string $cle = null,
+        string $ancre = '',
+    ): int {
+        $notification = AlerteNotification::make(
+            $code . '_parent',
+            $categorie,
+            trim("{$eleve->prenom} — {$titre}"),
+            $message,
+            route('espace-parent.' . $page, $eleve) . $ancre,
+            $couleur,
+            $icone
+        );
+
+        if ($cle) {
+            $notification->cle($cle . ':parent');
+        }
+
+        return $this->envoyer($this->dest->parents($eleve), $notification, false);
     }
 
     /**

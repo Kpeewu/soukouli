@@ -15,7 +15,11 @@
         <div class="content content-full">
             <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
                 <h1 class="flex-sm-fill h3 my-2">
-                    Mon emploi du temps
+                    @if (($espace ?? 'eleve') === 'parent')
+                        Emploi du temps de {{ $eleve->prenom }}
+                    @else
+                        Mon emploi du temps
+                    @endif
                     @if ($classe)
                         <small class="d-block d-sm-inline-block mt-2 mt-sm-0 font-size-base font-w400 text-muted">{{ $classe->nom }}</small>
                     @endif
@@ -26,9 +30,9 @@
 
     <div class="content">
         @if (!$classe)
-            <div class="alert alert-warning">Vous n'êtes inscrit(e) dans aucune classe pour le moment.</div>
+            <div class="alert alert-warning">{{ ($espace ?? 'eleve') === 'parent' ? "{$eleve->prenom} n'est inscrit(e)" : "Vous n'êtes inscrit(e)" }} dans aucune classe pour le moment.</div>
         @elseif (empty($runs))
-            <div class="alert alert-info">L'emploi du temps de votre classe n'est pas encore disponible.</div>
+            <div class="alert alert-info">L'emploi du temps de {{ ($espace ?? 'eleve') === 'parent' ? 'sa' : 'votre' }} classe n'est pas encore disponible.</div>
         @else
             @php
                 $samediADesSeances = collect($grid)->flatten(1)->contains(fn ($jourMap) => !empty($jourMap['samedi']));

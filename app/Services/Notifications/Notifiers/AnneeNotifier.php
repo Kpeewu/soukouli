@@ -4,6 +4,7 @@ namespace App\Services\Notifications\Notifiers;
 
 use App\Models\AnneeScolaire;
 use App\Models\Classe;
+use App\Models\Eleve;
 use App\Models\Promotion;
 use App\Models\User;
 use App\Notifications\AlerteNotification as A;
@@ -77,7 +78,7 @@ class AnneeNotifier extends Notifier
     {
         $this->proteger(function () use ($classe, $nouvelleAnnee, $decisions, $stats) {
             foreach ($decisions as $d) {
-                $this->notifierDecision($d['eleve']->user_id, $d['decision'], $d['niveau'], $nouvelleAnnee);
+                $this->notifierDecision($d['eleve'], $d['decision'], $d['niveau'], $nouvelleAnnee);
             }
 
             $classe->loadMissing('promotion.cycle');
@@ -98,7 +99,7 @@ class AnneeNotifier extends Notifier
     {
         $this->proteger(function () use ($eleves, $niveau, $nouvelleAnnee) {
             foreach ($eleves as $eleve) {
-                $this->notifierDecision($eleve->user_id, 'passe', $niveau, $nouvelleAnnee);
+                $this->notifierDecision($eleve, 'passe', $niveau, $nouvelleAnnee);
             }
         });
     }
@@ -124,25 +125,30 @@ class AnneeNotifier extends Notifier
         });
     }
 
-    private function notifierDecision(?int $userId, string $decision, ?string $niveau, AnneeScolaire $annee): void
+    private function notifierDecision(?Eleve $eleve, string $decision, ?string $niveau, AnneeScolaire $annee): void
     {
-        if (!$userId) {
+        if (!$eleve) {
             return;
         }
 
-        [$titre, $message, $couleur] = match ($decision) {
-            'passe' => ['Passage en classe supérieure', "Félicitations ! Vous passez en {$niveau} pour l'année {$annee->annee}.", 'success'],
-            'redouble' => ['Décision de fin d\'année', "Vous reprenez la classe de {$niveau} pour l'année {$annee->annee}. Courage !", 'warning'],
-            default => ['Fin de scolarité', 'Félicitations, vous avez achevé votre scolarité dans l\'établissement !', 'success'],
+        [$titre, $message, $messageParent, $couleur] = match ($decision) {
+            'passe' => ['Passage en classe supérieure', "Félicitations ! Vous passez en {$niveau} pour l'année {$annee->annee}.", "Passe en {$niveau} pour l'année {$annee->annee}. Félicitations !", 'success'],
+            'redouble' => ['Décision de fin d\'année', "Vous reprenez la classe de {$niveau} pour l'année {$annee->annee}. Courage !", "Reprend la classe de {$niveau} pour l'année {$annee->annee}.", 'warning'],
+            default => ['Fin de scolarité', 'Félicitations, vous avez achevé votre scolarité dans l\'établissement !', 'A achevé sa scolarité dans l\'établissement. Félicitations !', 'success'],
         };
 
-        $this->envoyer($userId, A::make(
-            'passage.decision', 'annee',
-            $titre,
-            $message,
-            route('espace-eleve.index'),
-            $couleur,
-            'fa-level-up-alt'
-        )->cle("passage-decision:{$userId}:{$annee->id}"));
+        if ($eleve->user_id) {
+            $this->envoyer($eleve->user_id, A::make(
+                'passage.decision', 'annee',
+                $titre,
+                $message,
+                route('espace-eleve.index'),
+                $couleur,
+                'fa-level-up-alt'
+            )->cle("passage-decision:{$eleve->user_id}:{$annee->id}"));
+        }
+
+        $this->envoyerAuxParents($eleve, 'passage.decision', 'annee', $titre, $messageParent,
+            'enfant', $couleur, 'fa-level-up-alt', "passage-decision:eleve-{$eleve->id}:{$annee->id}");
     }
 }

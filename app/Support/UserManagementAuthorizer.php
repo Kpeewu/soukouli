@@ -187,9 +187,18 @@ class UserManagementAuthorizer
         return $roleName === 'professeur' || str_starts_with((string) $roleName, 'professeur_');
     }
 
+    public static function isParentRole(?string $roleName): bool
+    {
+        return $roleName === 'parent';
+    }
+
+    /**
+     * Rôles liés à une fiche (élève, parent, enseignant) : verrouillés dans la gestion des comptes,
+     * gérés depuis l'inscription des élèves et la gestion des enseignants.
+     */
     public static function isEleveOrProfesseurRole(?string $roleName): bool
     {
-        return self::isEleveRole($roleName) || self::isProfesseurRole($roleName);
+        return self::isEleveRole($roleName) || self::isParentRole($roleName) || self::isProfesseurRole($roleName);
     }
 
     /**
@@ -267,6 +276,13 @@ class UserManagementAuthorizer
                         $e->whereIn('users.id', self::eleveUserIdsForCycle($cycleId));
                     }
                 });
+
+                $q->orWhere(function (Builder $p) use ($general, $cycleId) {
+                    $p->whereHas('roles', fn ($r) => $r->where('name', 'parent'));
+                    if (!$general) {
+                        $p->whereIn('users.id', self::parentUserIdsForCycle($cycleId));
+                    }
+                });
             }
         });
     }
@@ -292,6 +308,22 @@ class UserManagementAuthorizer
               where actuelle.cycle_id = ? and e.user_id is not null',
             [$cycleId]
         ))->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    /**
+     * Ids des comptes parents ayant au moins un enfant dont la classe actuelle est dans le cycle.
+     *
+     * @return array<int>
+     */
+    private static function parentUserIdsForCycle(int $cycleId): array
+    {
+        return self::$cycleUserIds["parent:$cycleId"] ??= DB::table('eleve_parent')
+            ->join('eleves', 'eleves.id', '=', 'eleve_parent.eleve_id')
+            ->whereIn('eleves.user_id', self::eleveUserIdsForCycle($cycleId))
+            ->distinct()
+            ->pluck('eleve_parent.user_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
     }
 
     /**
@@ -321,6 +353,10 @@ class UserManagementAuthorizer
 
         if (self::isEleveRole($roleName)) {
             return $target->eleve?->getCycleActuel()?->id === $cycle->id;
+        }
+
+        if (self::isParentRole($roleName)) {
+            return $target->enfants->contains(fn ($enfant) => $enfant->getCycleActuel()?->id === $cycle->id);
         }
 
         return (bool) $target->professeur?->intervientDansCycle($cycle->id);
@@ -390,6 +426,9 @@ class UserManagementAuthorizer
         }
         if (self::isEleveRole($roleName)) {
             return 'Élève';
+        }
+        if (self::isParentRole($roleName)) {
+            return 'Parent';
         }
         if (self::isProfesseurRole($roleName)) {
             return 'Enseignant';
