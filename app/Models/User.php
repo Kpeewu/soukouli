@@ -63,6 +63,7 @@ class User extends Authenticatable
         'date_embauche' => 'date',
         'tutoriel_actif' => 'boolean',
         'tutoriel_pages_vues' => 'array',
+        'notifications_desactivees' => 'array',
     ];
 
     /**

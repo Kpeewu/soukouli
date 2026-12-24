@@ -4,6 +4,7 @@ namespace App\Services\Notifications;
 
 use App\Models\User;
 use App\Notifications\AlerteNotification;
+use App\Notifications\CatalogueNotifications;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +60,8 @@ class NotificationService
                 $ids = $ids->reject(fn ($id) => $id === $auteurId)->values();
             }
 
+            $ids = $this->retirerDesactives($ids, $notification->code);
+
             if ($ids->isEmpty()) {
                 return 0;
             }
@@ -104,6 +107,31 @@ class NotificationService
 
             return 0;
         }
+    }
+
+    /**
+     * Retire les utilisateurs qui ont désactivé ce type dans leurs paramètres.
+     * Les types verrouillés (sécurité du compte) sont toujours envoyés.
+     */
+    private function retirerDesactives(Collection $ids, string $code): Collection
+    {
+        if ($ids->isEmpty() || CatalogueNotifications::estVerrouille($code)) {
+            return $ids;
+        }
+
+        $desactives = collect();
+
+        foreach ($ids->chunk(self::TAILLE_PAQUET * 10) as $paquet) {
+            $desactives = $desactives->merge(
+                DB::table('users')
+                    ->whereIn('id', $paquet->all())
+                    ->whereJsonContains('notifications_desactivees', $code)
+                    ->pluck('id')
+                    ->map(fn ($id) => (int) $id)
+            );
+        }
+
+        return $desactives->isEmpty() ? $ids : $ids->diff($desactives)->values();
     }
 
     /**

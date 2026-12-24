@@ -150,6 +150,10 @@ Route::middleware(['auth', 'filter.cycle', 'restrict.eleve'])->group(function ()
     Route::post('/mon-profil/signature', [ProfileController::class, 'updateSignature'])->name('profile.signature.update');
     Route::delete('/mon-profil/signature', [ProfileController::class, 'destroySignature'])->name('profile.signature.destroy');
 
+    // Parametres personnels (preferences de notification) : tous les comptes, eleves et parents compris
+    Route::get('/mes-parametres', [\App\Http\Controllers\ParametresController::class, 'index'])->name('parametres.index');
+    Route::put('/mes-parametres/notifications', [\App\Http\Controllers\ParametresController::class, 'updateNotifications'])->name('parametres.notifications.update');
+
     // Centre de notifications in-app (tous les comptes, eleves compris)
     Route::controller(NotificationController::class)->prefix('notifications')->name('notifications.')->group(function () {
         Route::get('/', 'index')->name('index');

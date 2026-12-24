@@ -18,6 +18,7 @@ class RestrictEleveAccess
         'dashboard',
         'profile.edit',
         'profile.update',
+        'parametres.*',
         'logout',
     ];
 
@@ -32,6 +33,7 @@ class RestrictEleveAccess
         'dashboard',
         'profile.edit',
         'profile.update',
+        'parametres.*',
         'logout',
     ];
 

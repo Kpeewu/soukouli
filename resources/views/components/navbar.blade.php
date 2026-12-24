@@ -70,6 +70,10 @@
                             href="{{ route('profile.edit') }}">
                             <span class="font-size-sm font-w500">Mon profil</span>
                         </a>
+                        <a class="dropdown-item d-flex align-items-center justify-content-between"
+                            href="{{ route('parametres.index') }}">
+                            <span class="font-size-sm font-w500"><i class="fa fa-fw fa-sliders-h mr-1"></i> Paramètres</span>
+                        </a>
                         <a class="dropdown-item d-flex align-items-center justify-content-between" href="#"
                             id="tutoriel-bascule" data-actif="{{ Auth::user()->tutoriel_actif ? '1' : '0' }}">
                             <span class="font-size-sm font-w500"><i class="fa fa-fw fa-graduation-cap mr-1"></i> Tutoriel</span>

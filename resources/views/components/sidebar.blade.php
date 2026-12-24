@@ -285,7 +285,7 @@
                                     <li class="nav-main-item">
                                         <a class="nav-main-link" href="{{ route('settings.index') }}">
                                             <i class="nav-main-link-icon fa fa-cog"></i>
-                                            <span class="nav-main-link-name">Parametres</span>
+                                            <span class="nav-main-link-name">Paramètres de l'établissement</span>
                                         </a>
                                     </li>
                                 @endif
