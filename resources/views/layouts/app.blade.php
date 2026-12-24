@@ -14,6 +14,20 @@
     <link rel="icon" href="{{ $schoolSettings['school_logo_url'] ?? asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ $schoolSettings['school_logo_url'] ?? asset('assets/media/favicons/apple-touch-icon-180x180.png') }}">
 
+    <!-- PWA -->
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="{{ $schoolSettings['school_name'] ?? config('app.name') }}">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').catch(function () {});
+            });
+        }
+    </script>
+
     {{-- @vite(['resources/css/app.css', 'resources/js/app.js']) --}}
 
     <!-- Fonts -->

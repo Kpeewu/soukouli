@@ -59,6 +59,10 @@ Route::get('/up', function () {
     return response('OK', 200);
 });
 
+/* PWA */
+Route::get('/manifest.webmanifest', [\App\Http\Controllers\PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/pwa/icon/{size}.png', [\App\Http\Controllers\PwaController::class, 'icon'])->whereNumber('size')->name('pwa.icon');
+
 /* Routes d'authentification */
 
 Auth::routes();
